@@ -69,6 +69,12 @@ main{padding:0 16px 8px}
 .restrow .chip{min-height:38px;padding:7px 13px;font-size:14px;white-space:nowrap}
 .proj{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
 .proj.open{border-color:#cfd9d1;box-shadow:0 4px 14px rgba(47,115,85,.07)}
+.proj.top{border-color:#a9d0ba;background:#f3faf5}
+.proj.top .pname{color:#1b5940}
+.proj.top .phead{background:#eaf5ee}
+.proj.plain{background:#fbfaf7;border-color:#eae5da}
+.proj.plain .pname{color:#7c776c;font-weight:600}
+.proj.plain .ptime{color:#a9a49a}
 .phead{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}
 .parrow{font-size:14px;color:var(--mut);width:12px}
 .pname{flex:1;font-size:17px;font-weight:700;word-break:break-word}
@@ -76,7 +82,7 @@ main{padding:0 16px 8px}
 .ptime .neg{color:var(--red);font-weight:700}
 .pbody{padding:0 12px 12px;border-top:1px solid var(--line)}
 .pempty{color:var(--mut);font-size:14px;padding:12px 2px}
-.pactions{display:flex;gap:8px;margin-top:10px}
+.pactions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pactions .btn{min-height:42px}
 .pactions .btn.primary{flex:1}
 .card{
@@ -170,7 +176,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <body>
 <header>
   <div class="hrow">
-    <div class="brand">DofaMin <span class="ver">· v13</span></div>
+    <div class="brand">DofaMin <span class="ver">· v15</span></div>
     <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
   </div>
   <div class="stats" id="stats">—</div>
@@ -332,21 +338,21 @@ function tomorrowKey(){
 }
 function freshProjects(){
   return [
-    {id:'p-home',name:'Домашние дела',open:true,created:Date.now(),pinDay:todayKey()},
-    {id:'p-job',name:'Поиск работы',open:false,created:Date.now()+1,pinDay:todayKey()},
-    {id:'p-agent',name:'Настройка агента',open:false,created:Date.now()+2,pinDay:todayKey()}
+    {id:'p-home',name:'Домашние дела',open:true,created:Date.now(),pinDay:todayKey(),top:true},
+    {id:'p-job',name:'Поиск работы',open:false,created:Date.now()+1,pinDay:todayKey(),top:true},
+    {id:'p-agent',name:'Настройка агента',open:false,created:Date.now()+2,pinDay:todayKey(),top:true}
   ];
 }
 function load(){
   var o=null;
   try{o=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!o||Object.prototype.toString.call(o.tasks)!=='[object Array]'){
-    return {v:4,sound:true,tasks:[],rests:[],trash:[],projects:freshProjects()};
+    return {v:5,sound:true,tasks:[],rests:[],trash:[],projects:freshProjects()};
   }
   if(typeof o.sound!=='boolean')o.sound=true;
   if(Object.prototype.toString.call(o.rests)!=='[object Array]')o.rests=[];
   if(Object.prototype.toString.call(o.projects)!=='[object Array]')o.projects=[];
-  if(o.v!==3){
+  if(o.v<3){
     if(!o.projects.length)o.projects=freshProjects();
     var tk=todayKey();
     o.projects.forEach(function(p){
@@ -368,6 +374,16 @@ function load(){
     });
     if(!hasHome)o.projects.unshift({id:'p-home',name:'Домашние дела',open:false,created:Date.now(),pinDay:todayKey()});
     o.v=4;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<5){
+    var tk5=todayKey(),cnt5=0;
+    o.projects.forEach(function(p){
+      if(p.pinDay===tk5&&cnt5<3&&p.top!==false){p.top=true;cnt5++;}
+      else if(p.pinDay===tk5){p.top=false;}
+      else p.top=false;
+    });
+    o.v=5;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();
@@ -711,10 +727,10 @@ function renderProject(p){
   list.forEach(function(t){plan+=t.plan||0;if(t.state==='done')fact+=t.fact||0;});
   var open=!!p.open;
   var over=fact>plan;
-  var h='<div class="proj'+(open?' open':'')+'">'+
+  var h='<div class="proj'+(open?' open':'')+(p.top?' top':' plain')+'">'+
     '<div class="phead" data-act="toggle" data-pid="'+p.id+'">'+
     '<div class="parrow">'+(open?'▾':'▸')+'</div>'+
-    '<div class="pname">'+esc(p.name)+'</div>'+
+    '<div class="pname">'+(p.top?'★ ':'')+esc(p.name)+'</div>'+
     '<div class="ptime">план '+fmtMin(plan)+' · факт <span class="'+(over?'neg':'')+'">'+fmtMin(fact)+'</span></div>'+
     '</div>';
   if(open){
@@ -727,6 +743,7 @@ function renderProject(p){
     });
     h+='<div class="pactions">'+
       '<button class="btn primary" data-act="addtask" data-pid="'+p.id+'">+ дело</button>'+
+      '<button class="btn ghost" data-act="top" data-pid="'+p.id+'" title="Главное на сегодня">'+(p.top?'★':'☆')+'</button>'+
       '<button class="btn ghost" data-act="clearproj" data-pid="'+p.id+'" title="Дела в инбокс">🧹</button>'+
       '<button class="btn ghost" data-act="rename" data-pid="'+p.id+'">✎</button>'+
       '<button class="btn ghost" data-act="delproj" data-pid="'+p.id+'">🗑</button>'+
@@ -740,8 +757,18 @@ function renderToday(){
   var h='<div class="today"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);else h+=restRow();
-  var list=todayProjects();
-  list.forEach(function(p){h+=renderProject(p);});
+  var all=todayProjects();
+  var tops=all.filter(function(p){return p.top;});
+  var restP=all.filter(function(p){return !p.top;});
+  h+='<div class="sec-hdr">Главное на сегодня · '+tops.length+' из 3</div>';
+  if(!tops.length)h+='<div class="pempty" style="padding:0 2px 10px">Пока ничего главного. Выбери до трёх самых важных дел на день.</div>';
+  tops.forEach(function(p){h+=renderProject(p);});
+  if(tops.length<3)h+='<button class="add sec" id="pickTop">+ главное на сегодня</button>';
+  else h+='<div class="hint" style="margin:-2px 0 12px">Три главных выбраны — остальное добавится как «ещё на сегодня».</div>';
+  if(restP.length){
+    h+='<div class="sec-hdr">Ещё на сегодня</div>';
+    restP.forEach(function(p){h+=renderProject(p);});
+  }
   var loose=todayTasks().filter(function(t){return !t.pid||!projById(t.pid);});
   if(loose.length){
     h+='<div class="sec-hdr">Без папки</div>';
@@ -751,9 +778,9 @@ function renderToday(){
       else h+=cardNew(t);
     });
   }
-  if(!list.length&&!loose.length)h+='<div class="empty">На сегодня пока ничего не выбрано.<br>Загляни в «Инбокс» и поставь делам дату «сегодня» — или добавь папку на сегодня.</div>';
+  if(!all.length&&!loose.length)h+='<div class="empty">На сегодня пока ничего не выбрано.<br>Загляни в «Инбокс» и поставь делам дату «сегодня» — или добавь папку на сегодня.</div>';
   if(todayTasks().length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
-  h+='<button class="add sec" id="pickProj">+ папка на сегодня</button>';
+  h+='<button class="add sec" id="pickProj">+ ещё папка на сегодня</button>';
   document.getElementById('main').innerHTML=h;
   renderStats();
 }
@@ -1000,10 +1027,23 @@ function toggleProject(pid){
   var p=projById(pid);if(!p)return;
   p.open=!p.open;save();render();
 }
-function openPick(){
+var pickMode='normal';
+function topCount(){
+  var tk=todayKey(),n=0;
+  S.projects.forEach(function(p){if(p.top&&p.pinDay===tk)n++;});
+  return n;
+}
+function openPick(mode){
+  pickMode=mode||'normal';
   var tk=todayKey();
+  var head=document.querySelector('#sheetPick h2');
+  if(head)head.textContent=(pickMode==='top')?'Главные на сегодня':'Ещё папки на сегодня';
+  var sub=document.querySelector('#sheetPick .sub-title');
+  if(sub)sub.textContent=(pickMode==='top')
+    ?'Отметь до трёх самых важных. Тыкай ещё раз — снять.'
+    :'Папки на сегодня, но не главные. Тыкай ещё раз — убрать с сегодня.';
   document.getElementById('pickChips').innerHTML=S.projects.map(function(p){
-    var on=(p.pinDay===tk);
+    var on=(pickMode==='top')?(!!p.top&&p.pinDay===tk):(p.pinDay===tk&&!p.top);
     return '<button class="chip'+(on?' on':'')+'" data-pick="'+p.id+'">'+esc(p.name)+'</button>';
   }).join('');
   document.getElementById('sheetPick').classList.add('open');
@@ -1011,11 +1051,19 @@ function openPick(){
 function togglePick(pid){
   var p=projById(pid);if(!p)return;
   var tk=todayKey();
-  if(p.pinDay===tk)p.pinDay=null;else p.pinDay=tk;
+  if(pickMode==='top'){
+    if(p.top&&p.pinDay===tk){p.top=false;}
+    else{
+      if(topCount()>=3){toast('Главных может быть только три');return;}
+      p.top=true;p.pinDay=tk;
+    }
+  }else{
+    if(p.pinDay===tk){p.pinDay=null;p.top=false;}
+    else{p.pinDay=tk;p.top=false;}
+  }
   save();
-  var on=(p.pinDay===tk);
-  var btn=document.querySelector('[data-pick="'+pid+'"]');
-  if(btn)btn.className='chip'+(on?' on':'');
+  render();
+  openPick(pickMode);
 }
 
 /* ---------- окно дела ---------- */
@@ -1286,6 +1334,16 @@ document.addEventListener('click',function(ev){
     if(act==='rename'){openProjSheet('rename',btn.getAttribute('data-pid'));return;}
     if(act==='delproj'){deleteProject(btn.getAttribute('data-pid'));return;}
     if(act==='clearproj'){clearProject(btn.getAttribute('data-pid'));return;}
+    if(act==='top'){
+      var pp=projById(btn.getAttribute('data-pid'));
+      if(pp){
+        if(pp.top){pp.top=false;}
+        else if(topCount()>=3){toast('Главных может быть только три');return;}
+        else{pp.top=true;pp.pinDay=todayKey();}
+        save();render();
+      }
+      return;
+    }
     var card=btn.closest('.card')||btn.closest('.irow');
     var id=card?(card.getAttribute('data-id')||card.getAttribute('data-restid')):null;
     if(!id)return;
@@ -1366,7 +1424,8 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
-  if(target.id==='pickProj'){openPick();return;}
+  if(target.id==='pickProj'){openPick('normal');return;}
+  if(target.id==='pickTop'){openPick('top');return;}
   if(target.id==='pickNew'){openProjSheet('new');return;}
   if(target.id==='pickDone'){closeAll();render();return;}
   if(target.id==='permAllow'){

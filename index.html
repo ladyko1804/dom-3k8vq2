@@ -23,14 +23,21 @@ body{
   padding-bottom:calc(78px + env(safe-area-inset-bottom));
   -webkit-font-smoothing:antialiased;
 }
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px}
+.hero{
+  background:linear-gradient(135deg,#2f7355 0%,#3f9469 55%,#59ad7c 100%);
+  border-radius:22px;padding:14px 16px 16px;color:#fff;
+  box-shadow:0 10px 24px rgba(47,115,85,.28);
+}
+.herobar{height:9px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:11px;overflow:hidden}
+.herobar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe17a,#ffd24a);border-radius:99px;transition:width .5s}
 .hrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.brand{font-size:22px;font-weight:800;letter-spacing:-.02em}
-.brand .ver{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0}
-.hbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:38px;min-width:44px;font-size:18px;cursor:pointer}
-.stats{margin-top:6px;font-size:14px;color:var(--mut)}
-.stats b{color:var(--ink);font-weight:700}
-.stats .over{color:var(--red);font-weight:700}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.brand .ver{font-size:12px;font-weight:600;color:rgba(255,255,255,.7);letter-spacing:0}
+.hbtn{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;min-height:38px;min-width:44px;font-size:18px;cursor:pointer}
+.stats{margin-top:7px;font-size:14px;color:rgba(255,255,255,.92)}
+.stats b{color:#fff;font-weight:800}
+.stats .over{color:#ffd24a;font-weight:800}
 .permbar{display:flex;gap:9px;align-items:center;background:#fdf3e0;border:1px solid #ecd9b0;border-radius:12px;padding:9px 12px;margin-top:9px;font-size:13px;color:#7a5a17;line-height:1.3}
 .permbar button{margin-left:auto;border:0;background:#a8761f;color:#fff;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:700;white-space:nowrap}
 main{padding:0 16px 8px}
@@ -182,11 +189,14 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 </head>
 <body>
 <header>
-  <div class="hrow">
-    <div class="brand">DofaMin <span class="ver">· v16</span></div>
-    <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
+  <div class="hero">
+    <div class="hrow">
+      <div class="brand">DofaMin <span class="ver">· v17</span></div>
+      <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
+    </div>
+    <div class="stats" id="stats">—</div>
+    <div class="herobar"><i id="herobar"></i></div>
   </div>
-  <div class="stats" id="stats">—</div>
   <div id="permBar"></div>
 </header>
 
@@ -251,6 +261,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
         <input type="number" id="tFact" inputmode="numeric" min="0" max="900" placeholder="—">
       </div>
     </div>
+    <div class="chips" id="tPChips"></div>
     <label>Папка (сфера)</label>
     <div class="chips" id="tPids"></div>
     <label>Дата</label>
@@ -666,15 +677,15 @@ function laterTasks(){
     .sort(function(a,b){return a.day<b.day?-1:(a.day>b.day?1:0);});
 }
 function stats(){
-  var list=todayTasks(),plan=0,fact=0,n=0;
-  list.forEach(function(t){plan+=t.plan||0;if(t.state==='done'){n++;fact+=t.fact||0;}});
+  var list=todayTasks(),plan=0,fact=0,n=0,done=0;
+  list.forEach(function(t){plan+=t.plan||0;n++;if(t.state==='done'){done++;fact+=t.fact||0;}});
   var rest=0;
   S.rests.forEach(function(r){
     if((r.day||todayKey())!==todayKey())return;
     if(r.state==='run')rest+=(Date.now()-r.start)/60000;
     else if(r.end&&r.start)rest+=(r.end-r.start)/60000;
   });
-  return {plan:plan,fact:fact,n:n,rest:Math.round(rest)};
+  return {plan:plan,fact:fact,n:n,done:done,rest:Math.round(rest)};
 }
 function plural(n,a,b,c){
   var n10=n%10,n100=n%100;
@@ -684,13 +695,17 @@ function plural(n,a,b,c){
 }
 function renderStats(){
   var st=stats();
-  var parts=['<b>'+st.n+'</b> '+plural(st.n,'дело','дела','дел'),'план <b>'+fmtMin(st.plan)+'</b>'];
+  var parts=['<b>'+st.n+'</b> '+plural(st.n,'дело','дела','дел')];
+  if(st.n)parts.push('сделано <b>'+st.done+'</b>');
+  parts.push('план <b>'+fmtMin(st.plan)+'</b>');
   if(st.fact)parts.push('факт <b>'+fmtMin(st.fact)+'</b>');
   var over=st.fact-st.plan;
-  if(st.fact&&over>0)parts.push('<span class="over">+'+fmtMin(over)+'</span>');
+  if(st.fact&&st.plan&&over>0)parts.push('<span class="over">+'+fmtMin(over)+'</span>');
   if(st.rest)parts.push('отдых <b>'+fmtMin(st.rest)+'</b>');
   var e2=document.getElementById('stats');
   if(e2)e2.innerHTML=parts.join(' · ');
+  var hb=document.getElementById('herobar');
+  if(hb)hb.style.width=(st.n?Math.round(st.done/st.n*100):0)+'%';
 }
 
 /* ---------- карточки дел на сегодня ---------- */
@@ -699,7 +714,7 @@ function cardNew(t){
   var paused=e>30000;
   var h='<div class="card sub" data-id="'+t.id+'">'+
     '<div class="ctop"><div class="title" data-act="open">'+esc(t.title)+'</div>'+
-    '<div class="plan">'+(t.plan?('план '+t.plan):'нет плана')+'</div></div>';
+    '<div class="plan" data-act="plan">'+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+'</div></div>';
   if(paused)h+='<div class="why">на паузе, прошло '+fmtMin(e/60000)+'</div>';
   h+='<div class="cbot">'+
     '<button class="btn icon start" data-act="start" title="Начать" aria-label="Начать">'+
@@ -714,9 +729,9 @@ function cardRun(t){
   var w=Math.min(100,total>0?e/total*100:100);
   return '<div class="card sub run'+(t.alarmed?' ringing':'')+'" id="runCard" data-id="'+t.id+'">'+
     '<div class="ctop"><div class="title" data-act="open">'+esc(t.title)+'</div>'+
-    '<div class="plan">план '+t.plan+'</div></div>'+
-    '<div class="cdwrap"><div class="cd'+(rem<0?' over':'')+'" id="cd">'+fmtClock(Math.abs(rem))+'</div>'+
-    '<div class="cdlab" id="cdlab">'+(rem<0?'просрочено':'осталось')+'</div></div>'+
+    '<div class="plan">'+(t.plan?('план '+t.plan):'без времени')+'</div></div>'+
+    '<div class="cdwrap"><div class="cd'+(t.plan>0&&rem<0?' over':'')+'" id="cd">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</div>'+
+    '<div class="cdlab" id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</div></div>'+
     '<div class="bar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
     '<div class="cbot"><button class="btn" data-act="pause">Пауза</button>'+
     '<button class="btn" data-act="plus5">+5 мин</button>'+
@@ -773,13 +788,13 @@ function renderToday(){
   var all=todayProjects();
   var tops=all.filter(function(p){return p.top;});
   var restP=all.filter(function(p){return !p.top;});
-  h+='<div class="sec-hdr">Главное на сегодня · '+tops.length+' из 3</div>';
+  h+='<div class="sec-hdr">⭐ Главное на сегодня · '+tops.length+' из 3</div>';
   if(!tops.length)h+='<div class="pempty" style="padding:0 2px 10px">Пока ничего главного. Выбери до трёх самых важных дел на день.</div>';
   tops.forEach(function(p){h+=renderProject(p);});
   if(tops.length<3)h+='<button class="add sec" id="pickTop">+ главное на сегодня</button>';
   else h+='<div class="hint" style="margin:-2px 0 12px">Три главных выбраны — остальное добавится как «ещё на сегодня».</div>';
   if(restP.length){
-    h+='<div class="sec-hdr">Ещё на сегодня</div>';
+    h+='<div class="sec-hdr">✨ Ещё на сегодня</div>';
     restP.forEach(function(p){h+=renderProject(p);});
   }
   var loose=todayTasks().filter(function(t){return !t.pid||!projById(t.pid);});
@@ -898,19 +913,26 @@ setInterval(function(){
   var t=runningTask();
   if(t){
     var e=el(t),total=t.plan*60000,rem=total-e;
-    if(rem<=0&&!t.alarmed){
+    if(t.plan>0&&rem<=0&&!t.alarmed){
       t.alarmed=true;save();
       ring('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.');
       renderStats();
     }
     var cd=document.getElementById('cd');
     if(cd){
-      cd.textContent=fmtClock(Math.abs(rem));
-      cd.className=rem<0?'cd over':'cd';
-      var lab=document.getElementById('cdlab');
-      if(lab)lab.textContent=rem<0?'просрочено':'осталось';
-      var bar=document.getElementById('cdbar');
-      if(bar)bar.style.width=Math.min(100,total>0?e/total*100:100).toFixed(1)+'%';
+      if(t.plan>0){
+        cd.textContent=fmtClock(Math.abs(rem));
+        cd.className=rem<0?'cd over':'cd';
+        var lab=document.getElementById('cdlab');
+        if(lab)lab.textContent=rem<0?'просрочено':'осталось';
+        var bar=document.getElementById('cdbar');
+        if(bar)bar.style.width=Math.min(100,total>0?e/total*100:100).toFixed(1)+'%';
+      }else{
+        cd.textContent=fmtClock(e);
+        cd.className='cd';
+        var lab2=document.getElementById('cdlab');
+        if(lab2)lab2.textContent='идёт';
+      }
     }
   }
   var r=activeRest();
@@ -930,7 +952,6 @@ setInterval(function(){
 function startTask(id){
   var t=byId(id);
   if(!t)return;
-  if(!t.plan||t.plan<1){openTask(id,true);toast('Сколько минут на это даю?');return;}
   unlockAudio();askNotify();
   var other=runningTask();
   if(other&&other.id!==id){
@@ -943,7 +964,7 @@ function startTask(id){
   if(p)p.open=true;
   t.state='run';t.startAt=Date.now();t.alarmed=false;
   save();
-  armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
+  if(t.plan>0)armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
     Date.now()+Math.max(0,t.plan*60000-(t.accMs||0)));
   render();syncWake();
 }
@@ -970,12 +991,21 @@ function finishTask(id){
     var p=projOf(t);if(p)p.open=true;
     save();
     var diff=fact-(t.plan||0);
-    if(Math.abs(diff)>5){render();openFinish(t);}
-    else{render();toast('Записано: '+fact+' мин'+(diff?(' ('+(diff>0?'+':'')+diff+')'):''));}
+    if(t.plan>0&&Math.abs(diff)>5){render();openFinish(t);}
+    else{
+      render();
+      var stt=stats();
+      if(stt.n&&stt.done>=stt.n)toast('🎉 Всё на сегодня сделано!');
+      else toast(cheer()+' '+fact+' мин'+(diff&&t.plan>0?(' ('+(diff>0?'+':'')+diff+')'):''));
+    }
   }else{
     openTask(id,true);
   }
   syncWake();
+}
+function cheer(){
+  var a=['🎉 Готово!','🔥 Ещё одно!','💪 Так держать!','⭐ Отлично!','🚀 Пошло!'];
+  return a[Math.floor(Math.random()*a.length)];
 }
 function deleteTask(id){
   var t=byId(id);if(!t)return;
@@ -1096,12 +1126,19 @@ function renderPidChips(){
   });
   document.getElementById('tPids').innerHTML=h;
 }
+function markPlanChips(){
+  var v=parseInt(document.getElementById('tPlan').value,10)||0;
+  document.querySelectorAll('#tPChips .chip').forEach(function(c){
+    c.className='chip'+(parseInt(c.getAttribute('data-pmin'),10)===v?' on':'');
+  });
+}
 function openTask(id,askFact){
   var t=byId(id);if(!t)return;
   editId=id;
   document.getElementById('tHead').textContent='Дело';
   document.getElementById('tTitle').value=t.title||'';
   document.getElementById('tPlan').value=t.plan||'';
+  markPlanChips();
   var e=el(t);
   if(t.state==='done')document.getElementById('tFact').value=t.fact||'';
   else if(e>60000)document.getElementById('tFact').value=String(msToMin(e));
@@ -1366,6 +1403,7 @@ document.addEventListener('click',function(ev){
     else if(act==='plus5')plusFive(id);
     else if(act==='finish')finishTask(id);
     else if(act==='open')openTask(id);
+    else if(act==='plan')openTask(id,true);
     else if(act==='when'){
       var t=byId(id);
       if(!t)return;
@@ -1498,6 +1536,13 @@ document.addEventListener('click',function(ev){
     tab=(target.id==='tabToday')?'today':(target.id==='tabInbox'?'inbox':'hist');
     render();window.scrollTo(0,0);return;
   }
+  var pmin=target.closest?target.closest('[data-pmin]'):null;
+  if(pmin){
+    var v=parseInt(pmin.getAttribute('data-pmin'),10)||0;
+    document.getElementById('tPlan').value=v?v:'';
+    markPlanChips();syncWhy();
+    return;
+  }
   if(target.id==='aSave'){addTask();return;}
   if(target.id==='aCancel'){closeAll();return;}
   if(target.id==='prSave'){saveProj();return;}
@@ -1511,7 +1556,7 @@ document.addEventListener('click',function(ev){
   if(sh&&target===sh)closeAll();
 });
 document.addEventListener('input',function(ev){
-  if(ev.target&&(ev.target.id==='tPlan'||ev.target.id==='tFact'))syncWhy();
+  if(ev.target&&(ev.target.id==='tPlan'||ev.target.id==='tFact')){syncWhy();if(ev.target.id==='tPlan')markPlanChips();}
   if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';dateChipsMark();}
   if(ev.target&&ev.target.id==='whDate'&&ev.target.value){setDayFor(whenId,ev.target.value);}
 });
@@ -1543,6 +1588,9 @@ document.addEventListener('visibilitychange',function(){
   document.getElementById('aChips').innerHTML=mins.map(function(m){
     return '<button class="chip" data-m="'+m+'">'+m+'</button>';
   }).join('');
+  document.getElementById('tPChips').innerHTML=mins.map(function(m){
+    return '<button class="chip" data-pmin="'+m+'">'+m+' мин</button>';
+  }).join('')+'<button class="chip" data-pmin="0">без времени</button>';
 })();
 
 if('serviceWorker' in navigator){

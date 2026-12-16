@@ -235,7 +235,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v33</span></div>
+      <div class="brand">DofaMin <span class="ver">· v34</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -445,7 +445,8 @@ var SPHERES=[
   {id:'s4',name:'Саморазвитие'},
   {id:'s5',name:'Здоровье'},
   {id:'s6',name:'Радость'},
-  {id:'s7',name:'Отношения'}
+  {id:'s7',name:'Отношения'},
+  {id:'s8',name:'Имущество'}
 ];
 function freshSpheres(){
   return [
@@ -455,7 +456,8 @@ function freshSpheres(){
     {id:'s4',name:'Саморазвитие'},
     {id:'s5',name:'Здоровье'},
     {id:'s6',name:'Радость'},
-    {id:'s7',name:'Отношения'}
+    {id:'s7',name:'Отношения'},
+    {id:'s8',name:'Имущество'}
   ];
 }
 function sphereById(id){
@@ -544,6 +546,15 @@ function load(){
         o.projects.push({id:x.id,name:x.name,open:false,created:Date.now(),pinDay:null,top:false,sid:'s5'});
     });
     o.v=7;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<8){
+    if(Object.prototype.toString.call(o.spheres)!=='[object Array]')o.spheres=freshSpheres();
+    if(!o.spheres.some(function(x){return x.id==='s8';}))o.spheres.push({id:'s8',name:'Имущество'});
+    o.projects.forEach(function(p){
+      if((p.name||'').trim().toLowerCase()==='авто')p.sid='s8';
+    });
+    o.v=8;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();

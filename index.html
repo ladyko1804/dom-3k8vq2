@@ -235,7 +235,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v34</span></div>
+      <div class="brand">DofaMin <span class="ver">· v36</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -367,6 +367,23 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
   </div>
 </div>
 
+<div class="sheet" id="sheetRep">
+  <div class="sheet-in">
+    <h2>🔁 Регулярные дела</h2>
+    <div class="sub-title">Повторяющиеся дела сами появляются в «Сегодня» в свой срок.</div>
+    <div id="repList"></div>
+    <label>Новое регулярное дело</label>
+    <input type="text" id="repTitle" placeholder="Например: Помыть пол" autocomplete="off">
+    <div class="chips" id="repEvery">
+      <button class="chip" data-every="day">каждый день</button>
+      <button class="chip on" data-every="week">раз в неделю</button>
+      <button class="chip" data-every="month">раз в месяц</button>
+    </div>
+    <div class="sheet-actions"><button class="btn solid" id="repAdd">Добавить</button></div>
+    <div class="sheet-actions"><button class="btn ghost" id="repClose">Закрыть</button></div>
+  </div>
+</div>
+
 <div class="sheet" id="sheetDice">
   <div class="sheet-in">
     <h2>🎲 Кубик</h2>
@@ -426,7 +443,7 @@ var addPid=null;
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false;
+var editPid='',editDay='',editImp=false,editDice=false,repEvery='week';
 var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
@@ -557,10 +574,31 @@ function load(){
     o.v=8;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
+  if(o.v<9){
+    var pm={};o.projects.forEach(function(p){pm[p.id]=p;});
+    o.tasks.forEach(function(t){
+      if(t.kind==='idea'){t.pid=null;t.sid=null;return;}
+      if(t.sid&&t.pid&&pm[t.pid]&&pm[t.pid].sid&&pm[t.pid].sid!==t.sid)t.pid=null;
+    });
+    o.v=9;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(Object.prototype.toString.call(o.repeats)!=='[object Array]')o.repeats=[];
+  if(o.v<10){
+    var reHome=/пропылесос|помыть пол|стирк|сушилк|постель/i;
+    o.tasks=o.tasks.filter(function(t){
+      if(t.state==='done'||t.kind==='idea'||!reHome.test(t.title||''))return true;
+      o.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:t.title,pid:t.pid||null,sid:t.sid||null,
+        plan:t.plan||0,every:'week',next:todayKey(),on:true});
+      return false;
+    });
+    o.v=10;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
   if(!o.projects.length)o.projects=freshProjects();
   if(Object.prototype.toString.call(o.trash)!=='[object Array]')o.trash=[];
   o.tasks.forEach(function(t){
-    if(!t.pid&&o.projects[0])t.pid=o.projects[0].id;
+    if(t.pid===undefined&&o.projects[0])t.pid=o.projects[0].id;
     if(t.day===undefined)t.day=null;
     if(t.state!=='done'&&t.day&&t.day<todayKey()){t.day=todayKey();t.carried=true;}
   });
@@ -970,12 +1008,13 @@ function renderToday(){
 function renderInbox(){
   var all=inboxTasks(),laterAll=laterTasks();
   var inSphere=function(t){var sp=sphereOfTask(t);return sp&&sp.id===inboxFilter;};
-  var inbox=inboxFilter?all.filter(inSphere):all;
-  var later=inboxFilter?laterAll.filter(inSphere):laterAll;
+  var inbox=inboxFilter?all.filter(function(t){return t.kind!=='idea'&&inSphere(t);}):all;
+  var later=inboxFilter?[]:laterAll;
   var h='<div class="today"><b>Инбокс</b><span>выгрузка из головы</span></div>';
   h+='<div class="quick"><input type="text" id="inTitle" placeholder="Дело или идея — одной строкой" autocomplete="off">'+
      '<button id="inAdd" title="Дело">+</button>'+
      '<button id="inIdea" title="Идея" style="background:#e8a13a;font-size:22px">💡</button></div>';
+  h+='<div style="margin:-2px 0 8px"><button class="chip" id="repBtn">🔁 Регулярные дела</button></div>';
   if(all.length){
     h+='<div class="chips scroll" id="inFilters"><button class="chip'+(!inboxFilter?' on':'')+'" data-infilter="">Все</button>';
     (S.spheres||[]).forEach(function(sp){
@@ -1180,6 +1219,46 @@ function rollDice(){
     res.innerHTML='<b>'+esc(win.title)+'</b><small>'+DICEFRASES[Math.floor(Math.random()*DICEFRASES.length)]+'</small>';
   },85);
 }
+function repEveryLabel(e){return e==='day'?'каждый день':(e==='month'?'раз в месяц':'раз в неделю');}
+function nextRepDate(k,every){
+  var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  if(every==='day')d.setDate(d.getDate()+1);
+  else if(every==='month')d.setMonth(d.getMonth()+1);
+  else d.setDate(d.getDate()+7);
+  return dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate());
+}
+function rollRepeats(){
+  if(Object.prototype.toString.call(S.repeats)!=='[object Array]'||!S.repeats.length)return;
+  var tk=todayKey(),changed=false;
+  S.repeats.forEach(function(r){
+    if(!r.on||!r.next||r.next>tk)return;
+    var open=S.tasks.some(function(t){return t.repeatId===r.id&&t.state!=='done';});
+    if(!open){
+      S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
+        state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id});
+    }
+    var guard=0;
+    while(r.next<=tk&&guard<400){r.next=nextRepDate(r.next,r.every);guard++;}
+    changed=true;
+  });
+  if(changed)save();
+}
+function openRep(){
+  document.getElementById('sheetRep').classList.add('open');
+  renderRepList();
+}
+function renderRepList(){
+  var el=document.getElementById('repList');
+  if(!el)return;
+  var arr=S.repeats||[];
+  if(!arr.length){el.innerHTML='<div class="pempty">Пока ничего не повторяется</div>';return;}
+  el.innerHTML=arr.map(function(r){
+    return '<div class="dicerow"><span data-reptog="'+r.id+'">'+(r.on?'🔁':'⏸')+'</span>'+
+      '<span style="flex:1" data-reptog="'+r.id+'">'+esc(r.title)+
+      '<div style="font-size:12px;color:var(--mut)">'+repEveryLabel(r.every)+' · след. '+r.next+'</div></span>'+
+      '<button class="chip" data-repdel="'+r.id+'">✕</button></div>';
+  }).join('');
+}
 function dayGroups(){
   var g={};
   S.tasks.forEach(function(t){
@@ -1290,6 +1369,7 @@ function renderHist(){
   renderStats();
 }
 function render(){
+  if(typeof rollRepeats==='function')rollRepeats();
   try{
     renderPermBar();
     if(tab==='today')renderToday();
@@ -1944,6 +2024,27 @@ document.addEventListener('click',function(ev){
   if(cz){calZoom=cz.getAttribute('data-czoom');calSel=canvasSel(calZoom);render();return;}
   var mm=target.closest?target.closest('[data-mmini]'):null;
   if(mm){var q=mm.getAttribute('data-mmini').split('-');calY=parseInt(q[0],10);calM=parseInt(q[1],10);calZoom='month';render();return;}
+  if(target.id==='repBtn'){openRep();return;}
+  if(target.id==='repClose'){closeAll();return;}
+  if(target.id==='repAdd'){
+    var ri=document.getElementById('repTitle'),rt=(ri.value||'').trim();
+    if(!rt){toast('Впиши название');return;}
+    S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:rt,pid:guessPid(rt),sid:null,plan:0,
+      every:(typeof repEvery==='string'?repEvery:'week'),next:todayKey(),on:true});
+    save();ri.value='';rollRepeats();render();renderRepList();toast('Регулярное дело добавлено');
+    return;
+  }
+  var ev=target.closest?target.closest('[data-every]'):null;
+  if(ev){repEvery=ev.getAttribute('data-every');
+    document.querySelectorAll('#repEvery .chip').forEach(function(c){c.className='chip'+(c.getAttribute('data-every')===repEvery?' on':'');});
+    return;}
+  var rdel=target.closest?target.closest('[data-repdel]'):null;
+  if(rdel){var rid=rdel.getAttribute('data-repdel');
+    S.repeats=S.repeats.filter(function(r){return r.id!==rid;});
+    save();renderRepList();render();return;}
+  var rtog=target.closest?target.closest('[data-reptog]'):null;
+  if(rtog){var rr=S.repeats.filter(function(r){return r.id===rtog.getAttribute('data-reptog');})[0];
+    if(rr){rr.on=!rr.on;save();renderRepList();render();}return;}
   if(target.id==='diceBtn'){openDice();return;}
   if(target.id==='diceClose'){closeAll();return;}
   if(target.id==='diceRoll'){rollDice();return;}
@@ -2014,7 +2115,7 @@ document.addEventListener('click',function(ev){
           if(!S.projects.length)S.projects=freshProjects();
           if(Object.prototype.toString.call(S.spheres)!=='[object Array]')S.spheres=freshSpheres();
           S.tasks.forEach(function(t){
-            if(!t.pid)t.pid=S.projects[0].id;
+            if(t.pid===undefined&&S.projects[0])t.pid=S.projects[0].id;
             if(t.day===undefined)t.day=null;
           });
           S.projects.forEach(function(p){
@@ -2042,7 +2143,7 @@ document.addEventListener('click',function(ev){
       var title=(parts[0]||'').trim();
       var note=(parts[1]||'').trim();
       if(!title)return;
-      S.tasks.push({id:uid(),pid:idea?null:guessPid(title),sid:sid,title:title,plan:0,day:null,created:now+i,
+      S.tasks.push({id:uid(),pid:(idea||sid)?null:guessPid(title),sid:idea?null:sid,title:title,plan:0,day:null,created:now+i,
         state:'new',startAt:null,accMs:0,fact:null,reason:'',note:note,alarmed:false,kind:idea?'idea':''});
       cnt++;
     });

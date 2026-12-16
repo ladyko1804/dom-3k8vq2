@@ -170,7 +170,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <body>
 <header>
   <div class="hrow">
-    <div class="brand">DofaMin <span class="ver">· v10</span></div>
+    <div class="brand">DofaMin <span class="ver">· v11</span></div>
     <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
   </div>
   <div class="stats" id="stats">—</div>
@@ -180,8 +180,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <main id="main"></main>
 
 <nav>
-  <button id="tabToday"><span>☀️</span>Сегодня</button>
   <button id="tabInbox" class="on"><span>📥</span>Инбокс</button>
+  <button id="tabToday"><span>☀️</span>Сегодня</button>
   <button id="tabHist"><span>📅</span>Итоги</button>
 </nav>
 
@@ -725,6 +725,7 @@ function renderToday(){
     });
   }
   if(!list.length&&!loose.length)h+='<div class="empty">На сегодня пока ничего не выбрано.<br>Загляни в «Инбокс» и поставь делам дату «сегодня» — или добавь папку на сегодня.</div>';
+  if(todayTasks().length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
   h+='<button class="add sec" id="pickProj">+ папка на сегодня</button>';
   document.getElementById('main').innerHTML=h;
   renderStats();
@@ -1264,6 +1265,17 @@ document.addEventListener('click',function(ev){
   if(target.id==='whCancel'){closeAll();return;}
   if(target.closest&&target.closest('.drow')){
     openTask(target.closest('.drow').getAttribute('data-id'));
+    return;
+  }
+  if(target.id==='clearToday'){
+    var n=0;
+    S.tasks.forEach(function(t){
+      if(t.day!==todayKey()||t.state==='done')return;
+      if(t.state==='run'){t.accMs=el(t);t.state='pause';t.startAt=null;disarmSW('task-'+t.id);stopRing();}
+      t.day=null;t.alarmed=false;n++;
+    });
+    save();render();syncWake();
+    toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
   if(target.id==='pickProj'){openPick();return;}

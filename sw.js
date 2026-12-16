@@ -1,7 +1,7 @@
 /* Дом — кэш приложения и уведомления по таймеру. Имя кэша меняем при каждой правке. */
-var CACHE='dom-v18';
+var CACHE='dom-v19';
 var TCACHE='dom-timers-v1';
-var ASSETS=['./','./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png'];
+var ASSETS=['./','./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 
 self.addEventListener('install',function(e){
   self.skipWaiting();

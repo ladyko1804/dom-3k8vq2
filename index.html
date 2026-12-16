@@ -96,7 +96,8 @@ main{padding:0 16px 8px}
   background:var(--card);border:1px solid var(--line);border-radius:16px;
   padding:13px 14px;margin-bottom:10px;
 }
-.card.sub{margin:10px 0 0;border-radius:13px;padding:11px 12px}
+.card.sub{margin:10px 0 0;border-radius:13px;padding:11px 12px;transition:transform .18s ease}
+.card.sub.swiping{transition:none}
 .card.run{border-color:var(--acc);box-shadow:0 6px 18px rgba(47,115,85,.14)}
 .card.done{background:#fbfaf6}
 .ctop{display:flex;align-items:flex-start;gap:10px}
@@ -191,7 +192,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v17</span></div>
+      <div class="brand">DofaMin <span class="ver">· v18</span></div>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -409,7 +410,7 @@ function load(){
   o.tasks.forEach(function(t){
     if(!t.pid&&o.projects[0])t.pid=o.projects[0].id;
     if(t.day===undefined)t.day=null;
-    if(t.state!=='done'&&t.day&&t.day<todayKey())t.day=null;
+    if(t.state!=='done'&&t.day&&t.day<todayKey()){t.day=todayKey();t.carried=true;}
   });
   try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   return o;
@@ -716,6 +717,7 @@ function cardNew(t){
     '<div class="ctop"><div class="title" data-act="open">'+esc(t.title)+'</div>'+
     '<div class="plan" data-act="plan">'+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+'</div></div>';
   if(paused)h+='<div class="why">на паузе, прошло '+fmtMin(e/60000)+'</div>';
+  if(t.carried)h+='<div class="why">⏪ со вчера</div>';
   h+='<div class="cbot">'+
     '<button class="btn icon start" data-act="start" title="Начать" aria-label="Начать">'+
     '<svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
@@ -809,7 +811,8 @@ function renderToday(){
   if(!all.length&&!loose.length)h+='<div class="empty">На сегодня пока ничего не выбрано.<br>Загляни в «Инбокс» и поставь делам дату «сегодня» — или добавь папку на сегодня.</div>';
   if(todayTasks().length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
   h+='<button class="add sec" id="pickProj">+ ещё папка на сегодня</button>';
-  document.getElementById('main').innerHTML=h;
+  var hintToday='<div class="hint" style="margin:-8px 0 12px">Свайп карточки вправо — перенести на завтра</div>';
+  document.getElementById('main').innerHTML=h+hintToday;
   renderStats();
 }
 function renderInbox(){
@@ -987,7 +990,7 @@ function finishTask(id){
   if(t.state==='run'||t.state==='pause'||ms>0){
     var fact=Math.max(1,Math.round(ms/60000));
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
-    t.doneAt=Date.now();t.day=todayKey();t.alarmed=false;
+    t.doneAt=Date.now();t.day=todayKey();t.alarmed=false;t.carried=false;
     var p=projOf(t);if(p)p.open=true;
     save();
     var diff=fact-(t.plan||0);
@@ -1371,6 +1374,49 @@ function closeAll(){
 }
 
 /* ---------- события ---------- */
+var swp=null;
+document.addEventListener('touchstart',function(ev){
+  if(!ev.touches||ev.touches.length!==1)return;
+  var el=ev.target.closest?ev.target.closest('.card.sub'):null;
+  if(!el)return;
+  var id=el.getAttribute('data-id');
+  var t=byId(id);
+  if(!t||t.state==='done'||!id)return;
+  swp={el:el,id:id,x:ev.touches[0].clientX,y:ev.touches[0].clientY,dx:0,lock:false};
+},{passive:true});
+document.addEventListener('touchmove',function(ev){
+  if(!swp)return;
+  var pt=ev.touches[0];
+  var dx=pt.clientX-swp.x,dy=pt.clientY-swp.y;
+  if(!swp.lock){
+    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>12){swp=null;return;}
+    if(dx>14){swp.lock=true;swp.el.classList.add('swiping');}
+    else return;
+  }
+  if(dx<0)dx=0;
+  swp.dx=dx;
+  swp.el.style.transform='translateX('+Math.min(dx,150)+'px)';
+  if(ev.cancelable)ev.preventDefault();
+},{passive:false});
+document.addEventListener('touchend',function(){
+  if(!swp)return;
+  var s=swp;swp=null;
+  s.el.classList.remove('swiping');
+  if(s.dx>70){
+    var t=byId(s.id);
+    if(t){
+      t.day=tomorrowKey();t.carried=false;
+      save();render();toast('⏩ На завтра, в той же папке');
+    }
+  }else{
+    s.el.style.transform='';
+  }
+});
+document.addEventListener('touchcancel',function(){
+  if(swp&&swp.el){swp.el.classList.remove('swiping');swp.el.style.transform='';}
+  swp=null;
+});
+
 document.addEventListener('click',function(ev){
   var target=ev.target;
   if(alarmInt)stopRing();

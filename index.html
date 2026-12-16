@@ -170,7 +170,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <body>
 <header>
   <div class="hrow">
-    <div class="brand">DofaMin <span class="ver">· v11</span></div>
+    <div class="brand">DofaMin <span class="ver">· v13</span></div>
     <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
   </div>
   <div class="stats" id="stats">—</div>
@@ -265,6 +265,18 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
   </div>
 </div>
 
+<div class="sheet" id="sheetTrash">
+  <div class="sheet-in">
+    <h2>Удалённое</h2>
+    <div class="sub-title">Верни то, что нужно — дело попадёт в Инбокс.</div>
+    <div id="trashList"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="trashClose">Закрыть</button>
+      <button class="btn solid" id="trashAll">Вернуть всё</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheetWhen">
   <div class="sheet-in">
     <h2>В какой день?</h2>
@@ -329,7 +341,7 @@ function load(){
   var o=null;
   try{o=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!o||Object.prototype.toString.call(o.tasks)!=='[object Array]'){
-    return {v:3,sound:true,tasks:[],rests:[],projects:freshProjects()};
+    return {v:4,sound:true,tasks:[],rests:[],trash:[],projects:freshProjects()};
   }
   if(typeof o.sound!=='boolean')o.sound=true;
   if(Object.prototype.toString.call(o.rests)!=='[object Array]')o.rests=[];
@@ -349,7 +361,17 @@ function load(){
     o.v=3;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
+  if(o.v<4){
+    var hasHome=false;
+    o.projects.forEach(function(p){
+      if((p.name||'').trim().toLowerCase()==='домашние дела')hasHome=true;
+    });
+    if(!hasHome)o.projects.unshift({id:'p-home',name:'Домашние дела',open:false,created:Date.now(),pinDay:todayKey()});
+    o.v=4;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
   if(!o.projects.length)o.projects=freshProjects();
+  if(Object.prototype.toString.call(o.trash)!=='[object Array]')o.trash=[];
   o.tasks.forEach(function(t){
     if(!t.pid&&o.projects[0])t.pid=o.projects[0].id;
     if(t.day===undefined)t.day=null;
@@ -359,7 +381,11 @@ function load(){
   return o;
 }
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('Не удалось сохранить');}
+  try{
+    var cur=localStorage.getItem(KEY);
+    if(cur)localStorage.setItem(KEY+'_prev',cur);
+    localStorage.setItem(KEY,JSON.stringify(S));
+  }catch(e){toast('Не удалось сохранить');}
 }
 function el(t){
   return (t.accMs||0)+(t.state==='run'?Date.now()-t.startAt:0);
@@ -701,6 +727,7 @@ function renderProject(p){
     });
     h+='<div class="pactions">'+
       '<button class="btn primary" data-act="addtask" data-pid="'+p.id+'">+ дело</button>'+
+      '<button class="btn ghost" data-act="clearproj" data-pid="'+p.id+'" title="Дела в инбокс">🧹</button>'+
       '<button class="btn ghost" data-act="rename" data-pid="'+p.id+'">✎</button>'+
       '<button class="btn ghost" data-act="delproj" data-pid="'+p.id+'">🗑</button>'+
       '</div></div>';
@@ -803,11 +830,13 @@ function renderHist(){
       h+='</div>';
     });
   }
+  var trN=(Object.prototype.toString.call(S.trash)==='[object Array]')?S.trash.length:0;
   h+='<div class="tools">'+
     '<button class="btn" id="copyDay">Скопировать итоги дня</button>'+
     '<button class="btn" id="copyAll">Копия данных</button>'+
     '<button class="btn" id="pasteAll">Вставить копию</button>'+
     '<button class="btn" id="pingBtn">Проверить сигнал</button>'+
+    (trN?'<button class="btn" id="trashBtn">Удалённое ('+trN+')</button>':'')+
     '</div><div class="hint">«Копия данных» — перенести дела на другой телефон: нажми здесь, потом на новом открой приложение и нажми «Вставить копию».</div>';
   document.getElementById('main').innerHTML=h;
   renderStats();
@@ -912,8 +941,11 @@ function deleteTask(id){
   var t=byId(id);if(!t)return;
   if(!confirm('Удалить «'+t.title+'»?'))return;
   disarmSW('task-'+id);
+  if(Object.prototype.toString.call(S.trash)!=='[object Array]')S.trash=[];
+  S.trash.push({kind:'task',at:Date.now(),data:t});
+  if(S.trash.length>50)S.trash=S.trash.slice(-50);
   S.tasks=S.tasks.filter(function(x){return x.id!==id;});
-  stopRing();save();render();toast('Удалено');
+  stopRing();save();render();toast('Удалено (можно вернуть в Итогах)');
 }
 
 /* ---------- папки ---------- */
@@ -941,12 +973,28 @@ function saveProj(){
 function deleteProject(pid){
   var p=projById(pid);if(!p)return;
   var cnt=S.tasks.filter(function(t){return t.pid===pid;}).length;
-  var msg='Удалить папку «'+p.name+'»'+(cnt?(' вместе с делами ('+cnt+')'):'')+'?';
+  var msg='Убрать папку «'+p.name+'»?'+(cnt?(' Её дела ('+cnt+') останутся в Инбоксе.'):'');
   if(!confirm(msg))return;
-  S.tasks.forEach(function(t){if(t.pid===pid)disarmSW('task-'+t.id);});
-  S.tasks=S.tasks.filter(function(t){return t.pid!==pid;});
+  S.tasks.forEach(function(t){
+    if(t.pid!==pid)return;
+    t.pid=null;
+    if(t.state!=='done')t.day=null;
+  });
+  if(Object.prototype.toString.call(S.trash)!=='[object Array]')S.trash=[];
+  S.trash.push({kind:'proj',at:Date.now(),data:p});
   S.projects=S.projects.filter(function(x){return x.id!==pid;});
-  save();render();toast('Папка удалена');
+  save();render();toast('Папка убрана, дела в Инбоксе');
+}
+function clearProject(pid){
+  var p=projById(pid);if(!p)return;
+  var list=S.tasks.filter(function(t){return t.pid===pid&&t.state!=='done';});
+  if(!list.length){toast('В папке нет дел');return;}
+  if(!confirm('Убрать дела папки «'+p.name+'» ('+list.length+') в Инбокс?'))return;
+  list.forEach(function(t){
+    if(t.state==='run'){t.accMs=el(t);t.state='pause';t.startAt=null;disarmSW('task-'+t.id);stopRing();}
+    t.pid=null;t.day=null;t.alarmed=false;
+  });
+  save();render();toast('Дела ушли в Инбокс');
 }
 function toggleProject(pid){
   var p=projById(pid);if(!p)return;
@@ -1180,6 +1228,36 @@ function toast(msg){
   if(toastInt)clearTimeout(toastInt);
   toastInt=setTimeout(function(){t.classList.remove('on');},2200);
 }
+function openTrash(){
+  var list=(Object.prototype.toString.call(S.trash)==='[object Array]')?S.trash:[];
+  var h='';
+  if(!list.length)h='<div class="empty">Ничего не удалялось.</div>';
+  for(var i=list.length-1;i>=0;i--){
+    var x=list[i];
+    var name=(x.kind==='task')?(x.data.title||'дело'):('папка «'+(x.data.name||'')+'»');
+    h+='<div class="irow"><div class="it">'+esc(name)+
+      '<div class="im">'+esc(x.kind==='task'?'дело':'папка')+'</div></div>'+
+      '<button class="go" data-trash="'+i+'">↩</button></div>';
+  }
+  document.getElementById('trashList').innerHTML=h;
+  document.getElementById('sheetTrash').classList.add('open');
+}
+function restoreTrash(idx){
+  var list=(Object.prototype.toString.call(S.trash)==='[object Array]')?S.trash:[];
+  var x=list[idx];if(!x)return;
+  list.splice(idx,1);
+  if(x.kind==='task'){
+    var t=x.data;
+    if(t.state!=='done'){t.day=null;t.state=(t.state==='run')?'pause':t.state;t.startAt=null;}
+    if(!t.pid&&S.projects[0])t.pid=null;
+    S.tasks.push(t);
+    toast('Дело вернулось в Инбокс');
+  }else{
+    if(!S.projects.some(function(p){return p.id===x.data.id;}))S.projects.push(x.data);
+    toast('Папка вернулась');
+  }
+  save();closeAll();render();
+}
 function setDayFor(id,day){
   var t=byId(id);if(!t||!day)return;
   t.day=day;save();
@@ -1188,7 +1266,7 @@ function setDayFor(id,day){
   else{render();toast(day===todayKey()?'На сегодня':('На '+dateLabel(day)));}
 }
 function closeAll(){
-  ['sheetAdd','sheetProj','sheetPick','sheetT','sheetFin','sheetWhen'].forEach(function(id){
+  ['sheetAdd','sheetProj','sheetPick','sheetT','sheetFin','sheetWhen','sheetTrash'].forEach(function(id){
     var n=document.getElementById(id);if(n)n.classList.remove('open');
   });
   editId=null;projEditId=null;addPid=null;finId=null;whenId=null;
@@ -1207,6 +1285,7 @@ document.addEventListener('click',function(ev){
     if(act==='addtask'){openAdd(btn.getAttribute('data-pid'));return;}
     if(act==='rename'){openProjSheet('rename',btn.getAttribute('data-pid'));return;}
     if(act==='delproj'){deleteProject(btn.getAttribute('data-pid'));return;}
+    if(act==='clearproj'){clearProject(btn.getAttribute('data-pid'));return;}
     var card=btn.closest('.card')||btn.closest('.irow');
     var id=card?(card.getAttribute('data-id')||card.getAttribute('data-restid')):null;
     if(!id)return;
@@ -1265,6 +1344,15 @@ document.addEventListener('click',function(ev){
   if(target.id==='whCancel'){closeAll();return;}
   if(target.closest&&target.closest('.drow')){
     openTask(target.closest('.drow').getAttribute('data-id'));
+    return;
+  }
+  var tr=target.closest?target.closest('[data-trash]'):null;
+  if(tr){restoreTrash(parseInt(tr.getAttribute('data-trash'),10));return;}
+  if(target.id==='trashBtn'){openTrash();return;}
+  if(target.id==='trashClose'){closeAll();return;}
+  if(target.id==='trashAll'){
+    var n=(Object.prototype.toString.call(S.trash)==='[object Array]')?S.trash.length:0;
+    for(var i=0;i<n+5&&S.trash.length;i++){restoreTrash(0);}
     return;
   }
   if(target.id==='clearToday'){

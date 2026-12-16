@@ -191,6 +191,26 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .dlegend .dval{color:var(--mut);white-space:nowrap}
 .charttitle{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
 .charttitle b{font-size:15px}
+.calcell.imp{background:#fbe8b4;border-color:#e8c56a}
+.months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.mmini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px}
+.mmname{font-size:12px;font-weight:600;margin-bottom:3px;text-transform:capitalize}
+.mmgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+.mmcell{font-size:8.5px;text-align:center;line-height:15px;border-radius:4px;color:#9a9488}
+.mmcell.has{background:#dcefe3;color:#1f5a3e;font-weight:700}
+.mmcell.imp{background:#f6d36b;color:#6a4a00;font-weight:700}
+.mmcell.today{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.wk{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.wkrow{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.wkrow.today{border-color:var(--acc)}
+.wkrow.sel{border-color:var(--amber)}
+.wkd{width:56px;flex:0 0 auto;font-size:11px;color:var(--mut);line-height:1.3}
+.wkd b{display:block;font-size:14px;color:var(--ink)}
+.wkt{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.dicerow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dice-res{font-size:18px;font-weight:600;text-align:center;padding:18px 8px;border-radius:14px;background:#fff8e1;border:1px dashed #e8c56a;margin-bottom:10px;min-height:66px}
+.dice-res b{display:block}
+.dice-res small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:6px}
 .chip{
   border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;
   font-size:14px;font-weight:600;cursor:pointer;min-height:40px;
@@ -215,7 +235,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v29</span></div>
+      <div class="brand">DofaMin <span class="ver">· v30</span></div>
+      <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -304,6 +325,10 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
     </div>
     <label>Комментарий</label>
     <textarea id="tNote" placeholder="необязательно"></textarea>
+    <div class="chips" id="tFlags">
+      <button class="chip" id="tImp" data-impt="1">⭐ Важное</button>
+      <button class="chip" id="tDice" data-dicet="1">🎲 В кубик</button>
+    </div>
     <div class="sheet-actions">
       <button class="btn ghost" id="tCancel">Отмена</button>
       <button class="btn solid" id="tSave">Сохранить</button>
@@ -339,6 +364,21 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
     <div class="sheet-actions">
       <button class="btn ghost" id="whCancel">Отмена</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetDice">
+  <div class="sheet-in">
+    <h2>🎲 Кубик</h2>
+    <div class="sub-title">Для дел, которые не хочется и неважно, в каком они порядке. Отметь 🎲 — и пусть выбирает кубик.</div>
+    <div class="dice-res" id="diceRes">Кубик ждёт…</div>
+    <div class="sheet-actions">
+      <button class="btn solid" id="diceRoll">Бросить кубик</button>
+    </div>
+    <label>Кто участвует в розыгрыше</label>
+    <div id="diceList"></div>
+    <div class="sheet-actions"><button class="btn ghost" id="diceClose">Закрыть</button></div>
+    <div class="hint">Список — дела из инбокса. Тапни строку, чтобы добавить или убрать из розыгрыша.</div>
   </div>
 </div>
 
@@ -386,7 +426,7 @@ var addPid=null;
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='';
+var editPid='',editDay='',editImp=false,editDice=false;
 var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
@@ -804,7 +844,7 @@ function cardNew(t){
   var e=el(t);
   var paused=e>30000;
   var h='<div class="card sub" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open">'+esc(t.title)+'</div>'+
+    '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="plan" data-act="plan">'+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+'</div></div>';
   if(paused)h+='<div class="why">на паузе, прошло '+fmtMin(e/60000)+'</div>';
   if(t.carried)h+='<div class="why">⏪ со вчера</div>';
@@ -820,7 +860,7 @@ function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
   var w=Math.min(100,total>0?e/total*100:100);
   return '<div class="card sub run'+(t.alarmed?' ringing':'')+'" id="runCard" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open">'+esc(t.title)+'</div>'+
+    '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="plan">'+(t.plan?('план '+t.plan):'без времени')+'</div></div>'+
     '<div class="cdwrap"><div class="cd'+(t.plan>0&&rem<0?' over':'')+'" id="cd">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</div>'+
     '<div class="cdlab" id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</div></div>'+
@@ -834,7 +874,7 @@ function cardRun(t){
 function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
   var h='<div class="card sub done" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open">'+esc(t.title)+'</div>'+
+    '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="plan">'+t.plan+' / '+t.fact+
     (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div></div>';
   if(t.reason)h+='<div class="why">почему разница: '+esc(t.reason)+'</div>';
@@ -931,7 +971,7 @@ function renderInbox(){
   function inRow(t){
     var p=projOf(t);
     return '<div class="irow" data-id="'+t.id+'">'+
-      '<div class="it" data-act="open">'+esc(t.title)+
+      '<div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
       '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
       '<button class="go" data-act="when" title="В какой день?">→</button>'+
       '</div>';
@@ -949,7 +989,7 @@ function renderInbox(){
     later.forEach(function(t){
       var p=projOf(t);
       h+='<div class="irow" data-id="'+t.id+'">'+
-        '<div class="it" data-act="open">'+esc(t.title)+
+        '<div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
         '<div class="im">'+esc(dateLabel(t.day))+(p?' · '+esc(p.name):'')+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
         '<div class="iplan">'+esc(dateLabel(t.day))+'</div>'+
         '</div>';
@@ -971,39 +1011,152 @@ function tasksByDay(k){
 function calInit(){
   if(calY===null){var d=new Date();calY=d.getFullYear();calM=d.getMonth();calSel=todayKey();}
 }
+var calZoom='month';
+var CALWD=['пн','вт','ср','чт','пт','сб','вс'];
+function calShift(k,d){var p=k.split('-');var dt=new Date(+p[0],+p[1]-1,+p[2]+d);return dayKeyOf(dt.getFullYear(),dt.getMonth(),dt.getDate());}
+function weekOf(k){
+  var p=k.split('-');var dt=new Date(+p[0],+p[1]-1,+p[2]);
+  var wd=(dt.getDay()+6)%7,a=[];
+  for(var i=0;i<7;i++){var x=new Date(+p[0],+p[1]-1,+p[2]-wd+i);a.push(dayKeyOf(x.getFullYear(),x.getMonth(),x.getDate()));}
+  return a;
+}
+function monthRange(y,m,cnt){
+  var a=[];for(var i=0;i<cnt;i++){var yy=y,mm=m+i;while(mm>11){mm-=12;yy++;}a.push([yy,mm]);}
+  return a;
+}
+function dmShort(k){var p=k.split('-');return (+p[2])+' '+MONN[(+p[1])-1].slice(0,3);}
+function dayOpenTasks(k){return tasksByDay(k).filter(function(t){return t.state!=='done';});}
+function dayHasImp(k){return tasksByDay(k).some(function(t){return t.imp&&t.state!=='done';});}
+function miniMonth(y,m){
+  var h='<div class="mmini"><div class="mmname" data-mmini="'+y+'-'+m+'">'+MONN[m]+(m===0?' '+y:'')+'</div><div class="mmgrid">';
+  var off=(new Date(y,m,1).getDay()+6)%7;
+  for(var i=0;i<off;i++)h+='<div class="mmcell"></div>';
+  var days=new Date(y,m+1,0).getDate();
+  for(var dd=1;dd<=days;dd++){
+    var k=dayKeyOf(y,m,dd),n=dayOpenTasks(k).length,imp=dayHasImp(k);
+    h+='<div class="mmcell'+(n?' has':'')+(imp?' imp':'')+(k===todayKey()?' today':'')+'" data-cal-day="'+k+'">'+dd+'</div>';
+  }
+  h+='</div></div>';
+  return h;
+}
+function calMove(dir){
+  var d=(dir==='next')?1:-1;
+  var sel=calSel||todayKey();
+  if(calZoom==='week'){calSel=calShift(sel,7*d);}
+  else if(calZoom==='month'){calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}calSel=null;}
+  else if(calZoom==='half'){calM+=6*d;while(calM<0){calM+=12;calY--;}while(calM>11){calM-=12;calY++;}calSel=null;}
+  else{calY+=d;calSel=null;}
+  render();
+}
 function renderCalendar(){
   calInit();
+  var sel=calSel||todayKey();
   var h='<div class="today"><b>Календарь</b><span>план по дням</span></div>';
-  h+='<div class="calhead"><button class="calnav" data-cal="prev">‹</button>'+
-     '<div class="calmonth">'+MONN[calM]+' '+calY+'</div>'+
-     '<button class="calnav" data-cal="next">›</button></div>';
-  h+='<div class="calgrid">';
-  ['пн','вт','ср','чт','пт','сб','вс'].forEach(function(w){h+='<div class="calwd">'+w+'</div>';});
-  var off=(new Date(calY,calM,1).getDay()+6)%7;
-  for(var i=0;i<off;i++)h+='<div class="calcell empty"></div>';
-  var days=new Date(calY,calM+1,0).getDate();
-  for(var dd=1;dd<=days;dd++){
-    var k=dayKeyOf(calY,calM,dd);
-    var n=tasksByDay(k).filter(function(t){return t.state!=='done';}).length;
-    var cls='calcell'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+(n?' has':'');
-    h+='<div class="'+cls+'" data-cal-day="'+k+'">'+dd+(n?'<i>'+n+'</i>':'')+'</div>';
-  }
+  h+='<div class="chips" id="calZooms">';
+  [['week','Неделя'],['month','Месяц'],['half','Полгода'],['year','Год']].forEach(function(z){
+    h+='<button class="chip'+(calZoom===z[0]?' on':'')+'" data-czoom="'+z[0]+'">'+z[1]+'</button>';
+  });
   h+='</div>';
+  var title='';
+  if(calZoom==='week'){var wk=weekOf(sel);title=dmShort(wk[0])+' – '+dmShort(wk[6]);}
+  else if(calZoom==='month')title=MONN[calM]+' '+calY;
+  else if(calZoom==='half'){var mr=monthRange(calY,calM,6);title=MONN[mr[0][1]]+' '+mr[0][0]+' – '+MONN[mr[5][1]]+' '+mr[5][0];}
+  else title=String(calY);
+  h+='<div class="calhead"><button class="calnav" data-cal="prev">‹</button>'+
+     '<div class="calmonth">'+title+'</div>'+
+     '<button class="calnav" data-cal="next">›</button></div>';
+  if(calZoom==='week'){
+    h+='<div class="wk">';
+    weekOf(sel).forEach(function(k,i){
+      var list=dayOpenTasks(k),p=k.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+      h+='<div class="wkrow'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+'" data-cal-day="'+k+'">'+
+         '<div class="wkd"><b>'+CALWD[i]+', '+dt.getDate()+'</b>'+MONN[dt.getMonth()].slice(0,3)+'</div><div class="wkt">'+
+         (list.length?list.map(function(t){
+           return '<div>'+(t.imp?'⭐ ':'')+esc(t.title)+(t.plan?' <span style="color:#9a9488">· '+t.plan+' мин</span>':'')+'</div>';
+         }).join(''):'<span style="color:#b3ada0">—</span>')+'</div></div>';
+    });
+    h+='</div>';
+  }else if(calZoom==='month'){
+    h+='<div class="calgrid">';
+    ['пн','вт','ср','чт','пт','сб','вс'].forEach(function(w){h+='<div class="calwd">'+w+'</div>';});
+    var off=(new Date(calY,calM,1).getDay()+6)%7;
+    for(var i=0;i<off;i++)h+='<div class="calcell empty"></div>';
+    var days=new Date(calY,calM+1,0).getDate();
+    for(var dd=1;dd<=days;dd++){
+      var k=dayKeyOf(calY,calM,dd);
+      var n=dayOpenTasks(k).length,imp=dayHasImp(k);
+      var cls='calcell'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+(n?' has':'')+(imp?' imp':'');
+      h+='<div class="'+cls+'" data-cal-day="'+k+'">'+dd+(n?'<i>'+(imp?'★':n)+'</i>':'')+'</div>';
+    }
+    h+='</div>';
+  }else{
+    var list2=(calZoom==='half')?monthRange(calY,calM,6):monthRange(calY,0,12);
+    h+='<div class="months">';
+    list2.forEach(function(ym){h+=miniMonth(ym[0],ym[1]);});
+    h+='</div>';
+  }
   if(calSel){
     h+='<div class="sec-hdr">'+esc(dayLabel(calSel))+'</div>';
     var list=tasksByDay(calSel);
     if(!list.length)h+='<div class="pempty">На этот день ничего не запланировано</div>';
     list.forEach(function(t){
       var p=projOf(t);
-      h+='<div class="irow" data-id="'+t.id+'"><div class="it" data-act="open">'+esc(t.title)+
+      h+='<div class="irow" data-id="'+t.id+'"><div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
         '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+(t.state==='done'?' · сделано':'')+'</div></div></div>';
     });
     h+='<button class="add sec" id="calAdd">+ дело на этот день</button>';
-  }else{
-    h+='<div class="pempty">Выбери день в календаре</div>';
   }
   document.getElementById('main').innerHTML=h;
   renderStats();
+}
+function canvasSel(z){
+  if(z==='week')return calSel||todayKey();
+  if(z==='month')return calSel;
+  return calSel;
+}
+var DICEFRASES=[
+  'Кубик не врёт — берись.',
+  'Судьба решила за тебя.',
+  'Сопротивляться бесполезно.',
+  'Неприятно? Зато потом свободно.',
+  'Десять минут — и оно сделано.',
+  'Начни, дальше само пойдёт.',
+  'Лучше сейчас, чем весь день в голове.',
+  'Даже не спорь с кубиком.',
+  'Оно маленькое, ты больше.'
+];
+var diceTimer=null;
+function openDice(){
+  var r=document.getElementById('diceRes');
+  r.innerHTML='Кубик ждёт…';
+  document.getElementById('sheetDice').classList.add('open');
+  renderDiceList();
+}
+function renderDiceList(){
+  var el=document.getElementById('diceList');
+  if(!el)return;
+  var list=S.tasks.filter(function(t){return t.state!=='done'&&!t.day;});
+  if(!list.length){el.innerHTML='<div class="pempty">В инбоксе пока нет дел — добавь их туда.</div>';return;}
+  el.innerHTML=list.map(function(t){
+    return '<div class="dicerow" data-dtog="'+t.id+'"><span>'+(t.dice?'🎲':'▫️')+'</span><span style="flex:1">'+(t.imp?'⭐ ':'')+esc(t.title)+'</span></div>';
+  }).join('');
+}
+function rollDice(){
+  var pool=S.tasks.filter(function(t){return t.state!=='done'&&t.dice;});
+  var res=document.getElementById('diceRes');
+  if(!pool.length){res.innerHTML='В розыгрыше никого ☹️<small>Отметь дела галочкой 🎲 в списке ниже</small>';return;}
+  if(diceTimer){clearInterval(diceTimer);diceTimer=null;}
+  var i=0,total=14;
+  diceTimer=setInterval(function(){
+    i++;
+    if(i<total){
+      res.innerHTML='<b>'+esc(pool[Math.floor(Math.random()*pool.length)].title)+'</b>';
+      return;
+    }
+    clearInterval(diceTimer);diceTimer=null;
+    var win=pool[Math.floor(Math.random()*pool.length)];
+    res.innerHTML='<b>'+esc(win.title)+'</b><small>'+DICEFRASES[Math.floor(Math.random()*DICEFRASES.length)]+'</small>';
+  },85);
 }
 function dayGroups(){
   var g={};
@@ -1368,6 +1521,10 @@ function openTask(id,askFact){
   else document.getElementById('tFact').value='';
   editPid=t.pid||'';
   editDay=t.day||'';
+  editImp=!!t.imp;
+  editDice=!!t.dice;
+  var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
+  var dcEl=document.getElementById('tDice');if(dcEl)dcEl.className='chip'+(editDice?' on':'');
   renderPidChips();
   dateChipsMark();
   document.getElementById('tReason').value=t.reason||'';
@@ -1409,6 +1566,8 @@ function saveTask(){
   t.plan=(plan&&plan>0)?plan:0;
   t.pid=editPid||null;
   t.day=editDay||null;
+  t.imp=!!editImp;
+  t.dice=!!editDice;
   t.reason=reason;t.note=note;
   if(fact&&fact>0){
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
@@ -1755,6 +1914,19 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
+  var impb=target.closest?target.closest('[data-impt]'):null;
+  if(impb){editImp=!editImp;impb.className='chip'+(editImp?' on':'');return;}
+  var dcb=target.closest?target.closest('[data-dicet]'):null;
+  if(dcb){editDice=!editDice;dcb.className='chip'+(editDice?' on':'');return;}
+  var cz=target.closest?target.closest('[data-czoom]'):null;
+  if(cz){calZoom=cz.getAttribute('data-czoom');calSel=canvasSel(calZoom);render();return;}
+  var mm=target.closest?target.closest('[data-mmini]'):null;
+  if(mm){var q=mm.getAttribute('data-mmini').split('-');calY=parseInt(q[0],10);calM=parseInt(q[1],10);calZoom='month';render();return;}
+  if(target.id==='diceBtn'){openDice();return;}
+  if(target.id==='diceClose'){closeAll();return;}
+  if(target.id==='diceRoll'){rollDice();return;}
+  var dtog=target.closest?target.closest('[data-dtog]'):null;
+  if(dtog){var td=byId(dtog.getAttribute('data-dtog'));if(td){td.dice=!td.dice;save();renderDiceList();}return;}
   var per=target.closest?target.closest('[data-period]'):null;
   if(per){hPeriod=parseInt(per.getAttribute('data-period'),10)||7;render();return;}
   var inf=target.closest?target.closest('[data-infilter]'):null;
@@ -1762,12 +1934,7 @@ document.addEventListener('click',function(ev){
   var calCell=target.closest?target.closest('[data-cal-day]'):null;
   if(calCell){calSel=calCell.getAttribute('data-cal-day');render();return;}
   var calNav=target.closest?target.closest('[data-cal]'):null;
-  if(calNav){
-    var dir=calNav.getAttribute('data-cal');
-    if(dir==='prev'){calM--;if(calM<0){calM=11;calY--;}}
-    else{calM++;if(calM>11){calM=0;calY++;}}
-    calSel=null;render();return;
-  }
+  if(calNav){calMove(calNav.getAttribute('data-cal'));return;}
   if(target.id==='calAdd'){openAdd(null,calSel||todayKey());return;}
   var apid=target.closest?target.closest('[data-apid]'):null;
   if(apid){addPid=apid.getAttribute('data-apid');renderAddPids();return;}

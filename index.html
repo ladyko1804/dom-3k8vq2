@@ -70,6 +70,18 @@ main{padding:0 16px 8px}
   min-width:42px;min-height:42px;border:1px solid var(--line);background:#fff;
   border-radius:12px;font-size:17px;color:var(--acc);cursor:pointer;
 }
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+.calmonth{font-size:16px;font-weight:700}
+.calnav{min-width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;font-size:20px;color:var(--acc);cursor:pointer}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px}
+.calwd{font-size:11px;color:var(--mut);text-align:center;padding-bottom:2px}
+.calcell{position:relative;width:100%;min-width:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600;cursor:pointer}
+.calcell.empty{border:0;background:transparent}
+.calcell.has{border-color:#b9d3c3;background:#f3faf5}
+.calcell.today{outline:2px solid #ffd24a;outline-offset:-2px}
+.calcell.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.calcell i{position:absolute;top:2px;right:3px;font-size:10px;font-style:normal;background:#ffd24a;color:#222;border-radius:8px;padding:0 4px;line-height:1.4}
+.calcell.sel i{background:#fff;color:#2f7355}
 .sec-hdr{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 8px}
 .restrow{display:flex;align-items:center;gap:8px;margin:0 0 14px;overflow-x:auto;padding:2px 0 4px}
 .restlab{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
@@ -149,7 +161,7 @@ nav{
   background:rgba(244,241,234,.96);backdrop-filter:blur(8px);
   border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
 }
-nav button{flex:1;border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:650;padding:8px 0;border-radius:12px;cursor:pointer}
+nav button{flex:1;border:0;background:transparent;color:var(--mut);font-size:12px;font-weight:650;padding:7px 0;border-radius:12px;cursor:pointer}
 nav button.on{color:var(--acc);background:var(--acc-soft)}
 nav button span{display:block;font-size:19px;line-height:1.2}
 .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(28,25,20,.35)}
@@ -192,7 +204,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v22</span></div>
+      <div class="brand">DofaMin <span class="ver">· v24</span></div>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -206,13 +218,15 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <nav>
   <button id="tabInbox" class="on"><span>📥</span>Инбокс</button>
   <button id="tabToday"><span>☀️</span>Сегодня</button>
-  <button id="tabHist"><span>📅</span>Итоги</button>
+  <button id="tabCal"><span>🗓️</span>Календарь</button>
+  <button id="tabHist"><span>📊</span>Итоги</button>
 </nav>
 
 <div class="sheet" id="sheetAdd">
   <div class="sheet-in">
     <h2>Новое дело</h2>
     <div class="sub-title" id="aSub">—</div>
+    <div class="chips" id="aPids"></div>
     <input type="text" id="aTitle" placeholder="Что сделать?" autocomplete="off">
     <label>Сколько минут на это даю</label>
     <div class="chips" id="aChips"></div>
@@ -336,6 +350,21 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 (function(){
 'use strict';
 
+function showErr(msg){
+  try{
+    var d=document.getElementById('errbar');
+    if(!d){
+      d=document.createElement('div');d.id='errbar';
+      d.style.cssText='position:fixed;left:8px;right:8px;bottom:86px;z-index:99;background:#c1512f;color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2)';
+      document.body.appendChild(d);
+    }
+    d.textContent='Ошибка: '+msg;
+    try{localStorage.setItem('dom_err',String(msg));}catch(e){}
+  }catch(e){}
+}
+window.addEventListener('error',function(e){showErr(e.message||'неизвестная ошибка');});
+window.addEventListener('unhandledrejection',function(e){showErr((e.reason&&e.reason.message)||'ошибка');});
+
 var KEY='dom_v1';
 var S=load();
 var tab='inbox';
@@ -343,6 +372,8 @@ var whenId=null;
 var editId=null;
 var projEditId=null,projMode='new';
 var addPid=null;
+var addDay=null;
+var calY=null,calM=null,calSel=null;
 var finId=null;
 var editPid='',editDay='';
 
@@ -844,6 +875,53 @@ function renderInbox(){
   document.getElementById('main').innerHTML=h;
   renderStats();
 }
+var MONN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+function dayKeyOf(y,m,dd){return y+'-'+pad(m+1)+'-'+pad(dd);}
+function tasksByDay(k){
+  return S.tasks.filter(function(t){return t.day===k;})
+    .sort(function(a,b){
+      if(a.state==='done'&&b.state!=='done')return 1;
+      if(b.state==='done'&&a.state!=='done')return -1;
+      return (a.created||0)-(b.created||0);
+    });
+}
+function calInit(){
+  if(calY===null){var d=new Date();calY=d.getFullYear();calM=d.getMonth();calSel=todayKey();}
+}
+function renderCalendar(){
+  calInit();
+  var h='<div class="today"><b>Календарь</b><span>план по дням</span></div>';
+  h+='<div class="calhead"><button class="calnav" data-cal="prev">‹</button>'+
+     '<div class="calmonth">'+MONN[calM]+' '+calY+'</div>'+
+     '<button class="calnav" data-cal="next">›</button></div>';
+  h+='<div class="calgrid">';
+  ['пн','вт','ср','чт','пт','сб','вс'].forEach(function(w){h+='<div class="calwd">'+w+'</div>';});
+  var off=(new Date(calY,calM,1).getDay()+6)%7;
+  for(var i=0;i<off;i++)h+='<div class="calcell empty"></div>';
+  var days=new Date(calY,calM+1,0).getDate();
+  for(var dd=1;dd<=days;dd++){
+    var k=dayKeyOf(calY,calM,dd);
+    var n=tasksByDay(k).filter(function(t){return t.state!=='done';}).length;
+    var cls='calcell'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+(n?' has':'');
+    h+='<div class="'+cls+'" data-cal-day="'+k+'">'+dd+(n?'<i>'+n+'</i>':'')+'</div>';
+  }
+  h+='</div>';
+  if(calSel){
+    h+='<div class="sec-hdr">'+esc(dayLabel(calSel))+'</div>';
+    var list=tasksByDay(calSel);
+    if(!list.length)h+='<div class="pempty">На этот день ничего не запланировано</div>';
+    list.forEach(function(t){
+      var p=projOf(t);
+      h+='<div class="irow" data-id="'+t.id+'"><div class="it" data-act="open">'+esc(t.title)+
+        '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+(t.state==='done'?' · сделано':'')+'</div></div></div>';
+    });
+    h+='<button class="add sec" id="calAdd">+ дело на этот день</button>';
+  }else{
+    h+='<div class="pempty">Выбери день в календаре</div>';
+  }
+  document.getElementById('main').innerHTML=h;
+  renderStats();
+}
 function dayGroups(){
   var g={};
   S.tasks.forEach(function(t){
@@ -900,12 +978,16 @@ function renderHist(){
   renderStats();
 }
 function render(){
-  renderPermBar();
-  if(tab==='today')renderToday();
-  else if(tab==='inbox')renderInbox();
-  else renderHist();
+  try{
+    renderPermBar();
+    if(tab==='today')renderToday();
+    else if(tab==='inbox')renderInbox();
+    else if(tab==='cal')renderCalendar();
+    else renderHist();
+  }catch(err){showErr((err&&err.message)||String(err));if(window.console)console.error(err);}
   document.getElementById('tabToday').className=tab==='today'?'on':'';
   document.getElementById('tabInbox').className=tab==='inbox'?'on':'';
+  document.getElementById('tabCal').className=tab==='cal'?'on':'';
   document.getElementById('tabHist').className=tab==='hist'?'on':'';
   var b=document.getElementById('sndBtn');
   if(b)b.textContent=S.sound?'🔊':'🔇';
@@ -1223,10 +1305,19 @@ function saveFin(keep){
 }
 
 /* ---------- добавление ---------- */
-function openAdd(pid){
-  addPid=pid;
-  var p=projById(pid);
-  document.getElementById('aSub').textContent='В папку: '+(p?p.name:'—');
+function renderAddPids(){
+  var h='<button class="chip'+((addPid)?'':' on')+'" data-apid="">Без папки</button>';
+  S.projects.forEach(function(p){
+    h+='<button class="chip'+(addPid===p.id?' on':'')+'" data-apid="'+p.id+'">'+esc(p.name)+'</button>';
+  });
+  document.getElementById('aPids').innerHTML=h;
+}
+function openAdd(pid,day){
+  addPid=pid||'';
+  addDay=day||todayKey();
+  var p=addPid?projById(addPid):null;
+  document.getElementById('aSub').textContent='На '+dateLabel(addDay)+(p?(' · '+p.name):'');
+  renderAddPids();
   document.getElementById('aTitle').value='';
   document.getElementById('aPlan').value='';
   document.querySelectorAll('#aChips .chip').forEach(function(c){c.classList.remove('on');});
@@ -1238,12 +1329,14 @@ function addTask(){
   var plan=parseInt(document.getElementById('aPlan').value,10);
   if(!title){toast('Впиши, что за дело');return;}
   if(!plan||plan<1){toast('Сколько минут на него даёшь?');return;}
+  var day=addDay||todayKey();
   S.tasks.push({
-    id:uid(),pid:addPid,title:title,plan:plan,day:todayKey(),created:Date.now(),
+    id:uid(),pid:addPid||null,title:title,plan:plan,day:day,created:Date.now(),
     state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false
   });
-  var p=projById(addPid);if(p){p.open=true;p.pinDay=todayKey();}
-  save();closeAll();render();toast('Дело записано');
+  var p=addPid?projById(addPid):null;
+  if(p){p.open=true;if(day===todayKey())p.pinDay=todayKey();}
+  save();closeAll();render();toast(day===todayKey()?'Дело записано':'На '+dateLabel(day));
 }
 function guessPid(title){
   var s=(title||'').toLowerCase();
@@ -1521,6 +1614,18 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
+  var calCell=target.closest?target.closest('[data-cal-day]'):null;
+  if(calCell){calSel=calCell.getAttribute('data-cal-day');render();return;}
+  var calNav=target.closest?target.closest('[data-cal]'):null;
+  if(calNav){
+    var dir=calNav.getAttribute('data-cal');
+    if(dir==='prev'){calM--;if(calM<0){calM=11;calY--;}}
+    else{calM++;if(calM>11){calM=0;calY++;}}
+    calSel=null;render();return;
+  }
+  if(target.id==='calAdd'){openAdd(null,calSel||todayKey());return;}
+  var apid=target.closest?target.closest('[data-apid]'):null;
+  if(apid){addPid=apid.getAttribute('data-apid');renderAddPids();return;}
   if(target.id==='pickProj'){openPick('normal');return;}
   if(target.id==='pickTop'){openPick('top');return;}
   if(target.id==='pickNew'){openProjSheet('new');return;}
@@ -1578,9 +1683,9 @@ document.addEventListener('click',function(ev){
     toast(S.sound?'Звук включён':'Звук выключен');
     return;
   }
-  var tb=target.closest?target.closest('#tabToday,#tabInbox,#tabHist'):null;
+  var tb=target.closest?target.closest('#tabToday,#tabInbox,#tabHist,#tabCal'):null;
   if(tb){
-    tab=(tb.id==='tabToday')?'today':(tb.id==='tabInbox'?'inbox':'hist');
+    tab=(tb.id==='tabToday')?'today':(tb.id==='tabInbox'?'inbox':(tb.id==='tabCal'?'cal':'hist'));
     render();window.scrollTo(0,0);return;
   }
   var pmin=target.closest?target.closest('[data-pmin]'):null;

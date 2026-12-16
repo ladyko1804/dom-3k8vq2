@@ -235,7 +235,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v31</span></div>
+      <div class="brand">DofaMin <span class="ver">· v32</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -2021,6 +2021,7 @@ document.addEventListener('click',function(ev){
     lines.forEach(function(ln,i){
       var t=ln.replace(/^[\s\-•*·]+/,'').trim();
       if(!t)return;
+      if(/^(={2,}|—+$|Скопируй|Вставь|Итоги|Вот список|Начало|Конец)/i.test(t))return;
       var idea=false;
       if(t.indexOf('💡')===0){idea=true;t=t.replace(/^💡\s*/,'');}
       if(t.indexOf('Идея:')===0){idea=true;t=t.replace(/^Идея:\s*/,'');}

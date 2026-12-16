@@ -180,6 +180,17 @@ input[type=text],input[type=number],input[type=date],textarea{
 textarea{min-height:72px;resize:vertical}
 input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips.scroll .chip{white-space:nowrap;flex:0 0 auto}
+.donutwrap{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.donut{width:118px;height:118px;flex:0 0 auto}
+.dlegend{flex:1;min-width:0}
+.dlegend .drow2{display:flex;align-items:center;gap:7px;font-size:13px;padding:2px 0}
+.dlegend .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.dlegend .dname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlegend .dval{color:var(--mut);white-space:nowrap}
+.charttitle{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.charttitle b{font-size:15px}
 .chip{
   border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;
   font-size:14px;font-weight:600;cursor:pointer;min-height:40px;
@@ -204,7 +215,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v26</span></div>
+      <div class="brand">DofaMin <span class="ver">· v29</span></div>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -387,6 +398,33 @@ function tomorrowKey(){
   var d=new Date(Date.now()+86400000);
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 }
+var SPHERES=[
+  {id:'s1',name:'Порядок'},
+  {id:'s2',name:'Финансы'},
+  {id:'s3',name:'Карьера'},
+  {id:'s4',name:'Саморазвитие'},
+  {id:'s5',name:'Здоровье'},
+  {id:'s6',name:'Радость'},
+  {id:'s7',name:'Отношения'}
+];
+function freshSpheres(){
+  return [
+    {id:'s1',name:'Порядок'},
+    {id:'s2',name:'Финансы'},
+    {id:'s3',name:'Карьера'},
+    {id:'s4',name:'Саморазвитие'},
+    {id:'s5',name:'Здоровье'},
+    {id:'s6',name:'Радость'},
+    {id:'s7',name:'Отношения'}
+  ];
+}
+function sphereById(id){
+  if(Object.prototype.toString.call(S.spheres)!=='[object Array]')return null;
+  for(var i=0;i<S.spheres.length;i++){if(S.spheres[i].id===id)return S.spheres[i];}
+  return null;
+}
+function sphereOfProj(p){return p&&p.sid?sphereById(p.sid):null;}
+function sphereOfTask(t){var p=projById(t.pid);return p&&p.sid?sphereById(p.sid):null;}
 function freshProjects(){
   return [
     {id:'p-home',name:'Домашние дела',open:true,created:Date.now(),pinDay:todayKey(),top:true},
@@ -441,6 +479,20 @@ function load(){
     o.projects.forEach(function(p){if((p.name||'').trim().toLowerCase()==='авто')hasAuto=true;});
     if(!hasAuto)o.projects.push({id:'p-auto',name:'Авто',open:false,created:Date.now(),pinDay:null,top:false});
     o.v=6;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<7){
+    if(Object.prototype.toString.call(o.spheres)!=='[object Array]')o.spheres=freshSpheres();
+    var map7={'домашние дела':'s1','авто':'s1','поиск работы':'s3','настройка агента':'s4'};
+    o.projects.forEach(function(p){
+      if(p.sid===undefined){var nm=(p.name||'').trim().toLowerCase();p.sid=map7[nm]||null;}
+    });
+    var g7=[{id:'p-beauty',name:'Красота'},{id:'p-sport2',name:'Спорт'},{id:'p-treat',name:'Лечение'}];
+    g7.forEach(function(x){
+      if(!o.projects.some(function(p){return p.name===x.name;}))
+        o.projects.push({id:x.id,name:x.name,open:false,created:Date.now(),pinDay:null,top:false,sid:'s5'});
+    });
+    o.v=7;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();
@@ -855,30 +907,43 @@ function renderToday(){
 }
 function renderInbox(){
   var all=inboxTasks(),laterAll=laterTasks();
-  var inbox=inboxFilter?all.filter(function(t){return t.pid===inboxFilter;}):all;
-  var later=inboxFilter?laterAll.filter(function(t){return t.pid===inboxFilter;}):laterAll;
+  var inSphere=function(t){var sp=sphereOfTask(t);return sp&&sp.id===inboxFilter;};
+  var inbox=inboxFilter?all.filter(inSphere):all;
+  var later=inboxFilter?laterAll.filter(inSphere):laterAll;
   var h='<div class="today"><b>Инбокс</b><span>выгрузка из головы</span></div>';
-  h+='<div class="quick"><input type="text" id="inTitle" placeholder="Что нужно сделать?" autocomplete="off"><button id="inAdd">+</button></div>';
+  h+='<div class="quick"><input type="text" id="inTitle" placeholder="Дело или идея — одной строкой" autocomplete="off">'+
+     '<button id="inAdd" title="Дело">+</button>'+
+     '<button id="inIdea" title="Идея" style="background:#e8a13a;font-size:22px">💡</button></div>';
   if(all.length){
-    h+='<div class="chips" id="inFilters"><button class="chip'+(!inboxFilter?' on':'')+'" data-infilter="">Все</button>';
-    S.projects.forEach(function(p){
-      h+='<button class="chip'+(inboxFilter===p.id?' on':'')+'" data-infilter="'+p.id+'">'+esc(p.name)+'</button>';
+    h+='<div class="chips scroll" id="inFilters"><button class="chip'+(!inboxFilter?' on':'')+'" data-infilter="">Все</button>';
+    (S.spheres||[]).forEach(function(sp){
+      h+='<button class="chip'+(inboxFilter===sp.id?' on':'')+'" data-infilter="'+sp.id+'">'+esc(sp.name)+'</button>';
     });
     h+='</div>';
   }
+  var deals=inbox.filter(function(t){return t.kind!=='idea';});
+  var ideas=inbox.filter(function(t){return t.kind==='idea';});
   if(!inbox.length&&!laterAll.length){
-    h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой.<br>Потом разложишь по папкам и датам.</div>';
+    h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой.<br>«+» — дело, 💡 — идея. Потом разложишь по папкам и датам.</div>';
   }else if(!inbox.length&&!later.length&&inboxFilter){
-    h+='<div class="pempty">В этой папке в инбоксе пусто</div>';
+    h+='<div class="pempty">В этой сфере в инбоксе пусто</div>';
   }
-  inbox.forEach(function(t){
+  function inRow(t){
     var p=projOf(t);
-    h+='<div class="irow" data-id="'+t.id+'">'+
+    return '<div class="irow" data-id="'+t.id+'">'+
       '<div class="it" data-act="open">'+esc(t.title)+
       '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
       '<button class="go" data-act="when" title="В какой день?">→</button>'+
       '</div>';
-  });
+  }
+  if(deals.length){
+    h+='<div class="sec-hdr">Дела</div>';
+    deals.forEach(function(t){h+=inRow(t);});
+  }
+  if(ideas.length){
+    h+='<div class="sec-hdr">💡 Идеи</div>';
+    ideas.forEach(function(t){h+=inRow(t);});
+  }
   if(later.length){
     h+='<div class="sec-hdr">На другие даты</div>';
     later.forEach(function(t){
@@ -960,10 +1025,63 @@ function dayGroups(){
     return {key:k,items:items,plan:plan,fact:fact,rest:Math.round(rmin),restN:rn};
   });
 }
+var DCOL=['#2f7355','#e8a13a','#5b8def','#e05d5d','#8e6bd8','#3bb3a6','#c97bb8'];
+var hPeriod=7;
+function daysAgoKey(n){
+  var d=new Date(Date.now()-n*86400000);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function sphereStats(days){
+  var from=daysAgoKey(days-1),res={};
+  S.tasks.forEach(function(t){
+    if(t.state!=='done'||!t.fact)return;
+    if(!t.day||t.day<from)return;
+    var sp=sphereOfTask(t);
+    var id=sp?sp.id:'none';
+    res[id]=(res[id]||0)+(t.fact||0);
+  });
+  var list=[];
+  (S.spheres||[]).forEach(function(sp,i){
+    if(res[sp.id])list.push({name:sp.name,val:res[sp.id],color:DCOL[i%DCOL.length]});
+  });
+  if(res['none'])list.push({name:'Без сферы',val:res['none'],color:'#c9c3b6'});
+  list.sort(function(a,b){return b.val-a.val;});
+  return list;
+}
+function renderSummary(){
+  var parts=sphereStats(hPeriod);
+  var total=0;parts.forEach(function(p){total+=p.val;});
+  var h='<div class="charttitle"><b>Куда уходит время</b><span class="chips" style="margin:0">'+
+    '<button class="chip'+(hPeriod===7?' on':'')+'" data-period="7">7 дней</button>'+
+    '<button class="chip'+(hPeriod===30?' on':'')+'" data-period="30">30 дней</button></span></div>';
+  if(!total){
+    h+='<div class="donutwrap"><div class="dlegend"><div class="drow2"><span class="dname">Пока пусто — закрой пару дел, и здесь появится картина.</span></div></div></div>';
+    return h;
+  }
+  var r=40,C=2*Math.PI*r,off=0,svg='<svg class="donut" viewBox="0 0 100 100">';
+  svg+='<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#eae5da" stroke-width="14"/>';
+  parts.forEach(function(p){
+    var len=p.val/total*C;
+    svg+='<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+p.color+'" stroke-width="14" '+
+      'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" '+
+      'transform="rotate(-90 50 50)"/>';
+    off+=len;
+  });
+  svg+='</svg>';
+  h+='<div class="donutwrap">'+svg+'<div class="dlegend">';
+  parts.forEach(function(p){
+    h+='<div class="drow2"><span class="dot" style="background:'+p.color+'"></span>'+
+      '<span class="dname">'+esc(p.name)+'</span>'+
+      '<span class="dval">'+fmtMin(p.val)+' · '+Math.round(p.val/total*100)+'%</span></div>';
+  });
+  h+='</div></div>';
+  return h;
+}
 function renderHist(){
   var gs=dayGroups(),h='';
+  h+=renderSummary();
   if(!gs.length){
-    h='<div class="empty">Пока нет записанных дел.<br>Закрой первое дело — и здесь появятся дни, план и факт.</div>';
+    h+='<div class="empty">Пока нет записанных дел.<br>Закрой первое дело — и здесь появятся дни, план и факт.</div>';
   }else{
     gs.forEach(function(g){
       var over=g.fact-g.plan;
@@ -974,8 +1092,9 @@ function renderHist(){
       g.items.forEach(function(t){
         var d=(t.fact||0)-(t.plan||0);
         var p=projOf(t);
+        var sp2=sphereOfProj(p);
         h+='<div class="drow" data-id="'+t.id+'"><span class="dt">'+esc(t.title)+
-          (p?' <span style="color:#8a857c">· '+esc(p.name)+'</span>':'')+
+          ((sp2||p)?' <span style="color:#8a857c">· '+esc(sp2?sp2.name+(p?' / '+p.name:''):p.name)+'</span>':'')+
           (t.reason?'<span class="dr">причина: '+esc(t.reason)+'</span>':'')+'</span>'+
           '<span class="dm">'+t.plan+' / '+t.fact+
           (d>0?' <span class="neg">+'+d+'</span>':'')+'</span></div>';
@@ -988,7 +1107,7 @@ function renderHist(){
   h+='<div class="tools">'+
     '<button class="btn" id="copyDay">Скопировать итоги дня</button>'+
     '<button class="btn" id="copyAll">Копия данных</button>'+
-    '<button class="btn" id="pasteAll">Вставить копию</button>'+
+    '<button class="btn" id="pasteAll">Вставить: копию или список</button>'+
     '<button class="btn" id="pingBtn">Проверить сигнал</button>'+
     (trN?'<button class="btn" id="trashBtn">Удалённое ('+trN+')</button>':'')+
     '</div><div class="hint">«Копия данных» — перенести дела на другой телефон: нажми здесь, потом на новом открой приложение и нажми «Вставить копию».</div>';
@@ -1225,7 +1344,8 @@ function dateChipsMark(){
 function renderPidChips(){
   var h='<button class="chip'+(editPid?'':' on')+'" data-pid2="">Без папки</button>';
   S.projects.forEach(function(p){
-    h+='<button class="chip'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'">'+esc(p.name)+'</button>';
+    var sp=sphereOfProj(p);
+    h+='<button class="chip'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'">'+esc((sp?sp.name+' · ':'')+p.name)+'</button>';
   });
   document.getElementById('tPids').innerHTML=h;
 }
@@ -1359,7 +1479,7 @@ function addTask(){
 function guessPid(title){
   var s=(title||'').toLowerCase();
   var rules=[
-    {re:/(авто|машин|масл|шин|колёс|колес|осаго|страховк|техосмотр|мойк|тормоз|аккумулятор|дворник|свеч|диагностик|запчаст|рулев|подвеск|каско)/,key:'авто'},
+    {re:/(авто|машин|масл|шин|колёс|колес|осаго|страховк|техосмотр|мойк|тормоз|аккумулятор|дворник|свеч|диагностик|запчаст|рулев|подвеск|каско|ламп|фар|багажник|спойлер|колонк|аудио|стеклопластик|порог|перекрас|электрик|obd|салон|полировк|кузов|сцеплен|генератор|стартер|радиатор|ремень)/,key:'авто'},
     {re:/(работ|ваканс|резюме|отклик|собесед|зарплат|headhunter)/,key:'работ'},
     {re:/(агент|телеграм|промпт|настро)/,key:'агент'},
     {re:/(пол|посуд|убор|стир|пылесос|бель|готов|кухн|ванн|мусор|цвет|пыль|окн)/,key:'дом'}
@@ -1373,20 +1493,21 @@ function guessPid(title){
   }
   return null;
 }
-function addQuick(){
+function addQuick(isIdea){
   var inp=document.getElementById('inTitle');
   var title=(inp.value||'').trim();
   if(!title){toast('Впиши, что нужно сделать');return;}
-  var pid=guessPid(title);
+  var pid=isIdea?null:guessPid(title);
   S.tasks.push({
     id:uid(),pid:pid,title:title,plan:0,day:null,created:Date.now(),
-    state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false
+    state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,
+    kind:isIdea?'idea':''
   });
   save();
   inp.value='';
   render();
   var p=pid?projById(pid):null;
-  toast(p?('В инбоксе · '+p.name):'В инбоксе');
+  toast(isIdea?'💡 Идея записана':(p?('В инбоксе · '+p.name):'В инбоксе'));
   try{inp.focus();}catch(e){}
 }
 
@@ -1606,7 +1727,8 @@ document.addEventListener('click',function(ev){
     fchip.classList.add('on');
     return;
   }
-  if(target.id==='inAdd'){addQuick();return;}
+  if(target.id==='inAdd'){addQuick(false);return;}
+  if(target.id==='inIdea'){addQuick(true);return;}
   if(target.id==='whToday'){setDayFor(whenId,todayKey());return;}
   if(target.id==='whCancel'){closeAll();return;}
   if(target.closest&&target.closest('.drow')){
@@ -1633,6 +1755,8 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
+  var per=target.closest?target.closest('[data-period]'):null;
+  if(per){hPeriod=parseInt(per.getAttribute('data-period'),10)||7;render();return;}
   var inf=target.closest?target.closest('[data-infilter]'):null;
   if(inf){inboxFilter=inf.getAttribute('data-infilter');render();return;}
   var calCell=target.closest?target.closest('[data-cal-day]'):null;
@@ -1673,29 +1797,64 @@ document.addEventListener('click',function(ev){
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
   if(target.id==='pasteAll'){
     var s=null;
-    try{s=window.prompt('Вставь копию данных (длинный текст):');}catch(e){}
+    try{s=window.prompt('Вставь копию или список дел (по строке на дело):');}catch(e){}
     if(!s)return;
-    try{
-      var o=JSON.parse(s);
-      if(!o||Object.prototype.toString.call(o.tasks)!=='[object Array]')throw new Error('bad');
-      if(confirm('Заменить дела этим набором? Сейчас в приложении '+S.tasks.length+' шт.')){
-        S=o;
-        if(typeof S.sound!=='boolean')S.sound=true;
-        if(Object.prototype.toString.call(S.rests)!=='[object Array]')S.rests=[];
-        if(Object.prototype.toString.call(S.projects)!=='[object Array]')S.projects=[];
-        if(!S.projects.length)S.projects=freshProjects();
-        S.tasks.forEach(function(t){
-          if(!t.pid)t.pid=S.projects[0].id;
-          if(t.day===undefined)t.day=null;
+    var txt=String(s).trim();
+    if(!txt)return;
+    var c0=txt.charAt(0);
+    if(c0==='{'||c0==='['){
+      var o=null;
+      try{o=JSON.parse(txt);}catch(e){toast('Это не копия данных');return;}
+      if(Object.prototype.toString.call(o)==='[object Array]'){
+        var nAdd=0,base=Date.now();
+        o.forEach(function(it){
+          if(!it||!it.title)return;
+          S.tasks.push({id:uid(),pid:it.pid||guessPid(it.title),title:String(it.title),plan:it.plan||0,
+            day:it.day||null,created:base+nAdd,state:'new',startAt:null,accMs:0,fact:null,reason:'',
+            note:it.note||'',alarmed:false,kind:it.kind||''});
+          nAdd++;
         });
-        S.projects.forEach(function(p){
-          if(typeof p.open!=='boolean')p.open=true;
-          if(p.pinDay===undefined)p.pinDay=null;
-        });
-        S.v=3;
-        save();render();toast('Данные восстановлены');
+        save();render();toast('Добавлено дел: '+nAdd);return;
       }
-    }catch(e){toast('Это не копия данных');}
+      if(o&&Object.prototype.toString.call(o.tasks)==='[object Array]'){
+        if(confirm('Заменить дела этим набором? Сейчас в приложении '+S.tasks.length+' шт.')){
+          S=o;
+          if(typeof S.sound!=='boolean')S.sound=true;
+          if(Object.prototype.toString.call(S.rests)!=='[object Array]')S.rests=[];
+          if(Object.prototype.toString.call(S.projects)!=='[object Array]')S.projects=[];
+          if(!S.projects.length)S.projects=freshProjects();
+          if(Object.prototype.toString.call(S.spheres)!=='[object Array]')S.spheres=freshSpheres();
+          S.tasks.forEach(function(t){
+            if(!t.pid)t.pid=S.projects[0].id;
+            if(t.day===undefined)t.day=null;
+          });
+          S.projects.forEach(function(p){
+            if(typeof p.open!=='boolean')p.open=true;
+            if(p.pinDay===undefined)p.pinDay=null;
+          });
+          S.v=7;
+          save();render();toast('Данные восстановлены');
+        }
+        return;
+      }
+      toast('Это не копия данных');return;
+    }
+    var lines=txt.split(/\n+/),cnt=0,now=Date.now();
+    lines.forEach(function(ln,i){
+      var t=ln.replace(/^[\s\-•*·]+/,'').trim();
+      if(!t)return;
+      var idea=false;
+      if(t.indexOf('💡')===0){idea=true;t=t.replace(/^💡\s*/,'');}
+      if(t.indexOf('Идея:')===0){idea=true;t=t.replace(/^Идея:\s*/,'');}
+      var parts=t.split(/\s\|\s/);
+      var title=(parts[0]||'').trim();
+      var note=(parts[1]||'').trim();
+      if(!title)return;
+      S.tasks.push({id:uid(),pid:idea?null:guessPid(title),title:title,plan:0,day:null,created:now+i,
+        state:'new',startAt:null,accMs:0,fact:null,reason:'',note:note,alarmed:false,kind:idea?'idea':''});
+      cnt++;
+    });
+    save();render();toast('Добавлено: '+cnt);
     return;
   }
   if(target.id==='sndBtn'){

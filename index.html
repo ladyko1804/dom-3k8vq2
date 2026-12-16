@@ -204,7 +204,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v25</span></div>
+      <div class="brand">DofaMin <span class="ver">· v26</span></div>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -376,6 +376,7 @@ var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
 var editPid='',editDay='';
+var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
 function todayKey(){
@@ -403,7 +404,6 @@ function load(){
   if(Object.prototype.toString.call(o.rests)!=='[object Array]')o.rests=[];
   if(Object.prototype.toString.call(o.projects)!=='[object Array]')o.projects=[];
   if(o.v<3){
-    if(!o.projects.length)o.projects=freshProjects();
     var tk=todayKey();
     o.projects.forEach(function(p){
       if(!p.pinDay)p.pinDay=tk;
@@ -434,6 +434,13 @@ function load(){
       else p.top=false;
     });
     o.v=5;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<6){
+    var hasAuto=false;
+    o.projects.forEach(function(p){if((p.name||'').trim().toLowerCase()==='авто')hasAuto=true;});
+    if(!hasAuto)o.projects.push({id:'p-auto',name:'Авто',open:false,created:Date.now(),pinDay:null,top:false});
+    o.v=6;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();
@@ -847,11 +854,22 @@ function renderToday(){
   renderStats();
 }
 function renderInbox(){
-  var inbox=inboxTasks(),later=laterTasks();
+  var all=inboxTasks(),laterAll=laterTasks();
+  var inbox=inboxFilter?all.filter(function(t){return t.pid===inboxFilter;}):all;
+  var later=inboxFilter?laterAll.filter(function(t){return t.pid===inboxFilter;}):laterAll;
   var h='<div class="today"><b>Инбокс</b><span>выгрузка из головы</span></div>';
   h+='<div class="quick"><input type="text" id="inTitle" placeholder="Что нужно сделать?" autocomplete="off"><button id="inAdd">+</button></div>';
-  if(!inbox.length&&!later.length){
+  if(all.length){
+    h+='<div class="chips" id="inFilters"><button class="chip'+(!inboxFilter?' on':'')+'" data-infilter="">Все</button>';
+    S.projects.forEach(function(p){
+      h+='<button class="chip'+(inboxFilter===p.id?' on':'')+'" data-infilter="'+p.id+'">'+esc(p.name)+'</button>';
+    });
+    h+='</div>';
+  }
+  if(!inbox.length&&!laterAll.length){
     h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой.<br>Потом разложишь по папкам и датам.</div>';
+  }else if(!inbox.length&&!later.length&&inboxFilter){
+    h+='<div class="pempty">В этой папке в инбоксе пусто</div>';
   }
   inbox.forEach(function(t){
     var p=projOf(t);
@@ -1341,6 +1359,7 @@ function addTask(){
 function guessPid(title){
   var s=(title||'').toLowerCase();
   var rules=[
+    {re:/(авто|машин|масл|шин|колёс|колес|осаго|страховк|техосмотр|мойк|тормоз|аккумулятор|дворник|свеч|диагностик|запчаст|рулев|подвеск|каско)/,key:'авто'},
     {re:/(работ|ваканс|резюме|отклик|собесед|зарплат|headhunter)/,key:'работ'},
     {re:/(агент|телеграм|промпт|настро)/,key:'агент'},
     {re:/(пол|посуд|убор|стир|пылесос|бель|готов|кухн|ванн|мусор|цвет|пыль|окн)/,key:'дом'}
@@ -1614,6 +1633,8 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
+  var inf=target.closest?target.closest('[data-infilter]'):null;
+  if(inf){inboxFilter=inf.getAttribute('data-infilter');render();return;}
   var calCell=target.closest?target.closest('[data-cal-day]'):null;
   if(calCell){calSel=calCell.getAttribute('data-cal-day');render();return;}
   var calNav=target.closest?target.closest('[data-cal]'):null;

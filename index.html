@@ -235,7 +235,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v30</span></div>
+      <div class="brand">DofaMin <span class="ver">· v31</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -464,7 +464,18 @@ function sphereById(id){
   return null;
 }
 function sphereOfProj(p){return p&&p.sid?sphereById(p.sid):null;}
-function sphereOfTask(t){var p=projById(t.pid);return p&&p.sid?sphereById(p.sid):null;}
+function sphereOfTask(t){
+  var p=projById(t.pid);
+  if(p&&p.sid)return sphereById(p.sid);
+  if(t.sid)return sphereById(t.sid);
+  return null;
+}
+function sphereByName(nm){
+  nm=String(nm||'').trim().toLowerCase();
+  var arr=S.spheres||[];
+  for(var i=0;i<arr.length;i++){if((arr[i].name||'').toLowerCase()===nm)return arr[i];}
+  return null;
+}
 function freshProjects(){
   return [
     {id:'p-home',name:'Домашние дела',open:true,created:Date.now(),pinDay:todayKey(),top:true},
@@ -969,10 +980,10 @@ function renderInbox(){
     h+='<div class="pempty">В этой сфере в инбоксе пусто</div>';
   }
   function inRow(t){
-    var p=projOf(t);
+    var p=projOf(t),sp=sphereOfTask(t);
     return '<div class="irow" data-id="'+t.id+'">'+
       '<div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
-      '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
+      '<div class="im">'+(p?esc(p.name):(sp?esc(sp.name):'без папки'))+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
       '<button class="go" data-act="when" title="В какой день?">→</button>'+
       '</div>';
   }
@@ -2013,11 +2024,13 @@ document.addEventListener('click',function(ev){
       var idea=false;
       if(t.indexOf('💡')===0){idea=true;t=t.replace(/^💡\s*/,'');}
       if(t.indexOf('Идея:')===0){idea=true;t=t.replace(/^Идея:\s*/,'');}
+      var sid=null,mAt=t.match(/\s*@([^@]+)$/);
+      if(mAt){var spb=sphereByName(mAt[1]);if(spb){sid=spb.id;t=t.slice(0,mAt.index).trim();}}
       var parts=t.split(/\s\|\s/);
       var title=(parts[0]||'').trim();
       var note=(parts[1]||'').trim();
       if(!title)return;
-      S.tasks.push({id:uid(),pid:idea?null:guessPid(title),title:title,plan:0,day:null,created:now+i,
+      S.tasks.push({id:uid(),pid:idea?null:guessPid(title),sid:sid,title:title,plan:0,day:null,created:now+i,
         state:'new',startAt:null,accMs:0,fact:null,reason:'',note:note,alarmed:false,kind:idea?'idea':''});
       cnt++;
     });

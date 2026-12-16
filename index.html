@@ -170,7 +170,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <body>
 <header>
   <div class="hrow">
-    <div class="brand">DofaMin <span class="ver">· v9</span></div>
+    <div class="brand">DofaMin <span class="ver">· v10</span></div>
     <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
   </div>
   <div class="stats" id="stats">—</div>
@@ -180,8 +180,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <main id="main"></main>
 
 <nav>
-  <button id="tabToday" class="on"><span>☀️</span>Сегодня</button>
-  <button id="tabInbox"><span>📥</span>Инбокс</button>
+  <button id="tabToday"><span>☀️</span>Сегодня</button>
+  <button id="tabInbox" class="on"><span>📥</span>Инбокс</button>
   <button id="tabHist"><span>📅</span>Итоги</button>
 </nav>
 
@@ -265,6 +265,21 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
   </div>
 </div>
 
+<div class="sheet" id="sheetWhen">
+  <div class="sheet-in">
+    <h2>В какой день?</h2>
+    <div class="sub-title" id="whSub">—</div>
+    <div class="sheet-actions">
+      <button class="btn solid" id="whToday">Сегодня</button>
+    </div>
+    <label>Или выбери день в календаре</label>
+    <input type="date" id="whDate">
+    <div class="sheet-actions">
+      <button class="btn ghost" id="whCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheetFin">
   <div class="sheet-in">
     <h2 id="finHead">Разница</h2>
@@ -286,7 +301,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 
 var KEY='dom_v1';
 var S=load();
-var tab='today';
+var tab='inbox';
+var whenId=null;
 var editId=null;
 var projEditId=null,projMode='new';
 var addPid=null;
@@ -725,7 +741,7 @@ function renderInbox(){
     h+='<div class="irow" data-id="'+t.id+'">'+
       '<div class="it" data-act="open">'+esc(t.title)+
       '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
-      '<button class="go" data-act="today" title="На сегодня">☀</button>'+
+      '<button class="go" data-act="when" title="В какой день?">→</button>'+
       '</div>';
   });
   if(later.length){
@@ -1163,11 +1179,18 @@ function toast(msg){
   if(toastInt)clearTimeout(toastInt);
   toastInt=setTimeout(function(){t.classList.remove('on');},2200);
 }
+function setDayFor(id,day){
+  var t=byId(id);if(!t||!day)return;
+  t.day=day;save();
+  closeAll();
+  if(!t.plan||t.plan<1){openTask(id,true);toast('Сколько минут на это даю?');}
+  else{render();toast(day===todayKey()?'На сегодня':('На '+dateLabel(day)));}
+}
 function closeAll(){
-  ['sheetAdd','sheetProj','sheetPick','sheetT','sheetFin'].forEach(function(id){
+  ['sheetAdd','sheetProj','sheetPick','sheetT','sheetFin','sheetWhen'].forEach(function(id){
     var n=document.getElementById(id);if(n)n.classList.remove('open');
   });
-  editId=null;projEditId=null;addPid=null;finId=null;
+  editId=null;projEditId=null;addPid=null;finId=null;whenId=null;
 }
 
 /* ---------- события ---------- */
@@ -1192,11 +1215,13 @@ document.addEventListener('click',function(ev){
     else if(act==='plus5')plusFive(id);
     else if(act==='finish')finishTask(id);
     else if(act==='open')openTask(id);
-    else if(act==='today'){
+    else if(act==='when'){
       var t=byId(id);
       if(!t)return;
-      if(!t.plan||t.plan<1){t.day=todayKey();save();openTask(id,true);toast('Сколько минут на это даю?');return;}
-      t.day=todayKey();save();render();toast('На сегодня');
+      whenId=id;
+      document.getElementById('whSub').textContent=t.title;
+      document.getElementById('whDate').value='';
+      document.getElementById('sheetWhen').classList.add('open');
     }
     return;
   }
@@ -1235,6 +1260,8 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(target.id==='inAdd'){addQuick();return;}
+  if(target.id==='whToday'){setDayFor(whenId,todayKey());return;}
+  if(target.id==='whCancel'){closeAll();return;}
   if(target.closest&&target.closest('.drow')){
     openTask(target.closest('.drow').getAttribute('data-id'));
     return;
@@ -1314,6 +1341,7 @@ document.addEventListener('click',function(ev){
 document.addEventListener('input',function(ev){
   if(ev.target&&(ev.target.id==='tPlan'||ev.target.id==='tFact'))syncWhy();
   if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';dateChipsMark();}
+  if(ev.target&&ev.target.id==='whDate'&&ev.target.value){setDayFor(whenId,ev.target.value);}
 });
 document.addEventListener('keydown',function(ev){
   if(ev.key==='Escape')closeAll();

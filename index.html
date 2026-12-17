@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ececea">
+<meta name="theme-color" content="#e6f3f1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>DofaMin</title>
@@ -288,80 +288,83 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .sq{width:40px;height:40px;flex:0 0 40px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:26px;font-weight:600;
   line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(47,115,85,.25);flex:0 0 44px}
 .sq.rest{font-size:19px;background:#fff;color:#2f7355;border:1.5px solid var(--line);box-shadow:none}
-/* === палитра с картинки: #F0DC7D #DABE43 #BAFF56 #4E7711 #B0B0AE #625952 === */
+/* === палитра с картинки: #005A02 #96E309 #8AD2CE #0E8E97 #C32A56 === */
 :root{
-  --bg:#ececea;--card:#ffffff;--ink:#3b342e;--mut:#8a8782;--line:#dedcd6;
-  --acc:#baff56;--acc-soft:#edffd0;--red:#c1512f;--amber:#dabe43;
+  --bg:#e6f3f1;--card:#ffffff;--ink:#123532;--mut:#7e9997;--line:#d5e8e5;
+  --acc:#96e309;--acc-soft:#edfaca;--red:#c32a56;--amber:#0e8e97;
 }
 body{background:var(--bg);color:var(--ink)}
 header{background:var(--bg);padding:12px 14px 4px}
-.hero{background:#fff;color:var(--ink);border-radius:24px;padding:14px 16px 16px;box-shadow:0 4px 18px rgba(59,52,46,.08)}
+.hero{background:#fff;color:var(--ink);border-radius:24px;padding:14px 16px 16px;box-shadow:0 4px 18px rgba(18,53,50,.08)}
 .brand{color:var(--ink)}
 .brand .ver{color:var(--mut)}
-.hbtn{background:#f4f3f1;color:var(--ink);box-shadow:none}
+.hbtn{background:#f1f6f4;color:var(--ink);box-shadow:none}
 .stats{color:var(--mut)}
 .stats b{color:var(--ink)}
-.stats .over{color:#a58420}
-.herobar{background:#e6e4df}
-.herobar i{background:linear-gradient(90deg,#baff56,#4e7711)}
+.stats .over{color:#a51f45}
+.herobar{background:#dce9e6}
+.herobar i{background:linear-gradient(90deg,#96e309,#0e8e97)}
 .today b{font-size:22px;font-weight:800;letter-spacing:-.02em}
-.sq{background:var(--acc);color:#2a2a1a;border-radius:14px;box-shadow:0 3px 10px rgba(120,150,50,.28)}
-.sq.rest{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(59,52,46,.06)}
+.sq{background:var(--acc);color:#0e2a20;border-radius:14px;box-shadow:0 3px 10px rgba(120,170,20,.3)}
+.sq.rest{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(18,53,50,.06)}
 nav{background:rgba(255,255,255,.97);border-top:1px solid var(--line)}
 nav button{color:var(--mut)}
-nav button.on{color:#4e7711;background:var(--acc-soft)}
-.card{border-radius:18px;box-shadow:0 1px 2px rgba(59,52,46,.06)}
+nav button.on{color:#0e6b52;background:var(--acc-soft)}
+.card{border-radius:18px;box-shadow:0 1px 2px rgba(18,53,50,.06)}
 .card.sub{padding:9px 10px}
-.rd{background:#3b342e;color:var(--acc);border-radius:50%;width:44px;height:44px;flex:0 0 44px}
-.cplan{color:#4e7711;font-size:17px}
+.rd{background:#123532;color:var(--acc);border-radius:50%;width:44px;height:44px;flex:0 0 44px}
+.cplan{color:#0e7a63;font-size:17px}
 .card.sub.done .cplan{color:var(--mut)}
 .cmeta2{text-transform:uppercase;font-size:11px;letter-spacing:.04em}
-.card.sub.run{background:#f4ffd9;border-color:var(--acc)}
-.card.sub.run .rd{background:var(--acc);color:#2a2a1a}
-.card.sub.done{background:#f3f2ef;border-color:#e2ded2}
-.card.sub.done .rd{background:#4e7711;color:#fff}
-.btn.solid{background:var(--acc);color:#2a2a1a;border-color:var(--acc)}
-.btn.primary{background:var(--acc-soft);border-color:#cdf08c;color:#3f5b12}
-.chip.on{background:var(--acc-soft);border-color:#c3ea7a;color:#3f5b12}
-.calcell.sel{background:var(--acc);color:#2a2a1a;border-color:var(--acc)}
+.card.sub.run{background:#f4fcd8;border-color:var(--acc)}
+.card.sub.run .rd{background:var(--acc);color:#0e2a20}
+.card.sub.done{background:#f1f5f3;border-color:#dfe9e6}
+.card.sub.done .rd{background:#005a02;color:#fff}
+.btn.solid{background:var(--acc);color:#0e2a20;border-color:var(--acc)}
+.btn.primary{background:var(--acc-soft);border-color:#cbe98a;color:#2f5a10}
+.chip.on{background:var(--acc-soft);border-color:#c6e680;color:#2f5a10}
+.calcell.sel{background:var(--acc);color:#0e2a20;border-color:var(--acc)}
 .calcell.today{outline:2px solid var(--amber)}
-.calcell i{background:var(--amber);color:#2a2a1a}
-.calcell.has{border-color:#cdee93;background:#f5ffe4}
-input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
+.calcell i{background:var(--amber);color:#fff}
+.calcell.has{border-color:#b9e3dd;background:#e4f6f3}
+input:focus,textarea:focus{outline:2px solid #c3e97e;border-color:var(--acc)}
 .sheet-in{background:var(--bg)}
-.dice-res{background:#f7f2df;border-color:var(--amber)}
+.dice-res{background:#f4fcd8;border-color:var(--acc)}
 .hint{color:var(--mut)}
-.lobcell.p b{color:#4e7711}
-.lobcell.s b{color:#a58420}
-.mkp{color:#4e7711}
-.card.rest{background:#fbf6e2;border-color:var(--amber)}
-.mmcell.has{background:#e8fbc8;color:#3f5b12}
-.mmcell.imp{background:var(--amber);color:#3b342e}
-.quick{display:flex;gap:6px;margin-bottom:12px;align-items:center}
-.quick input{flex:1;min-width:0}
-.quick button{min-width:40px;width:40px;height:40px;flex:0 0 40px;border-radius:14px;border:0;
-  background:var(--acc);color:#2a2a1a;font-size:24px;font-weight:600;line-height:1;
-  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(120,150,50,.28);padding:0}
-.quick #inIdea{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(59,52,46,.06);font-size:18px}
-.donehd{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 10px;padding:10px 12px;
-  border:1px solid var(--line);background:#f3f2ef;color:var(--mut);border-radius:14px;
-  font-size:14px;font-weight:650;text-align:left;cursor:pointer}
-.donehd span{font-size:13px;color:var(--mut)}
-#coins{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
-#coins i{position:absolute;font-size:28px;font-style:normal;line-height:1;will-change:transform}
+.lobcell.p b{color:#0e7a63}
+.lobcell.s b{color:#a51f45}
+.lobcell.m b{color:var(--red)}
+.mkp{color:#0e7a63}
+.mkmk{color:#0e8e97}
+.mkm{color:var(--red)}
+.card.rest{background:#e6f5f5;border-color:#a5d9d6}
+.mmcell.has{background:#d9f1ec;color:#0e6b52}
+.mmcell.imp{background:var(--amber);color:#fff}
+.donehd{background:#eef4f2;border-color:var(--line)}
+.permbar{background:#fdf2e9;border-color:#f0d3c0;color:#7a3a17}
+.permbar button{background:#0e8e97}
+/* --- добавки, не входящие в палитру --- */
 body:not([data-tab="inbox"]) header{display:none}
 body:not([data-tab="inbox"]){padding-top:10px}
 .tstat{font-size:12px;color:var(--mut);margin:-4px 0 5px;line-height:1.35}
 .tstat.tstat2{margin:-4px 0 5px}
-.tbar{height:4px;border-radius:99px;background:#e3e1db;overflow:hidden;margin:0 0 10px}
-.tbar i{display:block;height:100%;background:linear-gradient(90deg,#baff56,#4e7711);transition:width .5s}
+.tbar{height:4px;border-radius:99px;background:#d5e3e0;overflow:hidden;margin:0 0 10px}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#96e309,#0e8e97);transition:width .5s}
+#coins{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#coins i{position:absolute;font-size:28px;font-style:normal;line-height:1;will-change:transform}
+.quick{display:flex;gap:6px;margin-bottom:12px;align-items:center}
+.quick input{flex:1;min-width:0}
+.quick button{min-width:40px;width:40px;height:40px;flex:0 0 40px;border-radius:14px;border:0;background:var(--acc);color:#0e2a20;font-size:24px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(120,170,20,.3);padding:0}
+.quick #inIdea{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(18,53,50,.06);font-size:18px}
+.donehd{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);background:#eef4f2;color:var(--mut);border-radius:14px;font-size:14px;font-weight:650;text-align:left;cursor:pointer}
+.donehd span{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v72</span></div>
+      <div class="brand">DofaMin <span class="ver">· v73</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>

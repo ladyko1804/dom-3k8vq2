@@ -210,6 +210,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .dicerow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dice-res{font-size:18px;font-weight:600;text-align:center;padding:18px 8px;border-radius:14px;background:#fff8e1;border:1px dashed #e8c56a;margin-bottom:10px;min-height:66px}
 .cmeta{font-size:12px;color:var(--mut);margin:-2px 0 4px}
+.card.sub{-webkit-user-select:none;user-select:none}
+.card.sub.dragging{opacity:.9;box-shadow:0 10px 24px rgba(0,0,0,.18);position:relative;z-index:9;touch-action:none;cursor:grabbing}
 .dice-res b{display:block}
 .dice-res small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:6px}
 .chip{
@@ -236,7 +238,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v38</span></div>
+      <div class="brand">DofaMin <span class="ver">· v39</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -986,10 +988,8 @@ function renderToday(){
   var rst=activeRest();
   if(rst)h+=cardRest(rst);else h+=restRow();
   var list=todayTasks().slice().sort(function(a,b){
-    if(a.state==='run'&&b.state!=='run')return -1;
-    if(b.state==='run'&&a.state!=='run')return 1;
-    if(a.state==='done'&&b.state!=='done')return 1;
-    if(b.state==='done'&&a.state!=='done')return -1;
+    var ao=(typeof a.ord==='number')?a.ord:1e9,bo=(typeof b.ord==='number')?b.ord:1e9;
+    if(ao!==bo)return ao-bo;
     return (a.created||0)-(b.created||0);
   });
   h+='<div class="sec-hdr">📋 Дела на сегодня · '+list.length+'</div>';
@@ -1001,11 +1001,64 @@ function renderToday(){
   });
   h+='<div class="sec-hdr">⚡ Добавить на сегодня</div>';
   h+='<div class="quick"><input type="text" id="tdTitle" placeholder="Что сделать сегодня…" autocomplete="off"><button id="tdAdd" title="Добавить">+</button></div>';
-  h+='<div class="hint" style="margin:-4px 0 12px">Сферу и время можно поставить потом — тап по делу.</div>';
+  h+='<div class="hint" style="margin:-4px 0 12px">Сферу и время можно поставить потом — тап по делу. Порядок — нажми и держи карточку, тяни вверх или вниз.</div>';
   if(list.length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
   var hintToday='<div class="hint" style="margin:-8px 0 12px">Свайп карточки вправо — перенести на завтра</div>';
   document.getElementById('main').innerHTML=h+hintToday;
   renderStats();
+  setupDrag();
+}
+var dragBound=false;
+function setupDrag(){
+  if(dragBound)return;dragBound=true;
+  var main=document.getElementById('main');
+  if(!main)return;
+  var timer=null,el=null,startY=0,dragging=false,lastY=0,pid=null;
+  function cards(){return Array.prototype.slice.call(main.querySelectorAll('.card.sub'));}
+  main.addEventListener('pointerdown',function(e){
+    if(e.target.closest('button')||e.target.closest('input')||e.target.closest('textarea'))return;
+    var c=e.target.closest('.card.sub');if(!c)return;
+    el=c;startY=e.clientY;lastY=e.clientY;pid=e.pointerId;
+    timer=setTimeout(function(){
+      if(!el)return;
+      dragging=true;
+      el.classList.add('dragging');
+      el.style.touchAction='none';
+      try{navigator.vibrate&&navigator.vibrate(15);}catch(err){}
+      try{main.setPointerCapture(pid);}catch(err){}
+    },380);
+  });
+  main.addEventListener('pointermove',function(e){
+    if(!dragging||!el)return;
+    e.preventDefault();
+    el.style.transform='translateY('+(e.clientY-startY)+'px)';
+    var list=cards(),idx=list.indexOf(el);
+    if(idx<0)return;
+    var r=el.getBoundingClientRect(),mid=r.top+r.height/2;
+    if(idx>0){
+      var pr=list[idx-1].getBoundingClientRect();
+      if(mid<pr.top+pr.height/2){main.insertBefore(el,list[idx-1]);startY=e.clientY;el.style.transform='';}
+    }
+    if(idx<list.length-1){
+      var nx=list[idx+1].getBoundingClientRect();
+      if(mid>nx.top+nx.height/2){main.insertBefore(el,list[idx+1].nextSibling);startY=e.clientY;el.style.transform='';}
+    }
+  },{passive:false});
+  function end(){
+    clearTimeout(timer);
+    if(dragging&&el){
+      el.classList.remove('dragging');el.style.transform='';el.style.touchAction='';
+      var list=cards();
+      list.forEach(function(c,i){var t=byId(c.getAttribute('data-id'));if(t)t.ord=i;});
+      save();
+      dragging=false;el=null;
+      render();
+    }
+    dragging=false;el=null;timer=null;
+  }
+  main.addEventListener('pointerup',end);
+  main.addEventListener('pointercancel',end);
+  main.addEventListener('touchmove',function(e){if(dragging)e.preventDefault();},{passive:false});
 }
 function renderInbox(){
   var all=inboxTasks(),laterAll=laterTasks();

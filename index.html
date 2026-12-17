@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4efcf">
+<meta name="theme-color" content="#ececea">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>DofaMin</title>
@@ -290,7 +290,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .sq.rest{font-size:19px;background:#fff;color:#2f7355;border:1.5px solid var(--line);box-shadow:none}
 /* === палитра с картинки: #F0DC7D #DABE43 #BAFF56 #4E7711 #B0B0AE #625952 === */
 :root{
-  --bg:#f4efcf;--card:#ffffff;--ink:#3b342e;--mut:#8a8378;--line:#e6dfc0;
+  --bg:#ececea;--card:#ffffff;--ink:#3b342e;--mut:#8a8782;--line:#dedcd6;
   --acc:#baff56;--acc-soft:#edffd0;--red:#c1512f;--amber:#dabe43;
 }
 body{background:var(--bg);color:var(--ink)}
@@ -298,11 +298,11 @@ header{background:var(--bg);padding:12px 14px 4px}
 .hero{background:#fff;color:var(--ink);border-radius:24px;padding:14px 16px 16px;box-shadow:0 4px 18px rgba(59,52,46,.08)}
 .brand{color:var(--ink)}
 .brand .ver{color:var(--mut)}
-.hbtn{background:#f7f2df;color:var(--ink);box-shadow:none}
+.hbtn{background:#f4f3f1;color:var(--ink);box-shadow:none}
 .stats{color:var(--mut)}
 .stats b{color:var(--ink)}
 .stats .over{color:#a58420}
-.herobar{background:#efe8c8}
+.herobar{background:#e6e4df}
 .herobar i{background:linear-gradient(90deg,#baff56,#4e7711)}
 .today b{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .sq{background:var(--acc);color:#2a2a1a;border-radius:14px;box-shadow:0 3px 10px rgba(120,150,50,.28)}
@@ -343,7 +343,7 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v57</span></div>
+      <div class="brand">DofaMin <span class="ver">· v58</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1193,10 +1193,10 @@ function renderToday(){
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
   var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><b style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px">'+wds[d.getDay()]+' · '+(d.getDate()+' '+MONN[d.getMonth()].slice(0,3))+'</b>'+
     '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">'+
-    '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
     '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
     '<button class="sq rest" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
     '<button class="sq rest" id="sndBtn" title="Звук" aria-label="Звук">🔊</button>'+
+    '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
     '</span></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);

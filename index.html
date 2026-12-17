@@ -349,13 +349,18 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 .donehd span{font-size:13px;color:var(--mut)}
 #coins{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
 #coins i{position:absolute;font-size:24px;font-style:normal;line-height:1;will-change:transform}
+body:not([data-tab="inbox"]) header{display:none}
+body:not([data-tab="inbox"]){padding-top:10px}
+.tstat{font-size:12px;color:var(--mut);margin:-4px 0 5px}
+.tbar{height:4px;border-radius:99px;background:#e3e1db;overflow:hidden;margin:0 0 10px}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#baff56,#4e7711);transition:width .5s}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v66</span></div>
+      <div class="brand">DofaMin <span class="ver">· v67</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1232,6 +1237,11 @@ function renderToday(){
     '<button class="sq rest" id="sndBtn" title="Звук" aria-label="Звук">🔊</button>'+
     '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
     '</span></div>';
+  var _st=stats();
+  h+='<div class="tstat">'+_st.n+' '+plural(_st.n,'дело','дела','дел')+' · сделано '+_st.done+
+     ' · план '+fmtMin(_st.plan)+(_st.fact?' · факт '+fmtMin(_st.fact):'')+
+     (_st.rest?' · отдых '+fmtMin(_st.rest):'')+'</div>';
+  h+='<div class="tbar"><i style="width:'+(_st.n?Math.round(_st.done/_st.n*100):0)+'%"></i></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);
   var filters=[['','Все'],['5','до 5 мин'],['10','до 10'],['15','до 15'],['30','до 30'],['big','больше 30']];
@@ -1798,6 +1808,7 @@ function render(){
   if(typeof rollRepeats==='function')rollRepeats();
   try{
     renderPermBar();
+    try{document.body.setAttribute('data-tab',tab);}catch(e){}
     if(tab==='today')renderToday();
     else if(tab==='inbox')renderInbox();
     else if(tab==='cal')renderCalendar();

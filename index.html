@@ -438,7 +438,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v90</span></div>
+      <div class="brand">DofaMin <span class="ver">· v91</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2026,7 +2026,6 @@ function svalkaReminderCheck(){
   }catch(e){}
 }
 setInterval(function(){
-  svalkaReminderCheck();
   var t=runningTask();
   if(t){
     var e=el(t),total=t.plan*60000,rem=total-e;

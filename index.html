@@ -438,7 +438,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v88</span></div>
+      <div class="brand">DofaMin <span class="ver">· v89</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2004,7 +2004,29 @@ function render(){
 }
 
 /* ---------- тик ---------- */
+var SV_AUD=null;
+function playSvalkaSound(){
+  try{
+    if(!SV_AUD){SV_AUD=new Audio('svalka_sound.mp3');SV_AUD.preload='auto';}
+    try{SV_AUD.pause();}catch(e){}
+    SV_AUD.currentTime=0;
+    var pr=SV_AUD.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
+}
+function svalkaReminderCheck(){
+  try{
+    var now=new Date();
+    if(now.getHours()!==22||now.getMinutes()>4)return;
+    var k=todayKey();
+    if(S.svRemind===k)return;
+    S.svRemind=k;save();
+    if(S.sound)playSvalkaSound();
+    toast('22:00 — пора разобрать Свалку');
+  }catch(e){}
+}
 setInterval(function(){
+  svalkaReminderCheck();
   var t=runningTask();
   if(t){
     var e=el(t),total=t.plan*60000,rem=total-e;

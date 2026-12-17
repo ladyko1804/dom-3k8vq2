@@ -271,13 +271,23 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .rtime.over{color:var(--red)}
 .rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.06)}
 .rbar i{display:block;height:100%;background:#e0a33a;transition:width .4s}
+.logt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;margin-bottom:12px}
+.logt th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.logt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.logt tr:last-child td{border-bottom:0}
+.logt .lt{width:44px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.logt .lw{word-break:break-word}
+.logt .lres{width:38%;color:var(--mut);text-align:right}
+.logt tr.p .lw{color:#2f7355;font-weight:600}
+.logt tr.s .lw{color:#a8761f;font-weight:600}
+.logt tr.m .lw{color:#c1512f;font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v42</span></div>
+      <div class="brand">DofaMin <span class="ver">· v43</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -503,7 +513,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='';
+var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',logDay=null;
 var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
@@ -644,6 +654,7 @@ function load(){
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(Object.prototype.toString.call(o.repeats)!=='[object Array]')o.repeats=[];
+  if(Object.prototype.toString.call(o.log)!=='[object Array]')o.log=[];
   if(o.v<10){
     var reHome=/пропылесос|помыть пол|стирк|сушилк|постель/i;
     o.tasks=o.tasks.filter(function(t){
@@ -664,6 +675,12 @@ function load(){
   });
   try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   return o;
+}
+function addLog(o){
+  if(Object.prototype.toString.call(S.log)!=='[object Array]')S.log=[];
+  o.t=Date.now();
+  S.log.push(o);
+  if(S.log.length>1500)S.log=S.log.slice(-1500);
 }
 function save(){
   try{
@@ -898,7 +915,9 @@ function startRest(min){
     disarmSW('task-'+t.id);stopRing();
   }
   var r={id:uid(),min:min,start:Date.now(),day:todayKey(),state:'run',alarmed:false,end:null};
-  S.rests.push(r);save();
+  S.rests.push(r);
+  addLog({k:'rest',min:min});
+  save();
   armSW('rest-'+r.id,'Отдых закончился',r.min+' мин прошло — пора дальше.',r.start+r.min*60000);
   render();syncWake();toast('Отдых '+r.min+' мин');
 }
@@ -1071,12 +1090,22 @@ function renderToday(){
   var rst=activeRest();
   if(rst)h+=cardRest(rst);else h+=restRow();
   h+='<button class="addbig" id="addToday" title="Добавить дело на сегодня">+</button>';
-  var list=todayTasks().slice().sort(function(a,b){
+  var filters=[['','Все'],['5','до 5 мин'],['10','до 10'],['15','до 15'],['30','до 30'],['big','больше 30']];
+  h+='<div class="chips scroll" id="tdFilters">';
+  filters.forEach(function(f){
+    h+='<button class="chip'+(todayFilter===f[0]?' on':'')+'" data-tdf="'+f[0]+'">'+f[1]+'</button>';
+  });
+  h+='</div>';
+  var list=todayTasks().filter(function(t){
+    if(!todayFilter)return true;
+    if(todayFilter==='big')return (t.plan||0)>30;
+    return (t.plan||0)>0&&(t.plan||0)<=parseInt(todayFilter,10);
+  }).slice().sort(function(a,b){
     var ao=(typeof a.ord==='number')?a.ord:1e9,bo=(typeof b.ord==='number')?b.ord:1e9;
     if(ao!==bo)return ao-bo;
     return (a.created||0)-(b.created||0);
   });
-  if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">Пока пусто — нажми «+»</div>';
+  if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">'+(todayFilter?'Таких дел нет':'Пока пусто — нажми «+»')+'</div>';
   list.forEach(function(t){
     if(t.state==='run')h+=cardRun(t);
     else if(t.state==='done')h+=cardDone(t);
@@ -1336,6 +1365,7 @@ function saveSkip(){
   var t=byId(skipId);if(!t){closeAll();return;}
   var why=(document.getElementById('skWhy').value||'').trim();
   t.state='skip';t.skipWhy=why;t.doneAt=Date.now();t.day=todayKey();t.startAt=null;t.accMs=0;
+  addLog({k:'skip',id:t.id,title:t.title,why:why});
   disarmSW('task-'+t.id);stopRing();
   save();closeAll();render();toast('− записано');
 }
@@ -1530,9 +1560,43 @@ function renderSummary(){
   h+='</div></div>';
   return h;
 }
+function dayOfTs(ts){var d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function renderLog(){
+  var log=(Object.prototype.toString.call(S.log)==='[object Array]')?S.log:[];
+  var days=[];log.forEach(function(e){var k=dayOfTs(e.t);if(days.indexOf(k)<0)days.push(k);});
+  days.sort().reverse();
+  if(!logDay||days.indexOf(logDay)<0)logDay=days[0]||todayKey();
+  var h='<div class="charttitle"><b>Хронология дня</b></div>';
+  h+='<div class="chips scroll" id="logDays">';
+  days.slice(0,10).forEach(function(k){
+    var lab=k===todayKey()?'Сегодня':(k===daysAgoKey(1)?'Вчера':dmShort(k));
+    h+='<button class="chip'+(logDay===k?' on':'')+'" data-logday="'+k+'">'+lab+'</button>';
+  });
+  h+='</div>';
+  var items=log.filter(function(e){return dayOfTs(e.t)===logDay;});
+  if(!items.length)return h+'<div class="pempty">За этот день записей нет</div>';
+  h+='<table class="logt"><tr><th>время</th><th>что</th><th>итог</th></tr>';
+  items.forEach(function(e){
+    var d=new Date(e.t),tm=pad(d.getHours())+':'+pad(d.getMinutes());
+    var what='',res='',cls='';
+    if(e.k==='start'){what='▶ '+esc(e.title||'');}
+    else if(e.k==='rest'){what='☕ Отдых';res=(e.min||0)+' мин';}
+    else if(e.k==='done'){
+      var dd=(e.fact||0)-(e.plan||0),pm=(e.plan||0)>0&&dd>5;
+      cls=pm?'s':'p';
+      what=(pm?'± ':'+ ')+esc(e.title||'');
+      res='план '+(e.plan||0)+' · факт '+(e.fact||0)+(dd?((dd>0?' +':' ')+dd):'');
+    }
+    else if(e.k==='skip'){cls='m';what='− '+esc(e.title||'');res='причина: '+(e.why?esc(e.why):'—');}
+    h+='<tr class="lr '+cls+'"><td class="lt">'+tm+'</td><td class="lw">'+what+'</td><td class="lres">'+res+'</td></tr>';
+  });
+  h+='</table>';
+  return h;
+}
 function renderHist(){
   var gs=dayGroups(),h='';
   h+=renderLob(hPeriod);
+  h+=renderLog();
   h+=renderSummary();
   if(!gs.length){
     h+='<div class="empty">Пока нет записанных дел.<br>Закрой первое дело — и здесь появятся дни, план и факт.</div>';
@@ -1640,6 +1704,7 @@ function startTask(id){
   var p=projOf(t);
   if(p)p.open=true;
   t.state='run';t.startAt=Date.now();t.alarmed=false;
+  addLog({k:'start',id:t.id,title:t.title});
   save();
   if(t.plan>0)armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
     Date.now()+Math.max(0,t.plan*60000-(t.accMs||0)));
@@ -1665,6 +1730,7 @@ function finishTask(id){
     var fact=Math.max(1,Math.round(ms/60000));
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
     t.doneAt=Date.now();t.day=todayKey();t.alarmed=false;t.carried=false;
+    addLog({k:'done',id:t.id,title:t.title,plan:t.plan||0,fact:fact});
     var p=projOf(t);if(p)p.open=true;
     save();
     var diff=fact-(t.plan||0);
@@ -2219,6 +2285,10 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
+  var tdfb=target.closest?target.closest('[data-tdf]'):null;
+  if(tdfb){todayFilter=tdfb.getAttribute('data-tdf');render();return;}
+  var lgd=target.closest?target.closest('[data-logday]'):null;
+  if(lgd){logDay=lgd.getAttribute('data-logday');render();return;}
   var impb=target.closest?target.closest('[data-impt]'):null;
   if(impb){editImp=!editImp;impb.className='chip'+(editImp?' on':'');return;}
   var dcb=target.closest?target.closest('[data-dicet]'):null;

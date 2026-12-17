@@ -430,7 +430,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v79</span></div>
+      <div class="brand">DofaMin <span class="ver">· v80</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -862,6 +862,14 @@ function load(){
         since:tk13,next:tk13,on:true});
     }
     o.v=13;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<14){
+    var tk14=todayKey();
+    var d14=new Date();d14.setDate(d14.getDate()+90);
+    var until14=dayKeyOf(d14.getFullYear(),d14.getMonth(),d14.getDate());
+    o.repeats.forEach(function(r){if(!r.until)r.until=until14;});
+    o.v=14;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();
@@ -1740,10 +1748,12 @@ function rollDice(){
     coinSound();
   },85);
 }
+function addDaysKey(k,n){var p=k.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+n);return dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate());}
 function repeatOnDay(r,k){
   if(!r||!r.on)return false;
   var since=r.since||r.next||todayKey();
   if(k<since)return false;
+  if(r.until&&k>r.until)return false;
   if(r.every==='day')return true;
   if(r.every==='week'){
     var a=k.split('-'),b=since.split('-');
@@ -1774,6 +1784,7 @@ function rollRepeats(){
   var tk=todayKey(),changed=false;
   S.repeats.forEach(function(r){
     if(!r.on||!r.next||r.next>tk)return;
+    if(r.until&&r.next>r.until)return;
     var open=S.tasks.some(function(t){return t.repeatId===r.id&&t.state!=='done';});
     if(!open){
       S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
@@ -2692,7 +2703,8 @@ document.addEventListener('click',function(ev){
     var ri=document.getElementById('repTitle'),rt=(ri.value||'').trim();
     if(!rt){toast('Впиши название');return;}
     S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:rt,pid:guessPid(rt),sid:null,plan:0,
-      every:(typeof repEvery==='string'?repEvery:'week'),next:todayKey(),on:true});
+      every:(typeof repEvery==='string'?repEvery:'week'),since:todayKey(),next:todayKey(),
+      until:addDaysKey(todayKey(),90),on:true});
     save();ri.value='';rollRepeats();render();renderRepList();toast('Регулярное дело добавлено');
     return;
   }

@@ -209,6 +209,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .wkt{flex:1;min-width:0;font-size:13px;line-height:1.35}
 .dicerow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dice-res{font-size:18px;font-weight:600;text-align:center;padding:18px 8px;border-radius:14px;background:#fff8e1;border:1px dashed #e8c56a;margin-bottom:10px;min-height:66px}
+.cmeta{font-size:12px;color:var(--mut);margin:-2px 0 4px}
 .dice-res b{display:block}
 .dice-res small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:6px}
 .chip{
@@ -235,7 +236,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v37</span></div>
+      <div class="brand">DofaMin <span class="ver">· v38</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -309,7 +310,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
       </div>
     </div>
     <div class="chips" id="tPChips"></div>
-    <label>Папка (сфера)</label>
+    <label>Сфера</label>
     <div class="chips" id="tPids"></div>
     <label>Дата</label>
     <div class="chips" id="tDays">
@@ -443,7 +444,7 @@ var addPid=null;
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false,repEvery='week';
+var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='';
 var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
@@ -905,7 +906,8 @@ function cardNew(t){
   var paused=e>30000;
   var h='<div class="card sub" data-id="'+t.id+'">'+
     '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="plan" data-act="plan">'+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+'</div></div>';
+    '<div class="plan" data-act="plan">'+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+'</div></div>'+
+    '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>';
   if(paused)h+='<div class="why">на паузе, прошло '+fmtMin(e/60000)+'</div>';
   if(t.carried)h+='<div class="why">⏪ со вчера</div>';
   h+='<div class="cbot">'+
@@ -922,6 +924,7 @@ function cardRun(t){
   return '<div class="card sub run'+(t.alarmed?' ringing':'')+'" id="runCard" data-id="'+t.id+'">'+
     '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="plan">'+(t.plan?('план '+t.plan):'без времени')+'</div></div>'+
+    '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>'+
     '<div class="cdwrap"><div class="cd'+(t.plan>0&&rem<0?' over':'')+'" id="cd">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</div>'+
     '<div class="cdlab" id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</div></div>'+
     '<div class="bar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
@@ -935,8 +938,9 @@ function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
   var h='<div class="card sub done" data-id="'+t.id+'">'+
     '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="plan">'+t.plan+' / '+t.fact+
-    (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div></div>';
+    '<div class="plan">план '+t.plan+' · факт '+t.fact+
+    (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div></div>'+
+    '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>';
   if(t.reason)h+='<div class="why">почему разница: '+esc(t.reason)+'</div>';
   if(t.note)h+='<div class="why">💬 '+esc(t.note)+'</div>';
   h+='</div>';
@@ -972,38 +976,33 @@ function renderProject(p){
   h+='</div>';
   return h;
 }
+function sphereNameOf(t){
+  var sp=sphereOfTask(t);
+  return sp?sp.name:'без сферы';
+}
 function renderToday(){
   var d=new Date();
   var h='<div class="today"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);else h+=restRow();
-  var all=todayProjects();
-  var tops=all.filter(function(p){return p.top;});
-  var restP=all.filter(function(p){return !p.top;});
-  h+='<div class="sec-hdr">⭐ Главное на сегодня · '+tops.length+' из 3</div>';
-  if(!tops.length)h+='<div class="pempty" style="padding:0 2px 10px">Пока ничего главного. Выбери до трёх самых важных дел на день.</div>';
-  tops.forEach(function(p){h+=renderProject(p);});
-  if(tops.length<3)h+='<button class="add sec" id="pickTop">+ главное на сегодня</button>';
-  else h+='<div class="hint" style="margin:-2px 0 12px">Три главных выбраны — остальное добавится как «ещё на сегодня».</div>';
-  if(restP.length){
-    h+='<div class="sec-hdr">✨ Ещё на сегодня</div>';
-    restP.forEach(function(p){h+=renderProject(p);});
-  }
-  var loose=todayTasks().filter(function(t){return !t.pid||!projById(t.pid);});
-  if(loose.length){
-    h+='<div class="sec-hdr">Без папки</div>';
-    loose.forEach(function(t){
-      if(t.state==='run')h+=cardRun(t);
-      else if(t.state==='done')h+=cardDone(t);
-      else h+=cardNew(t);
-    });
-  }
-  if(!all.length&&!loose.length)h+='<div class="empty">На сегодня пока ничего не выбрано.<br>Загляни в «Инбокс» и поставь делам дату «сегодня» — или добавь папку на сегодня.</div>';
-  h+='<div class="sec-hdr">⚡ Свои дела на сегодня</div>';
-  h+='<div class="quick"><input type="text" id="tdTitle" placeholder="Мелкое дело на сегодня…" autocomplete="off"><button id="tdAdd" title="Добавить">+</button></div>';
-  h+='<div class="hint" style="margin:-4px 0 12px">Добавится сразу в «Сегодня», папку можно выбрать потом.</div>';
-  if(todayTasks().length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
-  h+='<button class="add sec" id="pickProj">+ ещё папка на сегодня</button>';
+  var list=todayTasks().slice().sort(function(a,b){
+    if(a.state==='run'&&b.state!=='run')return -1;
+    if(b.state==='run'&&a.state!=='run')return 1;
+    if(a.state==='done'&&b.state!=='done')return 1;
+    if(b.state==='done'&&a.state!=='done')return -1;
+    return (a.created||0)-(b.created||0);
+  });
+  h+='<div class="sec-hdr">📋 Дела на сегодня · '+list.length+'</div>';
+  if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">На сегодня пока ничего нет — добавь ниже.</div>';
+  list.forEach(function(t){
+    if(t.state==='run')h+=cardRun(t);
+    else if(t.state==='done')h+=cardDone(t);
+    else h+=cardNew(t);
+  });
+  h+='<div class="sec-hdr">⚡ Добавить на сегодня</div>';
+  h+='<div class="quick"><input type="text" id="tdTitle" placeholder="Что сделать сегодня…" autocomplete="off"><button id="tdAdd" title="Добавить">+</button></div>';
+  h+='<div class="hint" style="margin:-4px 0 12px">Сферу и время можно поставить потом — тап по делу.</div>';
+  if(list.length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
   var hintToday='<div class="hint" style="margin:-8px 0 12px">Свайп карточки вправо — перенести на завтра</div>';
   document.getElementById('main').innerHTML=h+hintToday;
   renderStats();
@@ -1036,7 +1035,7 @@ function renderInbox(){
     var p=projOf(t),sp=sphereOfTask(t);
     return '<div class="irow" data-id="'+t.id+'">'+
       '<div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
-      '<div class="im">'+(p?esc(p.name):(sp?esc(sp.name):'без папки'))+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
+      '<div class="im">'+(sp?esc(sp.name):(p?esc(p.name):'без сферы'))+(t.plan?' · план '+t.plan+' мин':'')+'</div></div>'+
       '<button class="go" data-act="when" title="В какой день?">→</button>'+
       '</div>';
   }
@@ -1600,10 +1599,9 @@ function dateChipsMark(){
   document.getElementById('tDate').value=editDay||'';
 }
 function renderPidChips(){
-  var h='<button class="chip'+(editPid?'':' on')+'" data-pid2="">Без папки</button>';
-  S.projects.forEach(function(p){
-    var sp=sphereOfProj(p);
-    h+='<button class="chip'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'">'+esc((sp?sp.name+' · ':'')+p.name)+'</button>';
+  var h='<button class="chip'+(editSid?'':' on')+'" data-sid2="">Без сферы</button>';
+  (S.spheres||[]).forEach(function(sp){
+    h+='<button class="chip'+(editSid===sp.id?' on':'')+'" data-sid2="'+sp.id+'">'+esc(sp.name)+'</button>';
   });
   document.getElementById('tPids').innerHTML=h;
 }
@@ -1626,6 +1624,8 @@ function openTask(id,askFact){
   else document.getElementById('tFact').value='';
   editPid=t.pid||'';
   editDay=t.day||'';
+  var _sp0=sphereOfTask(t);
+  editSid=_sp0?_sp0.id:'';
   editImp=!!t.imp;
   editDice=!!t.dice;
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
@@ -1669,7 +1669,8 @@ function saveTask(){
   if(!title){toast('Впиши название дела');return;}
   t.title=title;
   t.plan=(plan&&plan>0)?plan:0;
-  t.pid=editPid||null;
+  t.sid=editSid||null;
+  t.pid=null;
   t.day=editDay||null;
   t.imp=!!editImp;
   t.dice=!!editDice;
@@ -1963,6 +1964,8 @@ document.addEventListener('click',function(ev){
   if(pick){togglePick(pick.getAttribute('data-pick'));return;}
   var pchip=target.closest?target.closest('[data-pid2]'):null;
   if(pchip){editPid=pchip.getAttribute('data-pid2');renderPidChips();return;}
+  var schip=target.closest?target.closest('[data-sid2]'):null;
+  if(schip){editSid=schip.getAttribute('data-sid2');renderPidChips();return;}
   var dchip=target.closest?target.closest('#tDays .chip'):null;
   if(dchip){
     var k=dchip.getAttribute('data-day');

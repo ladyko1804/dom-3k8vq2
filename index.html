@@ -360,7 +360,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v68</span></div>
+      <div class="brand">DofaMin <span class="ver">· v69</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1234,7 +1234,7 @@ function renderToday(){
   bindRestHold();
   var d=new Date();
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
-  var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><b style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px">'+wds[d.getDay()]+' · '+(d.getDate()+' '+MONN[d.getMonth()].slice(0,3))+'</b>'+
+  var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><b style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px">'+(d.getDate()+' '+MONN[d.getMonth()].slice(0,3))+' · '+wds[d.getDay()]+'</b>'+
     '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">'+
     '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
     '<button class="sq rest" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+

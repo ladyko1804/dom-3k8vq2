@@ -210,6 +210,26 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .dicerow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dice-res{font-size:18px;font-weight:600;text-align:center;padding:18px 8px;border-radius:14px;background:#fff8e1;border:1px dashed #e8c56a;margin-bottom:10px;min-height:66px}
 .cmeta{font-size:12px;color:var(--mut);margin:-2px 0 4px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#confetti i{position:absolute;top:-12vh;width:9px;height:14px;border-radius:2px;animation:cf 1.2s ease-in forwards}
+@keyframes cf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(118vh) rotate(540deg);opacity:.9}}
+.mk{display:inline-block;min-width:16px;font-weight:800}
+.mkp{color:#2f7355}
+.mkmk{color:#a8761f}
+.mkm{color:#c1512f}
+.card.sub.done.plus{border-left:5px solid #7cc47f}
+.card.sub.done.pm{border-left:5px solid #e8b54a}
+.card.sub.skip{border-left:5px solid #d98b7a;opacity:.92}
+.card.sub.skip .title{color:#7a756c}
+.lob{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.lobcell{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.lobcell b{display:block;font-size:24px;line-height:1.1}
+.lobcell span{font-size:11px;color:var(--mut)}
+.lobcell.p b{color:#2f7355}
+.lobcell.s b{color:#a8761f}
+.lobcell.m b{color:#c1512f}
+.lobwhy{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.lobwhy div{padding:2px 0}
 .addbig{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;
   font-size:32px;font-weight:600;line-height:1;margin:2px 0 14px;box-shadow:0 4px 12px rgba(47,115,85,.25)}
 .card.sub{-webkit-user-select:none;user-select:none}
@@ -240,7 +260,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v40</span></div>
+      <div class="brand">DofaMin <span class="ver">· v41</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -372,6 +392,19 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
   </div>
 </div>
 
+<div class="sheet" id="sheetSkip">
+  <div class="sheet-in">
+    <h2>Не сделала</h2>
+    <div class="sub-title" id="skTitle">—</div>
+    <div class="chips" id="skChips"></div>
+    <input type="text" id="skWhy" placeholder="Почему не сделала?" autocomplete="off">
+    <div class="sheet-actions">
+      <button class="btn ghost" id="skCancel">Отмена</button>
+      <button class="btn solid" id="skSave">Записать −</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheetRep">
   <div class="sheet-in">
     <h2>🔁 Регулярные дела</h2>
@@ -396,6 +429,10 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
     <div class="dice-res" id="diceRes">Кубик ждёт…</div>
     <div class="sheet-actions">
       <button class="btn solid" id="diceRoll">Бросить кубик</button>
+    </div>
+    <div class="sheet-actions" id="diceActs" style="display:none">
+      <button class="btn solid" id="diceStart">▶ Начать это дело</button>
+      <button class="btn ghost" id="diceAgain">🎲 Ещё раз</button>
     </div>
     <label>Кто участвует в розыгрыше</label>
     <div id="diceList"></div>
@@ -705,6 +742,30 @@ function beep(){
   unlockAudio();
   tone(880,0,0.16,0.32);tone(1180,0.2,0.16,0.3);tone(880,0.4,0.24,0.32);
 }
+function coinSound(){
+  if(!S.sound)return;unlockAudio();
+  tone(1319,0,0.09,0.3);tone(1976,0.08,0.3,0.22);
+}
+function diceTick(){
+  if(!S.sound)return;unlockAudio();
+  tone(260+Math.random()*320,0,0.03,0.11);
+}
+function confetti(){
+  try{
+    var old=document.getElementById('confetti');if(old&&old.parentNode)old.parentNode.removeChild(old);
+    var c=document.createElement('div');c.id='confetti';
+    var cols=['#ffd24a','#ff8a65','#7cc47f','#6fa8dc','#c48ddb','#ffb84d'];
+    for(var i=0;i<30;i++){
+      var el=document.createElement('i');
+      el.style.left=(Math.random()*100)+'vw';
+      el.style.background=cols[i%cols.length];
+      el.style.animationDelay=(Math.random()*0.25)+'s';
+      c.appendChild(el);
+    }
+    document.body.appendChild(c);
+    setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},1600);
+  }catch(e){}
+}
 var alarmInt=null,alarmEnd=0;
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function stopRing(){
@@ -919,6 +980,7 @@ function cardNew(t){
     '<svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<button class="btn icon end" data-act="finish" title="Закончить" aria-label="Закончить">'+
     '<svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+    '<button class="btn icon" data-act="skip" title="Не сделала" aria-label="Не сделала" style="background:#f7e6df;border-color:#eccdc2;color:#9c3e22">✕</button>'+
     '</div></div>';
   return h;
 }
@@ -940,8 +1002,9 @@ function cardRun(t){
 }
 function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
-  var h='<div class="card sub done" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
+  var pm=(t.plan||0)>0&&d>5;
+  var h='<div class="card sub done '+(pm?'pm':'plus')+'" data-id="'+t.id+'">'+
+    '<div class="ctop"><div class="title" data-act="open"><span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> '+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="plan">план '+t.plan+' · факт '+t.fact+
     (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div></div>'+
     '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>';
@@ -949,6 +1012,14 @@ function cardDone(t){
   if(t.note)h+='<div class="why">💬 '+esc(t.note)+'</div>';
   h+='</div>';
   return h;
+}
+function cardSkip(t){
+  var h='<div class="card sub skip" data-id="'+t.id+'">'+
+    '<div class="ctop"><div class="title" data-act="open"><span class="mk mkm">−</span> '+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
+    '<div class="plan">не сделано</div></div>'+
+    '<div class="cmeta">'+esc(sphereNameOf(t))+'</div>';
+  if(t.skipWhy)h+='<div class="why">почему: '+esc(t.skipWhy)+'</div>';
+  return h+'</div>';
 }
 function renderProject(p){
   var list=tasksOf(p.id),plan=0,fact=0;
@@ -999,6 +1070,7 @@ function renderToday(){
   list.forEach(function(t){
     if(t.state==='run')h+=cardRun(t);
     else if(t.state==='done')h+=cardDone(t);
+    else if(t.state==='skip')h+=cardSkip(t);
     else h+=cardNew(t);
   });
   document.getElementById('main').innerHTML=h;
@@ -1238,12 +1310,72 @@ var DICEFRASES=[
   'Даже не спорь с кубиком.',
   'Оно маленькое, ты больше.'
 ];
+var skipId=null;
+var SKIP_CHIPS=['не было сил','не хватило времени','забыла','отвлеклась','было не до этого','передумала','не получилось'];
+function openSkip(id){
+  var t=byId(id);if(!t)return;
+  skipId=id;
+  document.getElementById('skTitle').textContent=t.title;
+  document.getElementById('skWhy').value=t.skipWhy||'';
+  document.getElementById('skChips').innerHTML=SKIP_CHIPS.map(function(c){
+    return '<button class="chip" data-sk="'+esc(c)+'">'+esc(c)+'</button>';
+  }).join('');
+  document.getElementById('sheetSkip').classList.add('open');
+}
+function saveSkip(){
+  var t=byId(skipId);if(!t){closeAll();return;}
+  var why=(document.getElementById('skWhy').value||'').trim();
+  t.state='skip';t.skipWhy=why;t.doneAt=Date.now();t.day=todayKey();t.startAt=null;t.accMs=0;
+  disarmSW('task-'+t.id);stopRing();
+  save();closeAll();render();toast('− записано');
+}
+function lobStats(days){
+  var from=daysAgoKey(days-1);
+  var r={plus:0,pm:0,minus:0,whyPm:{},whyMinus:{}};
+  S.tasks.forEach(function(t){
+    if(!t.day||t.day<from)return;
+    if(t.state==='done'){
+      var d=(t.fact||0)-(t.plan||0);
+      if((t.plan||0)>0&&d>5){r.pm++;if(t.reason)r.whyPm[t.reason]=(r.whyPm[t.reason]||0)+1;}
+      else r.plus++;
+    }else if(t.state==='skip'){
+      r.minus++;if(t.skipWhy)r.whyMinus[t.skipWhy]=(r.whyMinus[t.skipWhy]||0)+1;
+    }
+  });
+  return r;
+}
+function topWhy(obj){
+  var a=[];for(var k in obj)if(obj.hasOwnProperty(k))a.push([k,obj[k]]);
+  a.sort(function(x,y){return y[1]-x[1];});
+  return a.slice(0,4);
+}
+function renderLob(days){
+  var r=lobStats(days),h='';
+  h+='<div class="charttitle"><b>Светофор: итог</b></div>';
+  h+='<div class="lob">'+
+    '<div class="lobcell p"><b>'+r.plus+'</b><span>+ вовремя</span></div>'+
+    '<div class="lobcell s"><b>'+r.pm+'</b><span>± дольше</span></div>'+
+    '<div class="lobcell m"><b>'+r.minus+'</b><span>− не сделала</span></div>'+
+    '</div>';
+  var wm=topWhy(r.whyMinus),wp=topWhy(r.whyPm);
+  if(wm.length||wp.length){
+    h+='<div class="lobwhy">';
+    if(wm.length)h+='<div><b>Почему не сделала:</b> '+wm.map(function(x){return esc(x[0])+' ×'+x[1];}).join(', ')+'</div>';
+    if(wp.length)h+='<div><b>Почему дольше:</b> '+wp.map(function(x){return esc(x[0])+' ×'+x[1];}).join(', ')+'</div>';
+    h+='</div>';
+  }
+  return h;
+}
 var diceTimer=null;
+var diceWinId=null;
 function openDice(){
   var r=document.getElementById('diceRes');
   r.innerHTML='Кубик ждёт…';
+  diceWinId=null;
+  document.getElementById('diceActs').style.display='none';
   document.getElementById('sheetDice').classList.add('open');
   renderDiceList();
+  unlockAudio();
 }
 function renderDiceList(){
   var el=document.getElementById('diceList');
@@ -1260,15 +1392,20 @@ function rollDice(){
   if(!pool.length){res.innerHTML='В розыгрыше никого ☹️<small>Отметь дела галочкой 🎲 в списке ниже</small>';return;}
   if(diceTimer){clearInterval(diceTimer);diceTimer=null;}
   var i=0,total=14;
+  document.getElementById('diceActs').style.display='none';
   diceTimer=setInterval(function(){
     i++;
+    diceTick();
     if(i<total){
       res.innerHTML='<b>'+esc(pool[Math.floor(Math.random()*pool.length)].title)+'</b>';
       return;
     }
     clearInterval(diceTimer);diceTimer=null;
     var win=pool[Math.floor(Math.random()*pool.length)];
+    diceWinId=win.id;
     res.innerHTML='<b>'+esc(win.title)+'</b><small>'+DICEFRASES[Math.floor(Math.random()*DICEFRASES.length)]+'</small>';
+    document.getElementById('diceActs').style.display='flex';
+    coinSound();
   },85);
 }
 function repEveryLabel(e){return e==='day'?'каждый день':(e==='month'?'раз в месяц':'раз в неделю');}
@@ -1385,6 +1522,7 @@ function renderSummary(){
 }
 function renderHist(){
   var gs=dayGroups(),h='';
+  h+=renderLob(hPeriod);
   h+=renderSummary();
   if(!gs.length){
     h+='<div class="empty">Пока нет записанных дел.<br>Закрой первое дело — и здесь появятся дни, план и факт.</div>';
@@ -1523,9 +1661,10 @@ function finishTask(id){
     if(t.plan>0&&Math.abs(diff)>5){render();openFinish(t);}
     else{
       render();
+      confetti();coinSound();
       var stt=stats();
       if(stt.n&&stt.done>=stt.n)toast('🎉 Всё на сегодня сделано!');
-      else toast(cheer()+' '+fact+' мин'+(diff&&t.plan>0?(' ('+(diff>0?'+':'')+diff+')'):''));
+      else toast('+ '+cheer()+' '+fact+' мин'+(diff&&t.plan>0?(' ('+(diff>0?'+':'')+diff+')'):''));
     }
   }else{
     openTask(id,true);
@@ -1993,6 +2132,7 @@ document.addEventListener('click',function(ev){
     else if(act==='pause')pauseTask(id);
     else if(act==='plus5')plusFive(id);
     else if(act==='finish')finishTask(id);
+    else if(act==='skip')openSkip(id);
     else if(act==='open')openTask(id);
     else if(act==='plan')openTask(id,true);
     else if(act==='when'){
@@ -2109,6 +2249,15 @@ document.addEventListener('click',function(ev){
   if(rtog){var rr=S.repeats.filter(function(r){return r.id===rtog.getAttribute('data-reptog');})[0];
     if(rr){rr.on=!rr.on;save();renderRepList();render();}return;}
   if(target.id==='diceBtn'){openDice();return;}
+  if(target.id==='diceAgain'){rollDice();return;}
+  if(target.id==='diceStart'){
+    if(diceWinId&&byId(diceWinId)){closeAll();startTask(diceWinId);render();}
+    return;
+  }
+  if(target.id==='skCancel'){closeAll();return;}
+  if(target.id==='skSave'){saveSkip();return;}
+  var skc=target.closest?target.closest('[data-sk]'):null;
+  if(skc){document.getElementById('skWhy').value=skc.getAttribute('data-sk');return;}
   if(target.id==='diceClose'){closeAll();return;}
   if(target.id==='diceRoll'){rollDice();return;}
   var dtog=target.closest?target.closest('[data-dtog]'):null;

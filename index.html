@@ -285,13 +285,16 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .logt tr.p .lw{color:#2f7355;font-weight:600}
 .logt tr.s .lw{color:#a8761f;font-weight:600}
 .logt tr.m .lw{color:#c1512f;font-weight:600}
+.sq{width:44px;height:44px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:26px;font-weight:600;
+  line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(47,115,85,.25);flex:0 0 44px}
+.sq.rest{font-size:22px;background:#fff;color:#2f7355;border:1.5px solid var(--line);box-shadow:none}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v44</span></div>
+      <div class="brand">DofaMin <span class="ver">· v45</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -421,6 +424,21 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
     <div class="sheet-actions">
       <button class="btn ghost" id="whCancel">Отмена</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetRest">
+  <div class="sheet-in">
+    <h2>Отдых</h2>
+    <div class="sub-title">Сколько минут?</div>
+    <div class="chips" id="restChips">
+      <button class="chip" data-rest="5">5 мин</button>
+      <button class="chip" data-rest="10">10 мин</button>
+      <button class="chip" data-rest="15">15 мин</button>
+      <button class="chip" data-rest="30">30 мин</button>
+      <button class="chip" data-rest="60">1 час</button>
+    </div>
+    <div class="sheet-actions"><button class="btn ghost" id="restCancel">Отмена</button></div>
   </div>
 </div>
 
@@ -1094,10 +1112,13 @@ function sphereNameOf(t){
 }
 function renderToday(){
   var d=new Date();
-  var h='<div class="today"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span></div>';
+  var h='<div class="today" style="display:flex;align-items:center;gap:6px"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span>'+
+    '<span style="margin-left:auto;display:flex;gap:8px">'+
+    '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
+    '<button class="sq rest" id="restBtn" title="Отдых" aria-label="Отдых">☕</button>'+
+    '</span></div>';
   var rst=activeRest();
-  if(rst)h+=cardRest(rst);else h+=restRow();
-  h+='<button class="addbig" id="addToday" title="Добавить дело на сегодня">+</button>';
+  if(rst)h+=cardRest(rst);
   var filters=[['','Все'],['5','до 5 мин'],['10','до 10'],['15','до 15'],['30','до 30'],['big','больше 30']];
   h+='<div class="chips scroll" id="tdFilters">';
   filters.forEach(function(f){
@@ -2230,7 +2251,9 @@ document.addEventListener('click',function(ev){
     return;
   }
   var rbtn=target.closest?target.closest('[data-rest]'):null;
-  if(rbtn){startRest(parseInt(rbtn.getAttribute('data-rest'),10));return;}
+  if(rbtn){closeAll();startRest(parseInt(rbtn.getAttribute('data-rest'),10));return;}
+  if(target.id==='restBtn'){document.getElementById('sheetRest').classList.add('open');return;}
+  if(target.id==='restCancel'){closeAll();return;}
   var pick=target.closest?target.closest('[data-pick]'):null;
   if(pick){togglePick(pick.getAttribute('data-pick'));return;}
   var pchip=target.closest?target.closest('[data-pid2]'):null;

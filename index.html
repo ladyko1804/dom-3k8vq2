@@ -343,13 +343,17 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
   background:var(--acc);color:#2a2a1a;font-size:24px;font-weight:600;line-height:1;
   display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(120,150,50,.28);padding:0}
 .quick #inIdea{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(59,52,46,.06);font-size:18px}
+.donehd{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 10px;padding:10px 12px;
+  border:1px solid var(--line);background:#f3f2ef;color:var(--mut);border-radius:14px;
+  font-size:14px;font-weight:650;text-align:left;cursor:pointer}
+.donehd span{font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v62</span></div>
+      <div class="brand">DofaMin <span class="ver">· v63</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -589,7 +593,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',logDay=null;
+var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',logDay=null,doneOpen=false;
 var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
@@ -1212,7 +1216,9 @@ function renderToday(){
     h+='<button class="chip'+(todayFilter===f[0]?' on':'')+'" data-tdf="'+f[0]+'">'+f[1]+'</button>';
   });
   h+='</div>';
-  var list=todayTasks().filter(function(t){
+  var allDay=todayTasks();
+  var list=allDay.filter(function(t){
+    if(t.state==='done'||t.state==='skip')return false;
     if(!todayFilter)return true;
     if(todayFilter==='big')return (t.plan||0)>30;
     return (t.plan||0)>0&&(t.plan||0)<=parseInt(todayFilter,10);
@@ -1221,13 +1227,19 @@ function renderToday(){
     if(ao!==bo)return ao-bo;
     return (a.created||0)-(b.created||0);
   });
+  var doneList=allDay.filter(function(t){return t.state==='done'||t.state==='skip';})
+    .sort(function(a,b){return (a.doneAt||0)-(b.doneAt||0);});
   if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">'+(todayFilter?'Таких дел нет':'Пока пусто — нажми «+»')+'</div>';
   list.forEach(function(t){
     if(t.state==='run')h+=cardRun(t);
-    else if(t.state==='done')h+=cardDone(t);
-    else if(t.state==='skip')h+=cardSkip(t);
     else h+=cardNew(t);
   });
+  if(doneList.length){
+    h+='<button class="donehd" id="doneToggle"><span>'+(doneOpen?'▾':'▸')+'</span>Сделано сегодня · '+doneList.length+'</button>';
+    if(doneOpen)doneList.forEach(function(t){
+      h+= t.state==='skip'?cardSkip(t):cardDone(t);
+    });
+  }
   document.getElementById('main').innerHTML=h;
   renderStats();
   setupDrag();
@@ -2448,6 +2460,7 @@ document.addEventListener('click',function(ev){
     toast(n?(n+' ушло в инбокс'):'На сегодня дел нет');
     return;
   }
+  if(target.id==='doneToggle'){doneOpen=!doneOpen;render();return;}
   var tdfb=target.closest?target.closest('[data-tdf]'):null;
   if(tdfb){todayFilter=tdfb.getAttribute('data-tdf');render();return;}
   var lgd=target.closest?target.closest('[data-logday]'):null;

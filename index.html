@@ -294,7 +294,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v46</span></div>
+      <div class="brand">DofaMin <span class="ver">· v47</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -2176,9 +2176,8 @@ function setDayFor(id,day){
   else{render();toast(day===todayKey()?'На сегодня':('На '+dateLabel(day)));}
 }
 function closeAll(){
-  ['sheetAdd','sheetProj','sheetPick','sheetT','sheetFin','sheetWhen','sheetTrash'].forEach(function(id){
-    var n=document.getElementById(id);if(n)n.classList.remove('open');
-  });
+  var els=document.querySelectorAll('.sheet.open');
+  for(var i=0;i<els.length;i++)els[i].classList.remove('open');
   editId=null;projEditId=null;addSid='';finId=null;whenId=null;
 }
 

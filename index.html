@@ -360,7 +360,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v69</span></div>
+      <div class="brand">DofaMin <span class="ver">· v70</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -949,7 +949,7 @@ function ring(key,title,text){
 }
 function notifyNow(key,title,text){
   var opts={
-    body:text,tag:'dom-'+key,renotify:true,requireInteraction:true,
+    body:text,tag:'dom-timer',renotify:true,requireInteraction:true,
     vibrate:[400,200,400,200,400],icon:'icon-192.png',badge:'icon-192.png',
     silent:false,lang:'ru'
   };
@@ -959,6 +959,17 @@ function notifyNow(key,title,text){
       navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,opts);})
         .catch(function(){try{new Notification(title,opts);}catch(e){}});
     }else{try{new Notification(title,opts);}catch(e){}}
+  }catch(e){}
+}
+function closeTimerNotifs(){
+  try{
+    if(!navigator.serviceWorker||!navigator.serviceWorker.ready)return;
+    navigator.serviceWorker.ready.then(function(reg){
+      if(!reg.getNotifications)return;
+      reg.getNotifications({tag:'dom-timer'}).then(function(l){
+        for(var i=0;i<l.length;i++){try{l[i].close();}catch(e){}}
+      }).catch(function(){});
+    }).catch(function(){});
   }catch(e){}
 }
 function swPost(msg){
@@ -1045,7 +1056,7 @@ function startRest(min){
 function stopRest(){
   var r=activeRest();if(!r)return;
   r.state='stop';r.end=Date.now();r.alarmed=true;
-  disarmSW('rest-'+r.id);stopRing();save();render();toast('Отдых закончен');
+  disarmSW('rest-'+r.id);stopRing();closeTimerNotifs();save();render();toast('Отдых закончен');
 }
 function plusRest(){
   var r=activeRest();if(!r)return;
@@ -1535,7 +1546,7 @@ function saveSkip(){
   var why=(document.getElementById('skWhy').value||'').trim();
   t.state='skip';t.skipWhy=why;t.doneAt=Date.now();t.day=todayKey();t.startAt=null;t.accMs=0;
   addLog({k:'skip',id:t.id,title:t.title,why:why});
-  disarmSW('task-'+t.id);stopRing();
+  disarmSW('task-'+t.id);stopRing();closeTimerNotifs();
   save();closeAll();render();toast('− записано');
 }
 function lobStats(days){
@@ -1914,6 +1925,7 @@ function finishTask(id){
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
     t.doneAt=Date.now();t.day=todayKey();t.alarmed=false;t.carried=false;
     addLog({k:'done',id:t.id,title:t.title,plan:t.plan||0,fact:fact});
+    closeTimerNotifs();
     var p=projOf(t);if(p)p.open=true;
     save();
     var diff=fact-(t.plan||0);

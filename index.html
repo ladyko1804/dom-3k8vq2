@@ -430,7 +430,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v80</span></div>
+      <div class="brand">DofaMin <span class="ver">· v81</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -983,9 +983,16 @@ function beep(){
   unlockAudio();
   tone(880,0,0.16,0.32);tone(1180,0.2,0.16,0.3);tone(880,0.4,0.24,0.32);
 }
+var COIN_AUD=null;
 function coinSound(){
   if(!S.sound)return;unlockAudio();
-  tone(988,0,0.09,0.34);tone(1319,0.09,0.38,0.32);tone(2637,0.09,0.2,0.1);
+  try{
+    if(!COIN_AUD){COIN_AUD=new Audio('coin.mp3');COIN_AUD.preload='auto';}
+    try{COIN_AUD.pause();}catch(e){}
+    COIN_AUD.currentTime=0;
+    var pr=COIN_AUD.play();
+    if(pr&&pr.catch)pr.catch(function(){tone(988,0,0.09,0.3);tone(1319,0.09,0.3,0.28);});
+  }catch(e){tone(988,0,0.09,0.3);tone(1319,0.09,0.3,0.28);}
 }
 function diceTick(){
   if(!S.sound)return;unlockAudio();

@@ -426,13 +426,19 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .irow.rep{background:#fff;border-style:dashed}
 .sval-ic{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;background:#f5bdc0;border:1.5px solid var(--ink);text-decoration:none}
 .sval-ic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
+.attime{color:var(--red);font-weight:800}
+.card.sub.sval{gap:8px}
+.card.sub.sval .cbody{flex:0 1 auto;max-width:calc(100% - 118px)}
+.card.sub.sval .sval-ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+.card.sub.sval .sval-ic img{border-radius:9px}
+.card.sub.sval .cplan{margin-left:auto;font-size:15px}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v83</span></div>
+      <div class="brand">DofaMin <span class="ver">· v84</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -876,6 +882,18 @@ function load(){
     o.v=15;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
+  if(o.v<16){
+    (o.repeats||[]).forEach(function(r){
+      if(r.id==='rpsvalka'||/разобрать\s+свалку/i.test(r.title||''))r.plan=15;
+    });
+    o.tasks.forEach(function(t){
+      if(t.repeatId==='rpsvalka'||/разобрать\s+свалку/i.test(t.title||'')){
+        if(t.state==='new'||t.state==='run'||t.state==='pause')t.plan=15;
+      }
+    });
+    o.v=16;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
   if(o.v<14){
     var tk14=todayKey();
     var d14=new Date();d14.setDate(d14.getDate()+90);
@@ -1264,12 +1282,12 @@ function renderStats(){
 var SVALKA_URL='https://ladyko1804.github.io/inbox-7r4m2x/';
 function isSvalka(t){return t&&(t.repeatId==='rpsvalka'||/разобрать\s+свалку/i.test(t.title||''));}
 function cardNew(t){
-  var h='<div class="card sub new" data-id="'+t.id+'">'+
+  var h='<div class="card sub new'+(isSvalka(t)?' sval':'')+'" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · '+esc(t.at)):'')+'</div>'+
+    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div>'+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?(t.plan+' мин'):'')+'</div>'+

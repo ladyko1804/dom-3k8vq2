@@ -294,7 +294,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v45</span></div>
+      <div class="brand">DofaMin <span class="ver">· v46</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -677,6 +677,7 @@ function load(){
   }
   if(Object.prototype.toString.call(o.repeats)!=='[object Array]')o.repeats=[];
   if(Object.prototype.toString.call(o.log)!=='[object Array]')o.log=[];
+  if(typeof o.restDefault!=='number'||o.restDefault<1)o.restDefault=5;
   if(o.v<10){
     var reHome=/пропылесос|помыть пол|стирк|сушилк|постель/i;
     o.tasks=o.tasks.filter(function(t){
@@ -1110,12 +1111,31 @@ function sphereNameOf(t){
   var sp=sphereOfTask(t);
   return sp?sp.name:'без сферы';
 }
+var restHoldTimer=null,restHoldFired=false,restHoldBound=false;
+function bindRestHold(){
+  if(restHoldBound)return;restHoldBound=true;
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target.closest?e.target.closest('#restBtn'):null;
+    if(!t)return;
+    restHoldFired=false;
+    if(restHoldTimer)clearTimeout(restHoldTimer);
+    restHoldTimer=setTimeout(function(){
+      restHoldFired=true;
+      try{navigator.vibrate&&navigator.vibrate(15);}catch(err){}
+      document.getElementById('sheetRest').classList.add('open');
+    },450);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+    document.addEventListener(ev,function(){if(restHoldTimer){clearTimeout(restHoldTimer);restHoldTimer=null;}});
+  });
+}
 function renderToday(){
+  bindRestHold();
   var d=new Date();
   var h='<div class="today" style="display:flex;align-items:center;gap:6px"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span>'+
     '<span style="margin-left:auto;display:flex;gap:8px">'+
     '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
-    '<button class="sq rest" id="restBtn" title="Отдых" aria-label="Отдых">☕</button>'+
+    '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
     '</span></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);
@@ -2251,8 +2271,12 @@ document.addEventListener('click',function(ev){
     return;
   }
   var rbtn=target.closest?target.closest('[data-rest]'):null;
-  if(rbtn){closeAll();startRest(parseInt(rbtn.getAttribute('data-rest'),10));return;}
-  if(target.id==='restBtn'){document.getElementById('sheetRest').classList.add('open');return;}
+  if(rbtn){var rmin=parseInt(rbtn.getAttribute('data-rest'),10);S.restDefault=rmin;closeAll();startRest(rmin);return;}
+  if(target.id==='restBtn'){
+    if(restHoldFired){restHoldFired=false;return;}
+    if(activeRest()){stopRest();}else{startRest(S.restDefault||5);}
+    return;
+  }
   if(target.id==='restCancel'){closeAll();return;}
   var pick=target.closest?target.closest('[data-pick]'):null;
   if(pick){togglePick(pick.getAttribute('data-pick'));return;}

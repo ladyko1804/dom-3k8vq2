@@ -360,7 +360,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v67</span></div>
+      <div class="brand">DofaMin <span class="ver">· v68</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -561,6 +561,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <h2 id="finHead">Разница</h2>
     <div class="fininfo" id="finInfo"></div>
     <div class="chips" id="finChips"></div>
+    <div id="finPar" class="hide">
+      <label>С каким делом параллельно?</label>
+      <div class="chips" id="finParChips"></div>
+    </div>
     <textarea id="finText" placeholder="Напиши, почему так получилось"></textarea>
     <div class="sheet-actions">
       <button class="btn ghost" id="finSkip">Без комментария</button>
@@ -1865,14 +1869,17 @@ function startTask(id){
   unlockAudio();askNotify();
   var other=runningTask();
   if(other&&other.id!==id){
-    other.accMs=el(other);other.state='pause';other.startAt=null;
-    disarmSW('task-'+other.id);
-    toast('«'+other.title+'» — на паузе');
+    toast('Сейчас идёт «'+other.title+'» — сначала заверши его');
+    setTimeout(function(){
+      try{var rc=document.getElementById('runCard');if(rc&&rc.scrollIntoView)rc.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+    },50);
+    return;
   }
   if(!t.day)t.day=todayKey();
   var p=projOf(t);
   if(p)p.open=true;
   t.state='run';t.startAt=Date.now();t.alarmed=false;
+  if(S.sound){unlockAudio();tone(880,0,0.06,0.16);}
   addLog({k:'start',id:t.id,title:t.title});
   save();
   if(t.plan>0)armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
@@ -2094,7 +2101,7 @@ function openTask(id,askFact){
   if(askFact)setTimeout(function(){document.getElementById('tPlan').focus();},150);
 }
 function reasonChips(diff){
-  if(diff<0)return ['оказалось проще','помогли','сделала часть раньше','неверно оценила объём'];
+  if(diff<0)return ['сделала параллельно','оказалось проще','помогли','сделала часть раньше','неверно оценила объём'];
   return ['неверно оценила объём','отвлекалась','делала не только это','не было нужного','устала','растянула отдых'];
 }
 function buildReasonChips(){
@@ -2152,6 +2159,11 @@ function openFinish(t){
     return '<button class="chip" data-r="'+esc(c)+'">'+esc(c)+'</button>';
   }).join('');
   document.getElementById('finText').value=t.reason||'';
+  var parBox=document.getElementById('finPar');
+  if(parBox)parBox.classList.add('hide');
+  var others=todayTasks().filter(function(x){return x.id!==t.id;});
+  var pc=document.getElementById('finParChips');
+  if(pc)pc.innerHTML=others.map(function(x){return '<button class="chip" data-par="'+esc(x.title)+'">'+esc(x.title)+'</button>';}).join('');
   document.getElementById('sheetFin').classList.add('open');
 }
 function saveFin(keep){
@@ -2450,9 +2462,19 @@ document.addEventListener('click',function(ev){
   }
   var fchip=target.closest?target.closest('#finChips .chip'):null;
   if(fchip){
-    document.getElementById('finText').value=fchip.getAttribute('data-r');
+    var rval=fchip.getAttribute('data-r');
+    document.getElementById('finText').value=rval;
     document.querySelectorAll('#finChips .chip').forEach(function(c){c.classList.remove('on');});
     fchip.classList.add('on');
+    var pb=document.getElementById('finPar');
+    if(pb)pb.classList.toggle('hide',rval!=='сделала параллельно');
+    return;
+  }
+  var pchip2=target.closest?target.closest('#finParChips .chip'):null;
+  if(pchip2){
+    document.querySelectorAll('#finParChips .chip').forEach(function(c){c.classList.remove('on');});
+    pchip2.classList.add('on');
+    document.getElementById('finText').value='сделала параллельно: «'+pchip2.getAttribute('data-par')+'»';
     return;
   }
   if(target.id==='inAdd'){addQuick(false);return;}

@@ -235,7 +235,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v36</span></div>
+      <div class="brand">DofaMin <span class="ver">· v37</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -999,6 +999,9 @@ function renderToday(){
     });
   }
   if(!all.length&&!loose.length)h+='<div class="empty">На сегодня пока ничего не выбрано.<br>Загляни в «Инбокс» и поставь делам дату «сегодня» — или добавь папку на сегодня.</div>';
+  h+='<div class="sec-hdr">⚡ Свои дела на сегодня</div>';
+  h+='<div class="quick"><input type="text" id="tdTitle" placeholder="Мелкое дело на сегодня…" autocomplete="off"><button id="tdAdd" title="Добавить">+</button></div>';
+  h+='<div class="hint" style="margin:-4px 0 12px">Добавится сразу в «Сегодня», папку можно выбрать потом.</div>';
   if(todayTasks().length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
   h+='<button class="add sec" id="pickProj">+ ещё папка на сегодня</button>';
   var hintToday='<div class="hint" style="margin:-8px 0 12px">Свайп карточки вправо — перенести на завтра</div>';
@@ -2024,6 +2027,15 @@ document.addEventListener('click',function(ev){
   if(cz){calZoom=cz.getAttribute('data-czoom');calSel=canvasSel(calZoom);render();return;}
   var mm=target.closest?target.closest('[data-mmini]'):null;
   if(mm){var q=mm.getAttribute('data-mmini').split('-');calY=parseInt(q[0],10);calM=parseInt(q[1],10);calZoom='month';render();return;}
+  if(target.id==='tdAdd'){
+    var tdi=document.getElementById('tdTitle'),tdt=(tdi.value||'').trim();
+    if(!tdt){toast('Впиши дело');return;}
+    S.tasks.push({id:uid(),pid:null,sid:null,title:tdt,plan:0,day:todayKey(),created:Date.now(),
+      state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:''});
+    save();render();toast('Добавлено на сегодня');
+    try{var ni=document.getElementById('tdTitle');if(ni)ni.focus();}catch(e){}
+    return;
+  }
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
   if(target.id==='repAdd'){

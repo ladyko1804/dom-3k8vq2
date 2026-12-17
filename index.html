@@ -421,13 +421,16 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .quick #inIdea{background:#fff;border:1.5px solid var(--line);box-shadow:none;font-size:18px}
 .donehd{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 10px;padding:10px 12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);border-radius:14px;font-size:14px;font-weight:650;text-align:left;cursor:pointer}
 .donehd span{font-size:13px;color:var(--mut)}
+.repdot{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:var(--red)}
+.calcell.reph{border-style:dashed}
+.irow.rep{background:#fff;border-style:dashed}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v77</span></div>
+      <div class="brand">DofaMin <span class="ver">· v78</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -832,6 +835,26 @@ function load(){
     o.v=11;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
+  if(o.v<12){
+    var tk12=todayKey();
+    (o.repeats||[]).forEach(function(r){if(!r.since)r.since=r.next||tk12;});
+    var meds=[
+      {id:'rpmed1',title:'Выпить Атомоксетин и Золофт',at:'9:00'},
+      {id:'rpmed2',title:'Выпить железо (Солгар)',at:''}
+    ];
+    meds.forEach(function(m){
+      if(!o.repeats.some(function(r){return r.id===m.id||r.title===m.title;})){
+        o.repeats.push({id:m.id,title:m.title,pid:'p-treat',sid:'s5',plan:0,every:'day',at:m.at,
+          since:tk12,next:tk12,on:true});
+      }
+    });
+    o.tasks=o.tasks.filter(function(t){
+      if(t.day===tk12&&t.state==='new'&&/атомоксетин|железо/i.test(t.title||''))return false;
+      return true;
+    });
+    o.v=12;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
   if(!o.projects.length)o.projects=freshProjects();
   if(Object.prototype.toString.call(o.trash)!=='[object Array]')o.trash=[];
   o.tasks.forEach(function(t){
@@ -1208,7 +1231,7 @@ function cardNew(t){
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+'</div>'+
+    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · '+esc(t.at)):'')+'</div>'+
     '</div>'+
     '<div class="cplan" data-act="plan">'+(t.plan?(t.plan+' мин'):'')+'</div>'+
     '</div>';
@@ -1504,7 +1527,7 @@ function miniMonth(y,m){
   for(var i=0;i<off;i++)h+='<div class="mmcell"></div>';
   var days=new Date(y,m+1,0).getDate();
   for(var dd=1;dd<=days;dd++){
-    var k=dayKeyOf(y,m,dd),n=dayOpenTasks(k).length,imp=dayHasImp(k);
+    var k=dayKeyOf(y,m,dd),n=dayOpenTasks(k).length||repeatsOn(k).length,imp=dayHasImp(k);
     h+='<div class="mmcell'+(n?' has':'')+(imp?' imp':'')+(k===todayKey()?' today':'')+'" data-cal-day="'+k+'">'+dd+'</div>';
   }
   h+='</div></div>';
@@ -1555,9 +1578,9 @@ function renderCalendar(){
     var days=new Date(calY,calM+1,0).getDate();
     for(var dd=1;dd<=days;dd++){
       var k=dayKeyOf(calY,calM,dd);
-      var n=dayOpenTasks(k).length,imp=dayHasImp(k);
-      var cls='calcell'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+(n?' has':'')+(imp?' imp':'');
-      h+='<div class="'+cls+'" data-cal-day="'+k+'">'+dd+(n?'<i>'+(imp?'★':n)+'</i>':'')+'</div>';
+      var n=dayOpenTasks(k).length,imp=dayHasImp(k),rp=repeatsOn(k).length>0;
+      var cls='calcell'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+(n?' has':'')+(imp?' imp':'')+(rp?' reph':'');
+      h+='<div class="'+cls+'" data-cal-day="'+k+'">'+dd+(n?'<i>'+(imp?'★':n)+'</i>':'')+(rp?'<b class="repdot"></b>':'')+'</div>';
     }
     h+='</div>';
   }else{
@@ -1576,6 +1599,11 @@ function renderCalendar(){
       var p=projOf(t);
       h+='<div class="irow" data-id="'+t.id+'"><div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
         '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+(t.state==='done'?' · сделано':'')+'</div></div></div>';
+    });
+    repeatsNotDone(calSel).forEach(function(r){
+      var sp=r.sid?sphereById(r.sid):null, pg=r.pid?projById(r.pid):null;
+      h+='<div class="irow rep"><div class="it">🔁 '+esc(r.title)+
+        '<div class="im">'+esc((sp?sp.name:'')+(pg?' · '+pg.name:'')+(r.at?' · '+r.at:''))+' · повтор</div></div></div>';
     });
 
   }
@@ -1703,6 +1731,27 @@ function rollDice(){
     coinSound();
   },85);
 }
+function repeatOnDay(r,k){
+  if(!r||!r.on)return false;
+  var since=r.since||r.next||todayKey();
+  if(k<since)return false;
+  if(r.every==='day')return true;
+  if(r.every==='week'){
+    var a=k.split('-'),b=since.split('-');
+    var d1=Date.UTC(+a[0],+a[1]-1,+a[2]),d2=Date.UTC(+b[0],+b[1]-1,+b[2]);
+    return Math.round((d1-d2)/86400000)%7===0;
+  }
+  if(r.every==='month'){var x=k.split('-'),y=since.split('-');return x[2]===y[2];}
+  return false;
+}
+function repeatsOn(k){
+  return (S.repeats||[]).filter(function(r){return repeatOnDay(r,k);});
+}
+function repeatsNotDone(k){
+  return repeatsOn(k).filter(function(r){
+    return !S.tasks.some(function(t){return t.repeatId===r.id&&t.day===k;});
+  });
+}
 function repEveryLabel(e){return e==='day'?'каждый день':(e==='month'?'раз в месяц':'раз в неделю');}
 function nextRepDate(k,every){
   var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
@@ -1719,7 +1768,8 @@ function rollRepeats(){
     var open=S.tasks.some(function(t){return t.repeatId===r.id&&t.state!=='done';});
     if(!open){
       S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
-        state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id});
+        state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id,
+        at:r.at||''});
     }
     var guard=0;
     while(r.next<=tk&&guard<400){r.next=nextRepDate(r.next,r.every);guard++;}

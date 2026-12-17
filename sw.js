@@ -1,5 +1,5 @@
 /* Дом — кэш приложения и уведомления по таймеру. Имя кэша меняем при каждой правке. */
-var CACHE='dom-v69';
+var CACHE='dom-v70';
 var TCACHE='dom-timers-v1';
 var ASSETS=['./','./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 
@@ -79,7 +79,7 @@ function repeat(t,n){
 function show(t){
   return self.registration.showNotification(t.title||'Таймер',{
     body:t.text||'',
-    tag:'dom-'+t.key,
+    tag:'dom-timer',
     renotify:true,
     requireInteraction:true,
     vibrate:[500,250,500,250,500,250,500],

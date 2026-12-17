@@ -349,7 +349,7 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v60</span></div>
+      <div class="brand">DofaMin <span class="ver">· v61</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -529,7 +529,7 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 <div class="sheet" id="sheetDice">
   <div class="sheet-in">
     <h2>🎲 Кубик</h2>
-    <div class="sub-title">Для дел, которые не хочется и неважно, в каком они порядке. Отметь 🎲 — и пусть выбирает кубик.</div>
+    <div class="sub-title">Все незавершённые дела на сегодня. Тапни строку, чтобы исключить или вернуть.</div>
     <div class="dice-res" id="diceRes">Кубик ждёт…</div>
     <div class="sheet-actions">
       <button class="btn solid" id="diceRoll">Бросить кубик</button>
@@ -1533,19 +1533,25 @@ function openDice(){
   renderDiceList();
   unlockAudio();
 }
+function dicePool(){
+  var tk=todayKey();
+  return S.tasks.filter(function(t){return t.day===tk&&t.state!=='done'&&t.state!=='skip'&&t.kind!=='idea'&&t.dice!==false;});
+}
 function renderDiceList(){
   var el=document.getElementById('diceList');
   if(!el)return;
-  var list=S.tasks.filter(function(t){return t.state!=='done'&&!t.day;});
-  if(!list.length){el.innerHTML='<div class="pempty">В инбоксе пока нет дел — добавь их туда.</div>';return;}
+  var tk0=todayKey();
+  var list=S.tasks.filter(function(t){return t.day===tk0&&t.state!=='done'&&t.state!=='skip'&&t.kind!=='idea';});
+  if(!list.length){el.innerHTML='<div class="pempty">Незавершённых дел нет</div>';return;}
   el.innerHTML=list.map(function(t){
-    return '<div class="dicerow" data-dtog="'+t.id+'"><span>'+(t.dice?'🎲':'▫️')+'</span><span style="flex:1">'+(t.imp?'⭐ ':'')+esc(t.title)+'</span></div>';
+    var on=t.dice!==false;
+    return '<div class="dicerow" data-dtog="'+t.id+'"><span>'+(on?'🎲':'▫️')+'</span><span style="flex:1">'+(t.imp?'⭐ ':'')+esc(t.title)+'</span></div>';
   }).join('');
 }
 function rollDice(){
-  var pool=S.tasks.filter(function(t){return t.state!=='done'&&t.dice;});
+  var pool=dicePool();
   var res=document.getElementById('diceRes');
-  if(!pool.length){res.innerHTML='В розыгрыше никого ☹️<small>Отметь дела галочкой 🎲 в списке ниже</small>';return;}
+  if(!pool.length){res.innerHTML='Незавершённых дел нет ☹️<small>Добавь дела на сегодня — и бросай кубик</small>';return;}
   if(diceTimer){clearInterval(diceTimer);diceTimer=null;}
   var i=0,total=14;
   document.getElementById('diceActs').style.display='none';
@@ -2480,7 +2486,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='diceClose'){closeAll();return;}
   if(target.id==='diceRoll'){rollDice();return;}
   var dtog=target.closest?target.closest('[data-dtog]'):null;
-  if(dtog){var td=byId(dtog.getAttribute('data-dtog'));if(td){td.dice=!td.dice;save();renderDiceList();}return;}
+  if(dtog){var td=byId(dtog.getAttribute('data-dtog'));if(td){td.dice=(td.dice===false)?true:false;save();renderDiceList();}return;}
   var per=target.closest?target.closest('[data-period]'):null;
   if(per){hPeriod=parseInt(per.getAttribute('data-period'),10)||7;render();return;}
   var inf=target.closest?target.closest('[data-infilter]'):null;

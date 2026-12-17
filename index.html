@@ -210,6 +210,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .dicerow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dice-res{font-size:18px;font-weight:600;text-align:center;padding:18px 8px;border-radius:14px;background:#fff8e1;border:1px dashed #e8c56a;margin-bottom:10px;min-height:66px}
 .cmeta{font-size:12px;color:var(--mut);margin:-2px 0 4px}
+.addbig{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;
+  font-size:32px;font-weight:600;line-height:1;margin:2px 0 14px;box-shadow:0 4px 12px rgba(47,115,85,.25)}
 .card.sub{-webkit-user-select:none;user-select:none}
 .card.sub.dragging{opacity:.9;box-shadow:0 10px 24px rgba(0,0,0,.18);position:relative;z-index:9;touch-action:none;cursor:grabbing}
 .dice-res b{display:block}
@@ -238,7 +240,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v39</span></div>
+      <div class="brand">DofaMin <span class="ver">· v40</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -261,7 +263,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
   <div class="sheet-in">
     <h2>Новое дело</h2>
     <div class="sub-title" id="aSub">—</div>
-    <div class="chips" id="aPids"></div>
+    <div class="chips scroll" id="aPids"></div>
     <input type="text" id="aTitle" placeholder="Что сделать?" autocomplete="off">
     <label>Сколько минут на это даю</label>
     <div class="chips" id="aChips"></div>
@@ -442,7 +444,7 @@ var tab='inbox';
 var whenId=null;
 var editId=null;
 var projEditId=null,projMode='new';
-var addPid=null;
+var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
@@ -987,24 +989,19 @@ function renderToday(){
   var h='<div class="today"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);else h+=restRow();
+  h+='<button class="addbig" id="addToday" title="Добавить дело на сегодня">+</button>';
   var list=todayTasks().slice().sort(function(a,b){
     var ao=(typeof a.ord==='number')?a.ord:1e9,bo=(typeof b.ord==='number')?b.ord:1e9;
     if(ao!==bo)return ao-bo;
     return (a.created||0)-(b.created||0);
   });
-  h+='<div class="sec-hdr">📋 Дела на сегодня · '+list.length+'</div>';
-  if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">На сегодня пока ничего нет — добавь ниже.</div>';
+  if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">Пока пусто — нажми «+»</div>';
   list.forEach(function(t){
     if(t.state==='run')h+=cardRun(t);
     else if(t.state==='done')h+=cardDone(t);
     else h+=cardNew(t);
   });
-  h+='<div class="sec-hdr">⚡ Добавить на сегодня</div>';
-  h+='<div class="quick"><input type="text" id="tdTitle" placeholder="Что сделать сегодня…" autocomplete="off"><button id="tdAdd" title="Добавить">+</button></div>';
-  h+='<div class="hint" style="margin:-4px 0 12px">Сферу и время можно поставить потом — тап по делу. Порядок — нажми и держи карточку, тяни вверх или вниз.</div>';
-  if(list.length)h+='<button class="add sec" id="clearToday">Очистить сегодня (дела вернутся в инбокс)</button>';
-  var hintToday='<div class="hint" style="margin:-8px 0 12px">Свайп карточки вправо — перенести на завтра</div>';
-  document.getElementById('main').innerHTML=h+hintToday;
+  document.getElementById('main').innerHTML=h;
   renderStats();
   setupDrag();
 }
@@ -1762,17 +1759,16 @@ function saveFin(keep){
 
 /* ---------- добавление ---------- */
 function renderAddPids(){
-  var h='<button class="chip'+((addPid)?'':' on')+'" data-apid="">Без папки</button>';
-  S.projects.forEach(function(p){
-    h+='<button class="chip'+(addPid===p.id?' on':'')+'" data-apid="'+p.id+'">'+esc(p.name)+'</button>';
+  var h='<button class="chip'+(!addSid?' on':'')+'" data-apid="">Без сферы</button>';
+  (S.spheres||[]).forEach(function(sp){
+    h+='<button class="chip'+(addSid===sp.id?' on':'')+'" data-apid="'+sp.id+'">'+esc(sp.name)+'</button>';
   });
   document.getElementById('aPids').innerHTML=h;
 }
 function openAdd(pid,day){
-  addPid=pid||'';
+  addSid='';
   addDay=day||todayKey();
-  var p=addPid?projById(addPid):null;
-  document.getElementById('aSub').textContent='На '+dateLabel(addDay)+(p?(' · '+p.name):'');
+  document.getElementById('aSub').textContent='На '+dateLabel(addDay);
   renderAddPids();
   document.getElementById('aTitle').value='';
   document.getElementById('aPlan').value='';
@@ -1784,14 +1780,12 @@ function addTask(){
   var title=(document.getElementById('aTitle').value||'').trim();
   var plan=parseInt(document.getElementById('aPlan').value,10);
   if(!title){toast('Впиши, что за дело');return;}
-  if(!plan||plan<1){toast('Сколько минут на него даёшь?');return;}
+  if(!plan||plan<1)plan=0;
   var day=addDay||todayKey();
   S.tasks.push({
-    id:uid(),pid:addPid||null,title:title,plan:plan,day:day,created:Date.now(),
+    id:uid(),pid:null,sid:addSid||null,title:title,plan:plan,day:day,created:Date.now(),
     state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false
   });
-  var p=addPid?projById(addPid):null;
-  if(p){p.open=true;if(day===todayKey())p.pinDay=todayKey();}
   save();closeAll();render();toast(day===todayKey()?'Дело записано':'На '+dateLabel(day));
 }
 function guessPid(title){
@@ -1921,7 +1915,7 @@ function closeAll(){
   ['sheetAdd','sheetProj','sheetPick','sheetT','sheetFin','sheetWhen','sheetTrash'].forEach(function(id){
     var n=document.getElementById(id);if(n)n.classList.remove('open');
   });
-  editId=null;projEditId=null;addPid=null;finId=null;whenId=null;
+  editId=null;projEditId=null;addSid='';finId=null;whenId=null;
 }
 
 /* ---------- события ---------- */
@@ -2083,6 +2077,7 @@ document.addEventListener('click',function(ev){
   if(cz){calZoom=cz.getAttribute('data-czoom');calSel=canvasSel(calZoom);render();return;}
   var mm=target.closest?target.closest('[data-mmini]'):null;
   if(mm){var q=mm.getAttribute('data-mmini').split('-');calY=parseInt(q[0],10);calM=parseInt(q[1],10);calZoom='month';render();return;}
+  if(target.id==='addToday'){openAdd(null,todayKey());return;}
   if(target.id==='tdAdd'){
     var tdi=document.getElementById('tdTitle'),tdt=(tdi.value||'').trim();
     if(!tdt){toast('Впиши дело');return;}
@@ -2128,7 +2123,7 @@ document.addEventListener('click',function(ev){
   if(calNav){calMove(calNav.getAttribute('data-cal'));return;}
   if(target.id==='calAdd'){openAdd(null,calSel||todayKey());return;}
   var apid=target.closest?target.closest('[data-apid]'):null;
-  if(apid){addPid=apid.getAttribute('data-apid');renderAddPids();return;}
+  if(apid){addSid=apid.getAttribute('data-apid');renderAddPids();return;}
   if(target.id==='pickProj'){openPick('normal');return;}
   if(target.id==='pickTop'){openPick('top');return;}
   if(target.id==='pickNew'){openProjSheet('new');return;}

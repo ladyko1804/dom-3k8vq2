@@ -269,6 +269,10 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .card.sub.skip .rd{background:#c98a7a;box-shadow:none;font-size:16px}
 .rtime{font-variant-numeric:tabular-nums;font-weight:700;color:#8a6a14}
 .rtime.over{color:var(--red)}
+.cplan{font-size:18px;font-weight:700;color:#2f7355;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
+.card.sub.done .cplan{color:#6f6a61}
+.card.sub.run .cplan .rtime{color:#8a6a14;font-size:20px}
+.card.sub.run .cplan .rtime.over{color:var(--red)}
 .rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.06)}
 .rbar i{display:block;height:100%;background:#e0a33a;transition:width .4s}
 .logt{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;margin-bottom:12px}
@@ -287,7 +291,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v43</span></div>
+      <div class="brand">DofaMin <span class="ver">· v44</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -1004,14 +1008,15 @@ function renderStats(){
 
 /* ---------- карточки дел на сегодня ---------- */
 function cardNew(t){
-  var e=el(t);
   var h='<div class="card sub new" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+' · '+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+(e>30000?' · на паузе '+fmtMin(e/60000):'')+(t.carried?' · ⏪ со вчера':'')+'</div>'+
-    '</div></div>';
+    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+'</div>'+
+    '</div>'+
+    '<div class="cplan" data-act="plan">'+(t.plan?(t.plan+' мин'):'')+'</div>'+
+    '</div>';
   return h;
 }
 function cardRun(t){
@@ -1021,8 +1026,9 @@ function cardRun(t){
     '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · <span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span> <span id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</span></div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · <span id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</span></div>'+
     '</div>'+
+    '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
     '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
     '</div>';
 }
@@ -1034,11 +1040,13 @@ function cardDone(t){
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle"><span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> '+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · план '+(t.plan||0)+' · факт '+(t.fact||0)+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · факт '+(t.fact||0)+' мин'+
     (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div>'+
     (t.reason?'<div class="why">почему разница: '+esc(t.reason)+'</div>':'')+
     (t.note?'<div class="why">💬 '+esc(t.note)+'</div>':'')+
-    '</div></div>';
+    '</div>'+
+    '<div class="cplan" data-act="open">'+((t.plan||0)?((t.plan||0)+' мин'):'')+'</div>'+
+    '</div>';
   return h;
 }
 function cardSkip(t){

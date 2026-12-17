@@ -355,7 +355,7 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v65</span></div>
+      <div class="brand">DofaMin <span class="ver">· v66</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1134,7 +1134,7 @@ function cardRun(t){
     '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · <span id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</span></div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+'</div>'+
     '</div>'+
     '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
     '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
@@ -1826,15 +1826,11 @@ setInterval(function(){
       if(t.plan>0){
         cd.textContent=fmtClock(Math.abs(rem));
         cd.className=rem<0?'rtime over':'rtime';
-        var lab=document.getElementById('cdlab');
-        if(lab)lab.textContent=rem<0?'просрочено':'осталось';
         var bar=document.getElementById('cdbar');
         if(bar)bar.style.width=Math.min(100,total>0?e/total*100:100).toFixed(1)+'%';
       }else{
         cd.textContent=fmtClock(e);
         cd.className='rtime';
-        var lab2=document.getElementById('cdlab');
-        if(lab2)lab2.textContent='идёт';
       }
     }
   }

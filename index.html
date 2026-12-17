@@ -364,7 +364,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v74</span></div>
+      <div class="brand">DofaMin <span class="ver">· v75</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1504,7 +1504,9 @@ function renderCalendar(){
     h+='</div>';
   }
   if(calSel){
-    h+='<div class="sec-hdr">'+esc(dayLabel(calSel))+'</div>';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin:14px 0 8px">'+
+       '<div class="sec-hdr" style="flex:1;margin:0">'+esc(dayLabel(calSel))+'</div>'+
+       '<button class="sq" id="calAdd" title="Добавить дело на этот день" aria-label="Добавить">+</button></div>';
     var list=tasksByDay(calSel);
     if(!list.length)h+='<div class="pempty">На этот день ничего не запланировано</div>';
     list.forEach(function(t){
@@ -1512,7 +1514,7 @@ function renderCalendar(){
       h+='<div class="irow" data-id="'+t.id+'"><div class="it" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+
         '<div class="im">'+(p?esc(p.name):'без папки')+(t.plan?' · план '+t.plan+' мин':'')+(t.state==='done'?' · сделано':'')+'</div></div></div>';
     });
-    h+='<button class="add sec" id="calAdd">+ дело на этот день</button>';
+
   }
   document.getElementById('main').innerHTML=h;
   renderStats();

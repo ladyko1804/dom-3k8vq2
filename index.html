@@ -355,7 +355,7 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v64</span></div>
+      <div class="brand">DofaMin <span class="ver">· v65</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1243,10 +1243,13 @@ function renderToday(){
   var allDay=todayTasks();
   var list=allDay.filter(function(t){
     if(t.state==='done'||t.state==='skip')return false;
+    if(t.state==='run')return true;
     if(!todayFilter)return true;
     if(todayFilter==='big')return (t.plan||0)>30;
     return (t.plan||0)>0&&(t.plan||0)<=parseInt(todayFilter,10);
   }).slice().sort(function(a,b){
+    if(a.state==='run'&&b.state!=='run')return -1;
+    if(b.state==='run'&&a.state!=='run')return 1;
     var ao=(typeof a.ord==='number')?a.ord:1e9,bo=(typeof b.ord==='number')?b.ord:1e9;
     if(ao!==bo)return ao-bo;
     return (a.created||0)-(b.created||0);
@@ -1868,6 +1871,13 @@ function startTask(id){
   if(t.plan>0)armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
     Date.now()+Math.max(0,t.plan*60000-(t.accMs||0)));
   render();syncWake();
+  setTimeout(function(){
+    try{
+      var rc=document.getElementById('runCard');
+      if(rc&&rc.scrollIntoView)rc.scrollIntoView({behavior:'smooth',block:'center'});
+      else if(window.scrollTo)window.scrollTo({top:0,behavior:'smooth'});
+    }catch(e){}
+  },60);
 }
 function pauseTask(id){
   var t=byId(id);if(!t)return;

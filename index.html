@@ -294,7 +294,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v49</span></div>
+      <div class="brand">DofaMin <span class="ver">· v50</span></div>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -1135,7 +1135,7 @@ function bindRestHold(){
 function renderToday(){
   bindRestHold();
   var d=new Date();
-  var h='<div class="today" style="display:flex;align-items:center;gap:6px"><b>'+monName(d)+'</b><span>'+weekName(d)+'</span>'+
+  var h='<div class="today" style="display:flex;align-items:center;gap:6px"><b>'+(d.getDate()+' '+MONN[d.getMonth()].slice(0,3))+'</b>'+
     '<span style="margin-left:auto;display:flex;gap:8px;padding-right:10px">'+
     '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
     '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+

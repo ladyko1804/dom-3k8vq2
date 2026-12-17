@@ -347,13 +347,15 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
   border:1px solid var(--line);background:#f3f2ef;color:var(--mut);border-radius:14px;
   font-size:14px;font-weight:650;text-align:left;cursor:pointer}
 .donehd span{font-size:13px;color:var(--mut)}
+#coins{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
+#coins i{position:absolute;font-size:24px;font-style:normal;line-height:1;will-change:transform}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v63</span></div>
+      <div class="brand">DofaMin <span class="ver">· v64</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -867,11 +869,33 @@ function beep(){
 }
 function coinSound(){
   if(!S.sound)return;unlockAudio();
-  tone(1319,0,0.09,0.3);tone(1976,0.08,0.3,0.22);
+  tone(1175,0,0.05,0.2);tone(1568,0.05,0.06,0.24);tone(2093,0.11,0.26,0.22);
 }
 function diceTick(){
   if(!S.sound)return;unlockAudio();
   tone(260+Math.random()*320,0,0.03,0.11);
+}
+function coins(){
+  try{
+    var old=document.getElementById('coins');if(old&&old.parentNode)old.parentNode.removeChild(old);
+    var c=document.createElement('div');c.id='coins';document.body.appendChild(c);
+    for(var i=0;i<18;i++){
+      var sp=document.createElement('i');
+      sp.textContent='🪙';
+      sp.style.left='50%';sp.style.bottom='10%';
+      c.appendChild(sp);
+      var dx=(Math.random()-0.5)*280, up=-(140+Math.random()*240), rot=(Math.random()-0.5)*720, dur=750+Math.random()*550;
+      try{
+        sp.animate([
+          {transform:'translate(-50%,0) scale(.6) rotate(0deg)',opacity:1},
+          {transform:'translate(calc(-50% + '+(dx*0.6)+'px), '+(up*0.8)+'px) scale(1.15) rotate('+(rot*0.6)+'deg)',opacity:1,offset:.55},
+          {transform:'translate(calc(-50% + '+dx+'px), '+(up*0.5+90)+'px) scale(.9) rotate('+rot+'deg)',opacity:0}
+        ],{duration:dur,easing:'cubic-bezier(.15,.6,.3,1)'});
+      }catch(e){}
+      (function(el){setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},dur+60);})(sp);
+    }
+    setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},1800);
+  }catch(e){}
 }
 function confetti(){
   try{
@@ -1872,7 +1896,7 @@ function finishTask(id){
     if(t.plan>0&&Math.abs(diff)>5){render();openFinish(t);}
     else{
       render();
-      confetti();coinSound();
+      coins();coinSound();
       var stt=stats();
       if(stt.n&&stt.done>=stt.n)toast('🎉 Всё на сегодня сделано!');
       else toast('+ '+cheer()+' '+fact+' мин'+(diff&&t.plan>0?(' ('+(diff>0?'+':'')+diff+')'):''));

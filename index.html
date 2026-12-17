@@ -337,13 +337,19 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 .card.rest{background:#fbf6e2;border-color:var(--amber)}
 .mmcell.has{background:#e8fbc8;color:#3f5b12}
 .mmcell.imp{background:var(--amber);color:#3b342e}
+.quick{display:flex;gap:6px;margin-bottom:12px;align-items:center}
+.quick input{flex:1;min-width:0}
+.quick button{min-width:40px;width:40px;height:40px;flex:0 0 40px;border-radius:14px;border:0;
+  background:var(--acc);color:#2a2a1a;font-size:24px;font-weight:600;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(120,150,50,.28);padding:0}
+.quick #inIdea{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(59,52,46,.06);font-size:18px}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v59</span></div>
+      <div class="brand">DofaMin <span class="ver">· v60</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1298,7 +1304,7 @@ function renderInbox(){
   var deals=inbox.filter(function(t){return t.kind!=='idea';});
   var ideas=inbox.filter(function(t){return t.kind==='idea';});
   if(!inbox.length&&!laterAll.length){
-    h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой.<br>«+» — дело, 💡 — идея. Потом разложишь по папкам и датам.</div>';
+    h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой.<br>«+» — дело, 💡 — идея. Потом разложишь по сферам и датам.</div>';
   }else if(!inbox.length&&!later.length&&inboxFilter){
     h+='<div class="pempty">В этой сфере в инбоксе пусто</div>';
   }

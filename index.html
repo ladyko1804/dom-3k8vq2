@@ -254,13 +254,30 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 }
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .hide{display:none!important}
+.card.sub{display:flex;align-items:center;gap:10px;padding:8px 10px;position:relative;overflow:hidden}
+.card.sub .cbody{flex:1;min-width:0}
+.card.sub .ctitle{font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.sub .cmeta2{font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.sub .why{font-size:12px;color:var(--mut);margin-top:2px;white-space:normal}
+.rd{flex:0 0 42px;width:42px;height:42px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;
+  background:#3f7fa6;color:#fff;box-shadow:0 2px 6px rgba(63,127,166,.28)}
+.card.sub.run{background:#fff6cd;border-color:#e8c56a}
+.card.sub.run .rd{background:#e0a33a;box-shadow:0 2px 6px rgba(224,163,58,.3)}
+.card.sub.done{background:#eceae4;border-color:#dcd8cf}
+.card.sub.done .ctitle{color:#6f6a61}
+.card.sub.done .rd{background:#2f7355}
+.card.sub.skip .rd{background:#c98a7a;box-shadow:none;font-size:16px}
+.rtime{font-variant-numeric:tabular-nums;font-weight:700;color:#8a6a14}
+.rtime.over{color:var(--red)}
+.rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.06)}
+.rbar i{display:block;height:100%;background:#e0a33a;transition:width .4s}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v41</span></div>
+      <div class="brand">DofaMin <span class="ver">· v42</span></div>
       <button class="hbtn" id="diceBtn" title="Кубик">🎲</button>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
@@ -359,6 +376,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
       <button class="btn solid" id="tSave">Сохранить</button>
     </div>
     <div class="sheet-actions">
+      <button class="btn ghost" id="tSkip">− Не сделала</button>
       <button class="btn danger" id="tDel">Удалить дело</button>
     </div>
     <div class="hint">Всё хранится только в этом телефоне.</div>
@@ -968,19 +986,12 @@ function renderStats(){
 /* ---------- карточки дел на сегодня ---------- */
 function cardNew(t){
   var e=el(t);
-  var paused=e>30000;
-  var h='<div class="card sub" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="plan" data-act="plan">'+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+'</div></div>'+
-    '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>';
-  if(paused)h+='<div class="why">на паузе, прошло '+fmtMin(e/60000)+'</div>';
-  if(t.carried)h+='<div class="why">⏪ со вчера</div>';
-  h+='<div class="cbot">'+
-    '<button class="btn icon start" data-act="start" title="Начать" aria-label="Начать">'+
-    '<svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
-    '<button class="btn icon end" data-act="finish" title="Закончить" aria-label="Закончить">'+
-    '<svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
-    '<button class="btn icon" data-act="skip" title="Не сделала" aria-label="Не сделала" style="background:#f7e6df;border-color:#eccdc2;color:#9c3e22">✕</button>'+
+  var h='<div class="card sub new" data-id="'+t.id+'">'+
+    '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
+    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
+    '<div class="cbody">'+
+    '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
+    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+' · '+(t.plan?('план '+t.plan+' ✎'):'без времени ✎')+(e>30000?' · на паузе '+fmtMin(e/60000):'')+(t.carried?' · ⏪ со вчера':'')+'</div>'+
     '</div></div>';
   return h;
 }
@@ -988,38 +999,37 @@ function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
   var w=Math.min(100,total>0?e/total*100:100);
   return '<div class="card sub run'+(t.alarmed?' ringing':'')+'" id="runCard" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="plan">'+(t.plan?('план '+t.plan):'без времени')+'</div></div>'+
-    '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>'+
-    '<div class="cdwrap"><div class="cd'+(t.plan>0&&rem<0?' over':'')+'" id="cd">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</div>'+
-    '<div class="cdlab" id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</div></div>'+
-    '<div class="bar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
-    '<div class="cbot"><button class="btn" data-act="pause">Пауза</button>'+
-    '<button class="btn" data-act="plus5">+5 мин</button>'+
-    '<button class="btn icon end" data-act="finish" title="Закончить" aria-label="Закончить">'+
-    '<svg viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
-    '</div></div>';
+    '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
+    '<div class="cbody" data-act="open">'+
+    '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · <span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span> <span id="cdlab">'+(t.plan>0?(rem<0?'просрочено':'осталось'):'идёт')+'</span></div>'+
+    '</div>'+
+    '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
+    '</div>';
 }
 function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
   var pm=(t.plan||0)>0&&d>5;
   var h='<div class="card sub done '+(pm?'pm':'plus')+'" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open"><span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> '+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="plan">план '+t.plan+' · факт '+t.fact+
-    (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div></div>'+
-    '<div class="cmeta" data-act="open">'+esc(sphereNameOf(t))+'</div>';
-  if(t.reason)h+='<div class="why">почему разница: '+esc(t.reason)+'</div>';
-  if(t.note)h+='<div class="why">💬 '+esc(t.note)+'</div>';
-  h+='</div>';
+    '<button class="rd" data-act="open" aria-label="Сделано" title="Сделано">'+
+    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+    '<div class="cbody" data-act="open">'+
+    '<div class="ctitle"><span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> '+esc(t.title)+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · план '+(t.plan||0)+' · факт '+(t.fact||0)+
+    (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div>'+
+    (t.reason?'<div class="why">почему разница: '+esc(t.reason)+'</div>':'')+
+    (t.note?'<div class="why">💬 '+esc(t.note)+'</div>':'')+
+    '</div></div>';
   return h;
 }
 function cardSkip(t){
   var h='<div class="card sub skip" data-id="'+t.id+'">'+
-    '<div class="ctop"><div class="title" data-act="open"><span class="mk mkm">−</span> '+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="plan">не сделано</div></div>'+
-    '<div class="cmeta">'+esc(sphereNameOf(t))+'</div>';
-  if(t.skipWhy)h+='<div class="why">почему: '+esc(t.skipWhy)+'</div>';
-  return h+'</div>';
+    '<button class="rd" data-act="open" aria-label="Не сделано" title="Не сделано">✕</button>'+
+    '<div class="cbody" data-act="open">'+
+    '<div class="ctitle"><span class="mk mkm">−</span> '+esc(t.title)+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · не сделано'+(t.skipWhy?(' · '+esc(t.skipWhy)):'')+'</div>'+
+    '</div></div>';
+  return h;
 }
 function renderProject(p){
   var list=tasksOf(p.id),plan=0,fact=0;
@@ -1589,14 +1599,14 @@ setInterval(function(){
     if(cd){
       if(t.plan>0){
         cd.textContent=fmtClock(Math.abs(rem));
-        cd.className=rem<0?'cd over':'cd';
+        cd.className=rem<0?'rtime over':'rtime';
         var lab=document.getElementById('cdlab');
         if(lab)lab.textContent=rem<0?'просрочено':'осталось';
         var bar=document.getElementById('cdbar');
         if(bar)bar.style.width=Math.min(100,total>0?e/total*100:100).toFixed(1)+'%';
       }else{
         cd.textContent=fmtClock(e);
-        cd.className='cd';
+        cd.className='rtime';
         var lab2=document.getElementById('cdlab');
         if(lab2)lab2.textContent='идёт';
       }
@@ -2254,6 +2264,7 @@ document.addEventListener('click',function(ev){
     if(diceWinId&&byId(diceWinId)){closeAll();startTask(diceWinId);render();}
     return;
   }
+  if(target.id==='tSkip'){var _sk=editId;closeAll();openSkip(_sk);return;}
   if(target.id==='skCancel'){closeAll();return;}
   if(target.id==='skSave'){saveSkip();return;}
   var skc=target.closest?target.closest('[data-sk]'):null;

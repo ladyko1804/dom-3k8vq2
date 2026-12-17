@@ -430,7 +430,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v78</span></div>
+      <div class="brand">DofaMin <span class="ver">· v79</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -853,6 +853,15 @@ function load(){
       return true;
     });
     o.v=12;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<13){
+    var tk13=todayKey();
+    if(!o.repeats.some(function(r){return r.id==='rpsvalka'||/разобрать свалку/i.test(r.title||'');})){
+      o.repeats.push({id:'rpsvalka',title:'Разобрать свалку',pid:null,sid:'s1',plan:0,every:'day',at:'22:00',
+        since:tk13,next:tk13,on:true});
+    }
+    o.v=13;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();

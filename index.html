@@ -349,7 +349,7 @@ input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v61</span></div>
+      <div class="brand">DofaMin <span class="ver">· v62</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1749,6 +1749,7 @@ function renderHist(){
     '<button class="btn" id="copyAll">Копия данных</button>'+
     '<button class="btn" id="pasteAll">Вставить: копию или список</button>'+
     '<button class="btn" id="pingBtn">Проверить сигнал</button>'+
+    '<button class="btn" id="resetToday">Сбросить аналитику за сегодня</button>'+
     (trN?'<button class="btn" id="trashBtn">Удалённое ('+trN+')</button>':'')+
     '</div><div class="hint">«Копия данных» — перенести дела на другой телефон: нажми здесь, потом на новом открой приложение и нажми «Вставить копию».</div>';
   document.getElementById('main').innerHTML=h;
@@ -2416,6 +2417,24 @@ document.addEventListener('click',function(ev){
   if(target.id==='trashAll'){
     var n=(Object.prototype.toString.call(S.trash)==='[object Array]')?S.trash.length:0;
     for(var i=0;i<n+5&&S.trash.length;i++){restoreTrash(0);}
+    return;
+  }
+  if(target.id==='resetToday'){
+    if(!confirm('Сбросить всё, что записано за сегодня? Дела вернутся в «не сделано», отдых и хронология за сегодня очистятся.'))return;
+    var tk=todayKey();
+    S.tasks.forEach(function(t){
+      if(t.day!==tk)return;
+      if(t.state==='done'||t.state==='skip'||t.state==='run'||t.state==='pause'){
+        t.state='new';t.fact=null;t.accMs=0;t.startAt=null;t.alarmed=false;
+        t.reason='';t.skipWhy='';t.doneAt=null;
+        disarmSW('task-'+t.id);
+      }
+    });
+    S.rests=(S.rests||[]).filter(function(r){return (r.day||todayKey())!==tk;});
+    if(Object.prototype.toString.call(S.log)==='[object Array]'){
+      S.log=S.log.filter(function(e){return dayOfTs(e.t)!==tk;});
+    }
+    stopRing();save();render();toast('Аналитика за сегодня сброшена');
     return;
   }
   if(target.id==='clearToday'){

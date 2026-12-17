@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#edf5da">
+<meta name="theme-color" content="#f4efcf">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>DofaMin</title>
@@ -288,56 +288,62 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .sq{width:44px;height:44px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-size:26px;font-weight:600;
   line-height:1;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(47,115,85,.25);flex:0 0 44px}
 .sq.rest{font-size:22px;background:#fff;color:#2f7355;border:1.5px solid var(--line);box-shadow:none}
-/* === оформление под логотип: светлое, белые карточки, лаймовый акцент === */
+/* === палитра с картинки: #F0DC7D #DABE43 #BAFF56 #4E7711 #B0B0AE #625952 === */
 :root{
-  --bg:#edf5da;--card:#ffffff;--ink:#1b1d2a;--mut:#7f8a72;--line:#e3edcd;
-  --acc:#c9e636;--acc-soft:#f2fad4;--red:#d9534a;--amber:#b3862a;
+  --bg:#f4efcf;--card:#ffffff;--ink:#3b342e;--mut:#8a8378;--line:#e6dfc0;
+  --acc:#baff56;--acc-soft:#edffd0;--red:#c1512f;--amber:#dabe43;
 }
 body{background:var(--bg);color:var(--ink)}
 header{background:var(--bg);padding:12px 14px 4px}
-.hero{background:#fff;color:var(--ink);border-radius:24px;padding:14px 16px 16px;box-shadow:0 4px 18px rgba(24,28,48,.07)}
+.hero{background:#fff;color:var(--ink);border-radius:24px;padding:14px 16px 16px;box-shadow:0 4px 18px rgba(59,52,46,.08)}
 .brand{color:var(--ink)}
 .brand .ver{color:var(--mut)}
-.hbtn{background:#f3f5ef;color:var(--ink);box-shadow:none}
+.hbtn{background:#f7f2df;color:var(--ink);box-shadow:none}
 .stats{color:var(--mut)}
 .stats b{color:var(--ink)}
-.stats .over{color:#b3862a}
-.herobar{background:#eef1e3}
-.herobar i{background:linear-gradient(90deg,#d7f04a,#b6dc1f)}
+.stats .over{color:#a58420}
+.herobar{background:#efe8c8}
+.herobar i{background:linear-gradient(90deg,#baff56,#4e7711)}
 .today b{font-size:22px;font-weight:800;letter-spacing:-.02em}
-.sq{background:var(--acc);color:#15170f;border-radius:14px;box-shadow:0 3px 10px rgba(170,200,30,.35)}
-.sq.rest{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(24,28,48,.06)}
+.sq{background:var(--acc);color:#2a2a1a;border-radius:14px;box-shadow:0 3px 10px rgba(120,150,50,.28)}
+.sq.rest{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(59,52,46,.06)}
 nav{background:rgba(255,255,255,.97);border-top:1px solid var(--line)}
 nav button{color:var(--mut)}
-nav button.on{color:#1b1d2a;background:var(--acc-soft)}
-.card{border-radius:18px;box-shadow:0 1px 2px rgba(24,28,48,.05)}
+nav button.on{color:#4e7711;background:var(--acc-soft)}
+.card{border-radius:18px;box-shadow:0 1px 2px rgba(59,52,46,.06)}
 .card.sub{padding:9px 10px}
-.rd{background:#1f2233;color:var(--acc);border-radius:50%;width:44px;height:44px;flex:0 0 44px}
-.cplan{color:#1b1d2a;font-size:17px}
+.rd{background:#3b342e;color:var(--acc);border-radius:50%;width:44px;height:44px;flex:0 0 44px}
+.cplan{color:#4e7711;font-size:17px}
 .card.sub.done .cplan{color:var(--mut)}
 .cmeta2{text-transform:uppercase;font-size:11px;letter-spacing:.04em}
-.card.sub.run{background:#fbfde8;border-color:#d9ea7a}
-.card.sub.run .rd{background:var(--acc);color:#15170f}
-.card.sub.done{background:#f6f7f4}
-.card.sub.done .rd{background:#2f7a4b;color:#fff}
-.btn.solid{background:var(--acc);color:#15170f;border-color:var(--acc)}
-.btn.primary{background:var(--acc-soft);border-color:#dbe9a8;color:#3f4a12}
-.chip.on{background:var(--acc-soft);border-color:#cfe276;color:#3a4312}
-.calcell.sel{background:var(--acc);color:#15170f;border-color:var(--acc)}
-.calcell.today{outline:2px solid var(--acc)}
-.calcell i{background:var(--acc);color:#15170f}
-.calcell.has{border-color:#d5e69a;background:#f6fbd9}
-input:focus,textarea:focus{outline:2px solid #d7ea8a;border-color:#c9de6a}
+.card.sub.run{background:#f4ffd9;border-color:var(--acc)}
+.card.sub.run .rd{background:var(--acc);color:#2a2a1a}
+.card.sub.done{background:#f3f2ef;border-color:#e2ded2}
+.card.sub.done .rd{background:#4e7711;color:#fff}
+.btn.solid{background:var(--acc);color:#2a2a1a;border-color:var(--acc)}
+.btn.primary{background:var(--acc-soft);border-color:#cdf08c;color:#3f5b12}
+.chip.on{background:var(--acc-soft);border-color:#c3ea7a;color:#3f5b12}
+.calcell.sel{background:var(--acc);color:#2a2a1a;border-color:var(--acc)}
+.calcell.today{outline:2px solid var(--amber)}
+.calcell i{background:var(--amber);color:#2a2a1a}
+.calcell.has{border-color:#cdee93;background:#f5ffe4}
+input:focus,textarea:focus{outline:2px solid #cdf08c;border-color:#baff56}
 .sheet-in{background:var(--bg)}
-.dice-res{background:#fbfde8;border-color:#d9ea7a}
+.dice-res{background:#f7f2df;border-color:var(--amber)}
 .hint{color:var(--mut)}
+.lobcell.p b{color:#4e7711}
+.lobcell.s b{color:#a58420}
+.mkp{color:#4e7711}
+.card.rest{background:#fbf6e2;border-color:var(--amber)}
+.mmcell.has{background:#e8fbc8;color:#3f5b12}
+.mmcell.imp{background:var(--amber);color:#3b342e}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v55</span></div>
+      <div class="brand">DofaMin <span class="ver">· v56</span></div>
       <button class="hbtn" id="sndBtn" title="Звук">🔊</button>
     </div>
     <div class="stats" id="stats">—</div>

@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v96</span></div>
+      <div class="brand">DofaMin <span class="ver">· v97</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -522,7 +522,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
         <input type="number" id="tFact" inputmode="numeric" min="0" max="900" placeholder="—">
       </div>
     </div>
-    <div class="chips" id="tPChips"></div>
+    <div id="tPChips"></div>
     <label>Сфера</label>
     <div id="tPids"></div>
     <div id="tSubs" style="display:none"></div>
@@ -2369,8 +2369,8 @@ function renderPidChips(){
 }
 function markPlanChips(){
   var v=parseInt(document.getElementById('tPlan').value,10)||0;
-  document.querySelectorAll('#tPChips .chip').forEach(function(c){
-    c.className='chip'+(parseInt(c.getAttribute('data-pmin'),10)===v?' on':'');
+  document.querySelectorAll('#tPChips .wrad').forEach(function(c){
+    c.className='wrad'+(parseInt(c.getAttribute('data-pmin'),10)===v?' on':'');
   });
 }
 function openTask(id,askFact){
@@ -3050,13 +3050,13 @@ document.addEventListener('visibilitychange',function(){
 });
 
 (function(){
-  var mins=[5,10,15,20,30,45,60];
+  var mins=[1,5,10,15,20,30,45,60];
   document.getElementById('aChips').innerHTML=mins.map(function(m){
     return '<button class="chip" data-m="'+m+'">'+m+'</button>';
   }).join('');
-  document.getElementById('tPChips').innerHTML=mins.map(function(m){
-    return '<button class="chip" data-pmin="'+m+'">'+m+' мин</button>';
-  }).join('')+'<button class="chip" data-pmin="0">без времени</button>';
+  document.getElementById('tPChips').innerHTML='<div class="wrads">'+mins.map(function(m){
+    return '<button type="button" class="wrad" data-pmin="'+m+'"><span class="rd"></span>'+m+' мин</button>';
+  }).join('')+'<button type="button" class="wrad" data-pmin="0"><span class="rd"></span>без времени</button></div>';
 })();
 
 if('serviceWorker' in navigator){

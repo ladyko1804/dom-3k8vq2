@@ -432,13 +432,14 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .card.sub.sval .sval-ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:0;box-shadow:none}
 .card.sub.sval .sval-ic img{border-radius:9px}
 .card.sub.sval .cplan{margin-left:auto;font-size:15px;flex:0 0 auto;white-space:nowrap}
+.daylab{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--acc);color:var(--ink);font-weight:800}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v92</span></div>
+      <div class="brand">DofaMin <span class="ver">· v93</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -682,7 +683,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',logDay=null,doneOpen=false;
+var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',logDay=null,doneOpen=false,dayKeyView=null;
 var inboxFilter='';
 
 function pad(n){return (n<10?'0':'')+n;}
@@ -1613,6 +1614,44 @@ function calMove(dir){
   else{calY+=d;calSel=null;}
   render();
 }
+function dayRow(t){
+  var mark='',cls='';
+  if(t.state==='done'){var d=(t.fact||0)-(t.plan||0),pm=(t.plan||0)>0&&d>5;mark='<span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> ';cls=' done';}
+  else if(t.state==='skip'){mark='<span class="mk mkm">−</span> ';cls=' skip';}
+  return '<div class="card sub'+cls+'" data-id="'+t.id+'">'+
+    '<div class="cbody" data-act="open"><div class="ctitle">'+mark+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div></div>'+
+    ((t.plan||0)?'<div class="cplan" data-act="open">'+t.plan+' мин</div>':'')+'</div>';
+}
+function renderDayScreen(k){
+  var p=k.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+  var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
+  var lab=(k===todayKey())?'сегодня':(k===addDaysKey(todayKey(),1)?'завтра':(k===addDaysKey(todayKey(),-1)?'вчера':''));
+  var h='<div class="today" style="display:flex;align-items:center;gap:8px">'+
+    '<button class="sq rest" id="dayBack" aria-label="К календарю">‹</button>'+
+    '<b style="font-size:20px">'+dt.getDate()+' '+MONN[dt.getMonth()].slice(0,3)+' · '+wds[dt.getDay()]+'</b>'+
+    (lab?'<span class="daylab">'+lab+'</span>':'')+
+    '<button class="sq" id="dayAdd" style="margin-left:auto" aria-label="Добавить дело">+</button></div>';
+  var list=S.tasks.filter(function(t){return t.day===k;}).sort(function(a,b){
+    if(a.state==='run'&&b.state!=='run')return -1;
+    if(b.state==='run'&&a.state!=='run')return 1;
+    var ao=(typeof a.ord==='number')?a.ord:1e9,bo=(typeof b.ord==='number')?b.ord:1e9;
+    if(ao!==bo)return ao-bo;
+    return (a.created||0)-(b.created||0);
+  });
+  var reps=repeatsNotDone(k);
+  if(!list.length&&!reps.length)h+='<div class="pempty">На этот день пока ничего не запланировано</div>';
+  list.forEach(function(t){h+=dayRow(t);});
+  reps.forEach(function(r){
+    var sp=r.sid?sphereById(r.sid):null,pg=r.pid?projById(r.pid):null;
+    h+='<div class="card sub" style="border-style:dashed"><div class="cbody"><div class="ctitle">🔁 '+esc(r.title)+'</div>'+
+       '<div class="cmeta2">'+esc((sp?sp.name:'')+(pg?' · '+pg.name:''))+
+       (r.at?' · <span class="attime">'+esc(r.at)+'</span>':'')+' · повтор</div></div>'+
+       ((r.plan||0)?'<div class="cplan">'+r.plan+' мин</div>':'')+'</div>';
+  });
+  document.getElementById('main').innerHTML=h;
+  renderStats();
+}
 function renderCalendar(){
   calInit();
   var sel=calSel||todayKey();
@@ -2004,7 +2043,8 @@ function render(){
   try{
     renderPermBar();
     try{document.body.setAttribute('data-tab',tab);}catch(e){}
-    if(tab==='today')renderToday();
+    if(dayKeyView){renderDayScreen(dayKeyView);}
+    else if(tab==='today')renderToday();
     else if(tab==='inbox')renderInbox();
     else if(tab==='cal')renderCalendar();
     else renderHist();
@@ -2801,7 +2841,9 @@ document.addEventListener('click',function(ev){
   var inf=target.closest?target.closest('[data-infilter]'):null;
   if(inf){inboxFilter=inf.getAttribute('data-infilter');render();return;}
   var calCell=target.closest?target.closest('[data-cal-day]'):null;
-  if(calCell){calSel=calCell.getAttribute('data-cal-day');render();return;}
+  if(calCell){dayKeyView=calCell.getAttribute('data-cal-day');render();window.scrollTo(0,0);return;}
+  if(target.id==='dayBack'){dayKeyView=null;tab='cal';render();window.scrollTo(0,0);return;}
+  if(target.id==='dayAdd'){openAdd(null,dayKeyView||todayKey());return;}
   var calNav=target.closest?target.closest('[data-cal]'):null;
   if(calNav){calMove(calNav.getAttribute('data-cal'));return;}
   if(target.id==='calAdd'){openAdd(null,calSel||todayKey());return;}
@@ -2905,6 +2947,7 @@ document.addEventListener('click',function(ev){
   var tb=target.closest?target.closest('#tabToday,#tabInbox,#tabHist,#tabCal'):null;
   if(tb){
     tab=(tb.id==='tabToday')?'today':(tb.id==='tabInbox'?'inbox':(tb.id==='tabCal'?'cal':'hist'));
+    dayKeyView=null;
     render();window.scrollTo(0,0);return;
   }
   var pmin=target.closest?target.closest('[data-pmin]'):null;

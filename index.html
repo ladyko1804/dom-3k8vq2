@@ -438,7 +438,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v91</span></div>
+      <div class="brand">DofaMin <span class="ver">· v92</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -880,6 +880,20 @@ function load(){
       if(/^разобрать\s+свалку$/i.test((t.title||'').trim()))t.title='Разобрать Свалку';
     });
     o.v=15;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<17){
+    var counters=[
+      {id:'rpcount1',title:'Внести показания счетчиков Менделеева 16'},
+      {id:'rpcount2',title:'Внести показания счетчиков Шувалова 32'}
+    ];
+    counters.forEach(function(c){
+      if(!o.repeats.some(function(r){return r.id===c.id||r.title===c.title;})){
+        o.repeats.push({id:c.id,title:c.title,pid:null,sid:'s2',plan:0,every:'month',at:'',
+          since:'2026-12-15',next:'2027-01-15',until:'2027-12-15',on:true});
+      }
+    });
+    o.v=17;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<16){

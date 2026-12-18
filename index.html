@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v95</span></div>
+      <div class="brand">DofaMin <span class="ver">· v96</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -945,6 +945,16 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<19){
+    (o.repeats||[]).forEach(function(r){
+      if(r.id==='rppay3'||/^Озон Банк/.test(r.title||'')){
+        r.title='Озон Банк (рассрочка)';
+        r.since='2027-01-08';r.next='2027-01-08';
+      }
+    });
+    o.v=19;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(!o.projects.length)o.projects=freshProjects();

@@ -443,13 +443,15 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wsubs .wrad{font-size:14px;font-weight:600;padding:8px 2px}
 .wsubs .wrad .rd{flex:0 0 18px;width:18px;height:18px}
 .wsubs .wrad.on .rd:after{left:2px;top:2px;width:10px;height:10px}
+.card.sub.pay .ctitle,.card.sub.pay .cmeta2{color:var(--red)}
+.wkt .payitem{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v94</span></div>
+      <div class="brand">DofaMin <span class="ver">· v95</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -927,6 +929,24 @@ function load(){
     o.v=14;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
+  if(o.v<18){
+    var pays=[
+      {id:'rppay1',title:'Ипотека Сбер · 25 029 ₽',since:'2026-12-24',next:'2026-12-24'},
+      {id:'rppay2',title:'Тинькофф кредитка · 7 412 ₽',since:'2027-01-08',next:'2027-01-08'},
+      {id:'rppay3',title:'Озон Банк · 2 961 ₽',since:'2027-02-08',next:'2027-02-08'},
+      {id:'rppay4',title:'МТС · 990 ₽',since:'2026-12-22',next:'2026-12-22'},
+      {id:'rppay5',title:'Интернет · 1 000 ₽',since:'2027-01-01',next:'2027-01-01'},
+      {id:'rppay6',title:'VPN · 890 ₽',since:'2027-01-03',next:'2027-01-03'}
+    ];
+    pays.forEach(function(x){
+      if(!o.repeats.some(function(r){return r.id===x.id||r.title===x.title;})){
+        o.repeats.push({id:x.id,title:x.title,pid:null,sid:'s2',plan:0,every:'month',at:'',pay:true,
+          since:x.since,next:x.next,until:'2028-12-31',on:true});
+      }
+    });
+    o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
   if(!o.projects.length)o.projects=freshProjects();
   if(Object.prototype.toString.call(o.trash)!=='[object Array]')o.trash=[];
   o.tasks.forEach(function(t){
@@ -1307,7 +1327,7 @@ function renderStats(){
 var SVALKA_URL='https://ladyko1804.github.io/inbox-7r4m2x/';
 function isSvalka(t){return t&&(t.repeatId==='rpsvalka'||/разобрать\s+свалку/i.test(t.title||''));}
 function cardNew(t){
-  var h='<div class="card sub new'+(isSvalka(t)?' sval':'')+'" data-id="'+t.id+'">'+
+  var h='<div class="card sub new'+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+'" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
@@ -1628,7 +1648,7 @@ function dayRow(t){
   var mark='',cls='';
   if(t.state==='done'){var d=(t.fact||0)-(t.plan||0),pm=(t.plan||0)>0&&d>5;mark='<span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> ';cls=' done';}
   else if(t.state==='skip'){mark='<span class="mk mkm">−</span> ';cls=' skip';}
-  return '<div class="card sub'+cls+'" data-id="'+t.id+'">'+
+  return '<div class="card sub'+cls+(t.pay?' pay':'')+'" data-id="'+t.id+'">'+
     '<div class="cbody" data-act="open"><div class="ctitle">'+mark+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div></div>'+
     ((t.plan||0)?'<div class="cplan" data-act="open">'+t.plan+' мин</div>':'')+'</div>';
@@ -1654,7 +1674,7 @@ function renderDayScreen(k){
   list.forEach(function(t){h+=dayRow(t);});
   reps.forEach(function(r){
     var sp=r.sid?sphereById(r.sid):null,pg=r.pid?projById(r.pid):null;
-    h+='<div class="card sub" style="border-style:dashed"><div class="cbody"><div class="ctitle">🔁 '+esc(r.title)+'</div>'+
+    h+='<div class="card sub'+(r.pay?' pay':'')+'" style="border-style:dashed"><div class="cbody"><div class="ctitle">🔁 '+esc(r.title)+'</div>'+
        '<div class="cmeta2">'+esc((sp?sp.name:'')+(pg?' · '+pg.name:''))+
        (r.at?' · <span class="attime">'+esc(r.at)+'</span>':'')+' · повтор</div></div>'+
        ((r.plan||0)?'<div class="cplan">'+r.plan+' мин</div>':'')+'</div>';
@@ -1686,7 +1706,7 @@ function renderCalendar(){
       h+='<div class="wkrow'+(k===todayKey()?' today':'')+(k===calSel?' sel':'')+'" data-cal-day="'+k+'">'+
          '<div class="wkd"><b>'+CALWD[i]+', '+dt.getDate()+'</b>'+MONN[dt.getMonth()].slice(0,3)+'</div><div class="wkt">'+
          (list.length?list.map(function(t){
-           return '<div>'+(t.imp?'⭐ ':'')+esc(t.title)+(t.plan?' <span style="color:#9a9488">· '+t.plan+' мин</span>':'')+'</div>';
+           return '<div'+(t.pay?' class="payitem"':'')+'>'+(t.imp?'⭐ ':'')+esc(t.title)+(t.plan?' <span style="color:#9a9488">· '+t.plan+' мин</span>':'')+'</div>';
          }).join(''):'<span style="color:#b3ada0">—</span>')+'</div></div>';
     });
     h+='</div>';
@@ -1879,7 +1899,7 @@ function rollRepeats(){
     if(!open){
       S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
         state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id,
-        at:r.at||''});
+        at:r.at||'',pay:r.pay||false});
     }
     var guard=0;
     while(r.next<=tk&&guard<400){r.next=nextRepDate(r.next,r.every);guard++;}

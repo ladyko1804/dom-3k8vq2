@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v99</span></div>
+      <div class="brand">DofaMin <span class="ver">· v100</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1072,7 +1072,7 @@ var BARK_AUD=null;
 function bark(){
   if(!S.sound)return;unlockAudio();
   try{
-    if(!BARK_AUD){BARK_AUD=new Audio('coin.mp3');BARK_AUD.preload='auto';}
+    if(!BARK_AUD){BARK_AUD=new Audio('bark.mp3');BARK_AUD.preload='auto';}
     try{BARK_AUD.pause();}catch(e){}
     BARK_AUD.currentTime=0;
     var pr=BARK_AUD.play();

@@ -433,13 +433,23 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .card.sub.sval .sval-ic img{border-radius:9px}
 .card.sub.sval .cplan{margin-left:auto;font-size:15px;flex:0 0 auto;white-space:nowrap}
 .daylab{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--acc);color:var(--ink);font-weight:800}
+.wrads{display:flex;flex-direction:column;margin:2px 0 8px}
+.wrad{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+.wrad:last-child{border-bottom:0}
+.wrad .rd{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;position:relative;display:block}
+.wrad.on .rd{border-color:var(--ink)}
+.wrad.on .rd:after{content:'';position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:1px solid var(--ink)}
+.wrad .chev{margin-left:auto;font-size:12px;font-weight:800;color:var(--mut)}
+.wsubs .wrad{font-size:14px;font-weight:600;padding:8px 2px}
+.wsubs .wrad .rd{flex:0 0 18px;width:18px;height:18px}
+.wsubs .wrad.on .rd:after{left:2px;top:2px;width:10px;height:10px}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v93</span></div>
+      <div class="brand">DofaMin <span class="ver">· v94</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -512,8 +522,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
     </div>
     <div class="chips" id="tPChips"></div>
     <label>Сфера</label>
-    <div class="chips" id="tPids"></div>
-    <div class="chips" id="tSubs" style="display:none"></div>
+    <div id="tPids"></div>
+    <div id="tSubs" style="display:none"></div>
     <label>Дата</label>
     <div class="chips" id="tDays">
       <button class="chip" data-day="none">Без даты</button>
@@ -2299,22 +2309,31 @@ function dateChipsMark(){
   });
   document.getElementById('tDate').value=editDay||'';
 }
+var editSidOpen=false;
 function renderPidChips(){
-  var h='<button class="chip'+(editSid?'':' on')+'" data-sid2="">Без сферы</button>';
-  (S.spheres||[]).forEach(function(sp){
-    h+='<button class="chip'+(editSid===sp.id?' on':'')+'" data-sid2="'+sp.id+'">'+esc(sp.name)+'</button>';
-  });
+  var h='<div class="wrads">';
+  if(editSid&&!editSidOpen){
+    var sp0=sphereById(editSid);
+    h+='<button type="button" class="wrad on" data-sid2="'+editSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
+  }else{
+    if(!editSid)h+='<button type="button" class="wrad on" data-sid2=""><span class="rd"></span>Без сферы</button>';
+    (S.spheres||[]).forEach(function(sp){
+      h+='<button type="button" class="wrad'+(editSid===sp.id?' on':'')+'" data-sid2="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+    });
+  }
+  h+='</div>';
   document.getElementById('tPids').innerHTML=h;
   var subs=(S.projects||[]).filter(function(p){return editSid&&p.sid===editSid;});
   var box=document.getElementById('tSubs');
   if(!box)return;
-  if(subs.length){
-    var h2='<button class="chip'+(editPid?'':' on')+'" data-pid2="">Без подгруппы</button>';
+  if(subs.length&&editSid){
+    var h2='<div class="wrads wsubs"><button type="button" class="wrad'+(editPid?'':' on')+'" data-pid2=""><span class="rd"></span>Без подгруппы</button>';
     subs.forEach(function(p){
-      h2+='<button class="chip'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'">'+esc(p.name)+'</button>';
+      h2+='<button type="button" class="wrad'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'"><span class="rd"></span>'+esc(p.name)+'</button>';
     });
+    h2+='</div>';
     box.innerHTML=h2;
-    box.style.display='flex';
+    box.style.display='block';
   }else{
     box.innerHTML='';box.style.display='none';
   }
@@ -2340,6 +2359,7 @@ function openTask(id,askFact){
   editDay=t.day||'';
   var _sp0=sphereOfTask(t);
   editSid=_sp0?_sp0.id:'';
+  editSidOpen=!editSid;
   editImp=!!t.imp;
   editDice=!!t.dice;
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
@@ -2688,7 +2708,10 @@ document.addEventListener('click',function(ev){
   if(pchip){editPid=pchip.getAttribute('data-pid2');renderPidChips();return;}
   var schip=target.closest?target.closest('[data-sid2]'):null;
   if(schip){
-    editSid=schip.getAttribute('data-sid2');
+    var sv=schip.getAttribute('data-sid2');
+    if(sv===editSid&&editSid){editSidOpen=!editSidOpen;renderPidChips();return;}
+    editSid=sv;
+    editSidOpen=false;
     if(editPid){var _pp=projById(editPid);if(_pp&&_pp.sid!==editSid)editPid='';}
     renderPidChips();return;
   }

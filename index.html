@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v97</span></div>
+      <div class="brand">DofaMin <span class="ver">· v98</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1068,6 +1068,17 @@ function beep(){
   unlockAudio();
   tone(880,0,0.16,0.32);tone(1180,0.2,0.16,0.3);tone(880,0.4,0.24,0.32);
 }
+var BARK_AUD=null;
+function bark(){
+  if(!S.sound)return;unlockAudio();
+  try{
+    if(!BARK_AUD){BARK_AUD=new Audio('coin.mp3');BARK_AUD.preload='auto';}
+    try{BARK_AUD.pause();}catch(e){}
+    BARK_AUD.currentTime=0;
+    var pr=BARK_AUD.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
+}
 var COIN_AUD=null;
 function coinSound(){
   if(!S.sound)return;unlockAudio();
@@ -1135,7 +1146,7 @@ function aliveKey(key){
   var r=activeRest();return !!(r&&r.id===id);
 }
 function ring(key,title,text){
-  beep();vib([500,250,500,250,500,250,500]);
+  bark();vib([500,250,500,250,500,250,500]);
   notifyNow(key,title,text);
   var card=document.getElementById(key.indexOf('task-')===0?'runCard':'restCard');
   if(card)card.classList.add('ringing');
@@ -1143,14 +1154,14 @@ function ring(key,title,text){
   alarmEnd=Date.now()+90000;
   alarmInt=setInterval(function(){
     if(Date.now()>alarmEnd||!aliveKey(key)){stopRing();return;}
-    beep();vib([300,150,300]);
+    bark();vib([300,150,300]);
   },2500);
 }
 function notifyNow(key,title,text){
   var opts={
     body:text,tag:'dom-timer',renotify:true,requireInteraction:true,
     vibrate:[400,200,400,200,400],icon:'icon-192.png',badge:'icon-192.png',
-    silent:false,lang:'ru'
+    silent:!S.sound,lang:'ru'
   };
   try{
     if(!('Notification' in window)||Notification.permission!=='granted')return;
@@ -2071,6 +2082,7 @@ function renderHist(){
     '<button class="btn" id="copyAll">Копия данных</button>'+
     '<button class="btn" id="pasteAll">Вставить: копию или список</button>'+
     '<button class="btn" id="pingBtn">Проверить сигнал</button>'+
+    '<button class="btn" id="muteBtn">'+(S.sound?'🔊 Звук включён':'🔇 Звук выключен')+'</button>'+
     '<button class="btn" id="resetToday">Сбросить аналитику за сегодня</button>'+
     (trN?'<button class="btn" id="trashBtn">Удалённое ('+trN+')</button>':'')+
     '</div><div class="hint">«Копия данных» — перенести дела на другой телефон: нажми здесь, потом на новом открой приложение и нажми «Вставить копию».</div>';
@@ -2916,11 +2928,21 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(target.id==='pingBtn'){
-    if(!('Notification' in window)){toast('Этот браузер не умеет уведомления');return;}
-    if(Notification.permission!=='granted'){toast('Сначала разреши уведомления');askNotify();return;}
-    swPost({type:'ping',title:'Проверка сигнала',text:'Уведомления работают — так придёт сигнал таймера.'});
-    notifyNow('ping','Проверка сигнала','Уведомления работают — так придёт сигнал таймера.');
-    toast('Отправила проверочное уведомление');
+    var noN=!('Notification' in window)||Notification.permission!=='granted';
+    if(!S.sound){S.sound=true;save();toast('Звук включён для проверки');}
+    bark();vib([500,250,500]);
+    if(noN){toast('Лай — это сигнал окончания времени. Уведомления не разрешены');return;}
+    swPost({type:'ping',title:'Время вышло',text:'Так придёт сигнал, когда время дела закончится.'});
+    notifyNow('ping','Время вышло','Так придёт сигнал, когда время дела закончится.');
+    render();
+    toast('Сигнал: лай собаки + уведомление');
+    return;
+  }
+  if(target.id==='muteBtn'){
+    S.sound=!S.sound;save();
+    if(S.sound){unlockAudio();beep();}
+    render();
+    toast(S.sound?'Звук включён':'Звук выключен — тихий режим');
     return;
   }
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}

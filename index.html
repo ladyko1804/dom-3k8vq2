@@ -458,7 +458,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v129</span></div>
+      <div class="brand">DofaMin <span class="ver">· v130</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1207,7 +1207,7 @@ function confetti(){
     setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c);},1600);
   }catch(e){}
 }
-var alarmInt=null,alarmEnd=0;
+var alarmInt=null,alarmEnd=0,ringCardTimer=null;
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function stopRing(){
   if(alarmInt){clearInterval(alarmInt);alarmInt=null;}
@@ -1222,24 +1222,38 @@ function aliveKey(key){
   return !!(r&&(r.state==='run'||(r.state==='done'&&r.alarmed)));
 }
 function ring(key,title,text){
-  if(key.indexOf('rest-')===0)restSound();else bark();
-  vib([500,250,500,250,500,250,500]);
+  var _isRest=key.indexOf('rest-')===0;
+  if(_isRest){
+    // отдых: мелодия повторяется, пока не нажмут «Ок»
+    restSound();vib([500,250,500,250,500,250,500]);
+    notifyNow(key,title,text);
+    var cardR=document.getElementById('restCard');
+    if(cardR)cardR.classList.add('ringing');
+    if(alarmInt)clearInterval(alarmInt);
+    alarmEnd=Date.now()+90000;
+    alarmInt=setInterval(function(){
+      if(!aliveKey(key)){stopRing();return;}
+      if(Date.now()>alarmEnd){
+        if(Date.now()%10000<2600){restSound();vib([300,150,300]);}
+        alarmEnd=Date.now()+20000;return;
+      }
+      restSound();vib([300,150,300]);
+    },2500);
+    return;
+  }
+  // дело: «Ра-а-а!» ровно два раза, без бесконечного цикла
+  bark();vib([500,250,500,250,500,250,500]);
+  setTimeout(function(){ if(aliveKey(key)||true){bark();vib([400,200,400]);} },2200);
   notifyNow(key,title,text);
-  var card=document.getElementById(key.indexOf('task-')===0?'runCard':'restCard');
+  var card=document.getElementById('runCard');
   if(card)card.classList.add('ringing');
   if(alarmInt)clearInterval(alarmInt);
-  alarmEnd=Date.now()+90000;
-  alarmInt=setInterval(function(){
-    if(!aliveKey(key)){stopRing();return;}
-    var _isR=key.indexOf('rest-')===0;
-    if(Date.now()>alarmEnd){
-      // после 90 секунд — сигнал реже, но не пропадает
-      if(Date.now()%10000<2600){if(_isR)restSound();else bark();vib([300,150,300]);}
-      alarmEnd=Date.now()+20000;
-      return;
-    }
-    if(_isR)restSound();else bark();vib([300,150,300]);
-  },2500);
+  alarmInt=null;
+  if(ringCardTimer)clearTimeout(ringCardTimer);
+  ringCardTimer=setTimeout(function(){
+    var c=document.getElementById('runCard');
+    if(c)c.classList.remove('ringing');
+  },6000);
 }
 function notifyNow(key,title,text){
   var opts={

@@ -452,7 +452,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v108</span></div>
+      <div class="brand">DofaMin <span class="ver">· v109</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -534,12 +534,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <div id="tPids"></div>
     <div id="tSubs" style="display:none"></div>
     <label>Дата</label>
-    <div class="chips" id="tDays">
-      <button class="chip" data-day="none">Без даты</button>
-      <button class="chip" data-day="today">Сегодня</button>
-      <button class="chip" data-day="tomorrow">Завтра</button>
-    </div>
-    <input type="date" id="tDate">
+    <div id="tDays"></div>
+    <input type="date" id="tDate" style="display:none">
     <div id="whyWrap" class="hide">
       <label>Почему разница</label>
       <div class="chips" id="tChips"></div>
@@ -2383,14 +2379,24 @@ function togglePick(pid){
 }
 
 /* ---------- окно дела ---------- */
+var editDayOpen=true;
 function dateChipsMark(){
   var t=todayKey(),tm=tomorrowKey();
-  document.querySelectorAll('#tDays .chip').forEach(function(c){
-    var k=c.getAttribute('data-day');
-    var on=(k==='none'&&!editDay)||(k==='today'&&editDay===t)||(k==='tomorrow'&&editDay===tm);
-    c.className='chip'+(on?' on':'');
-  });
-  document.getElementById('tDate').value=editDay||'';
+  var box=document.getElementById('tDays');if(!box)return;
+  var isT=editDay===t,isTm=editDay===tm,isN=!editDay,isO=editDay&&!isT&&!isTm;
+  var h='<div class="wrads">';
+  if(!editDayOpen){
+    var lab=isN?'без даты':(isT?'сегодня':(isTm?'завтра':(function(){var p=editDay.split('-');return (+p[2])+' '+MONN[(+p[1])-1].slice(0,3);})()));
+    h+='<button type="button" class="wrad on" data-day="cur"><span class="rd"></span>'+lab+'<span class="chev">▾</span></button>';
+  }else{
+    h+='<button type="button" class="wrad'+(isT?' on':'')+'" data-day="today"><span class="rd"></span>Сегодня</button>';
+    h+='<button type="button" class="wrad'+(isTm?' on':'')+'" data-day="tomorrow"><span class="rd"></span>Завтра</button>';
+    h+='<button type="button" class="wrad'+(isO?' on':'')+'" data-day="pick"><span class="rd"></span>Выбрать дату</button>';
+    h+='<button type="button" class="wrad'+(isN?' on':'')+'" data-day="none"><span class="rd"></span>Без даты</button>';
+  }
+  box.innerHTML=h+'</div>';
+  var d=document.getElementById('tDate');
+  if(d)d.value=editDay||'';
 }
 var editSidOpen=false,editSubOpen=true;
 function renderPidChips(){
@@ -2473,6 +2479,8 @@ function openTask(id,askFact){
   editSid=_sp0?_sp0.id:'';
   editSidOpen=!editSid;
   editSubOpen=true;
+  editDayOpen=true;
+  var _di0=document.getElementById('tDate');if(_di0)_di0.style.display='none';
   editImp=!!t.imp;
   editDice=!!t.dice;
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
@@ -2835,10 +2843,14 @@ document.addEventListener('click',function(ev){
     if(editPid){var _pp=projById(editPid);if(_pp&&_pp.sid!==editSid)editPid='';}
     renderPidChips();return;
   }
-  var dchip=target.closest?target.closest('#tDays .chip'):null;
+  var dchip=target.closest?target.closest('#tDays [data-day]'):null;
   if(dchip){
     var k=dchip.getAttribute('data-day');
+    if(k==='cur'){editDayOpen=true;dateChipsMark();return;}
+    if(k==='pick'){editDayOpen=true;dateChipsMark();var di=document.getElementById('tDate');if(di){di.style.display='block';try{di.focus();if(di.showPicker)di.showPicker();}catch(e){}}return;}
     editDay=(k==='none')?'':(k==='today'?todayKey():tomorrowKey());
+    var di2=document.getElementById('tDate');if(di2)di2.style.display='none';
+    editDayOpen=false;
     dateChipsMark();
     return;
   }
@@ -3140,7 +3152,7 @@ document.addEventListener('input',function(ev){
     renderPlanList();syncWhy();
   }
   if(ev.target&&(ev.target.id==='tPlan'||ev.target.id==='tFact')){syncWhy();if(ev.target.id==='tPlan'){editPlanOpen=false;markPlanChips();}}
-  if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';dateChipsMark();}
+  if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';editDayOpen=false;var _di1=document.getElementById('tDate');if(_di1)_di1.style.display='none';dateChipsMark();}
   if(ev.target&&ev.target.id==='whDate'&&ev.target.value){setDayFor(whenId,ev.target.value);}
 });
 document.addEventListener('keydown',function(ev){

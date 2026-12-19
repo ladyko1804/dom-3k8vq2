@@ -452,13 +452,20 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .noteic{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:2px 4px;cursor:pointer;vertical-align:-3px}
 .noteic img{width:20px;height:20px;display:block}
 .notebody{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:16px;white-space:pre-wrap;margin:6px 0 12px}
+.srchbox{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.srchbox input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;outline:0}
+.srchlist{max-height:55vh;overflow:auto}
+.srchrow{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;cursor:pointer;color:var(--ink)}
+.srchrow:last-child{border-bottom:0}
+.srcht{display:block;font-size:15px;font-weight:700}
+.srchm{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-top:2px}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v130</span></div>
+      <div class="brand">DofaMin <span class="ver">· v131</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -496,6 +503,15 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <button class="btn ghost" id="aCancel">Отмена</button>
       <button class="btn solid" id="aSave">Добавить</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetSearch">
+  <div class="sheet-in">
+    <h2>Поиск</h2>
+    <div class="srchbox"><input type="text" id="srchIn" placeholder="любое слово из названия" autocomplete="off"><button class="sq rest" id="srchClr" aria-label="Очистить">✕</button></div>
+    <div id="srchList" class="srchlist"></div>
+    <div class="sheet-actions"><button class="btn ghost" id="srchClose">Закрыть</button></div>
   </div>
 </div>
 
@@ -1581,6 +1597,7 @@ function renderToday(){
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
   var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><b style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px">'+(d.getDate()+' '+MONN[d.getMonth()].slice(0,3))+' · '+wds[d.getDay()]+'</b>'+
     '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">'+
+    '<button class="sq rest" id="srchBtn" title="Поиск" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
     '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
     '<button class="sq rest" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
     '<button class="sq rest" id="sndBtn" title="Звук" aria-label="Звук">🔊</button>'+
@@ -1714,6 +1731,39 @@ function setupDrag(){
   main.addEventListener('pointercancel',end);
   main.addEventListener('touchmove',function(e){if(dragging)e.preventDefault();},{passive:false});
 }
+function openSearch(){
+  document.getElementById('sheetSearch').classList.add('open');
+  var inp=document.getElementById('srchIn');
+  inp.value=S.lastSearch||'';
+  renderSearch();
+  setTimeout(function(){try{inp.focus();}catch(e){}},150);
+}
+function searchHits(q){
+  q=(q||'').trim().toLowerCase();
+  if(!q)return [];
+  return S.tasks.filter(function(t){return (t.title||'').toLowerCase().indexOf(q)>=0;})
+    .sort(function(a,b){
+      var ad=a.state==='done'||a.state==='skip',bd=b.state==='done'||b.state==='skip';
+      if(ad!==bd)return ad?1:-1;
+      return (b.created||0)-(a.created||0);
+    });
+}
+function renderSearch(){
+  var q=document.getElementById('srchIn').value||'';
+  S.lastSearch=q;
+  var box=document.getElementById('srchList');
+  if(!q.trim()){box.innerHTML='<div class="pempty">Впиши слово — найду дело по названию</div>';return;}
+  var hits=searchHits(q);
+  if(!hits.length){box.innerHTML='<div class="pempty">Ничего не нашлось</div>';return;}
+  var h='';
+  hits.slice(0,40).forEach(function(t){
+    var st=t.state==='done'?'сделано':(t.state==='skip'?'не сделано':(t.state==='run'?'идёт':''));
+    h+='<button type="button" class="srchrow" data-srch="'+t.id+'">'+
+       '<span class="srcht">'+esc(t.title)+'</span>'+
+       '<span class="srchm">'+esc(sphereNameOf(t))+(t.day?(' · '+esc(dateLabel(t.day))):'')+(st?(' · '+st):'')+'</span></button>';
+  });
+  box.innerHTML=h;
+}
 function renderInbox(){
   var all=inboxTasks(),laterAll=laterTasks();
   var inSphere=function(t){var sp=sphereOfTask(t);return sp&&sp.id===inboxFilter;};
@@ -1722,6 +1772,7 @@ function renderInbox(){
   var h='<div class="today"></div>';
   h+='<div class="quick"><input type="text" id="inTitle" placeholder="Новое дело — строкой или голосом" autocomplete="off">'+
      '<button id="inAdd" title="Дело">+</button>'+
+     '<button id="inSearch" title="Поиск" aria-label="Поиск" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
      '<button id="inVoice" title="Говорить голосом" aria-label="Говорить голосом" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2"/><path d="M8 8v8"/><path d="M12 5v14"/><path d="M16 8v8"/><path d="M20 11v2"/></svg></button></div>';
   h+='<div style="margin:-2px 0 8px"><button class="chip" id="repBtn">🔁 Регулярные дела</button></div>';
   if(all.length){
@@ -3161,6 +3212,12 @@ document.addEventListener('click',function(ev){
     filterOpen=fk0;renderFilter();document.getElementById('sheetFilter').classList.add('open');return;
   }
   if(target.id==='fClose'){closeAll();return;}
+  var _srchT=target.closest?target.closest('#srchBtn,#inSearch'):null;
+  if(_srchT){openSearch();return;}
+  if(target.id==='srchClose'){closeAll();return;}
+  if(target.id==='srchClr'){var si=document.getElementById('srchIn');si.value='';renderSearch();si.focus();return;}
+  var srow=target.closest?target.closest('[data-srch]'):null;
+  if(srow){closeAll();openTask(srow.getAttribute('data-srch'));return;}
   if(target.id==='noteClose'){closeAll();return;}
   if(target.id==='noteSave'){saveNote();return;}
   var fpick=target.closest?target.closest('[data-fpick]'):null;
@@ -3394,6 +3451,7 @@ document.addEventListener('click',function(ev){
   if(sh&&target===sh)closeAll();
 });
 document.addEventListener('input',function(ev){
+  if(ev.target&&ev.target.id==='srchIn'){renderSearch();return;}
   if(ev.target&&(ev.target.id==='aH'||ev.target.id==='aM')){
     var ahh=parseInt(document.getElementById('aH').value,10)||0,amm=parseInt(document.getElementById('aM').value,10)||0;
     document.getElementById('aPlan').value=(ahh*60+amm)||'';

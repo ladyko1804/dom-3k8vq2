@@ -474,7 +474,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v139</span></div>
+      <div class="brand">DofaMin <span class="ver">· v140</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -781,23 +781,23 @@ function tomorrowKey(){
 var SPHERES=[
   {id:'s1',name:'Порядок'},
   {id:'s2',name:'Финансы'},
+  {id:'s8',name:'Имущество'},
   {id:'s3',name:'Карьера'},
   {id:'s4',name:'Саморазвитие'},
   {id:'s5',name:'Здоровье'},
   {id:'s6',name:'Радость'},
-  {id:'s7',name:'Отношения'},
-  {id:'s8',name:'Имущество'}
+  {id:'s7',name:'Отношения'}
 ];
 function freshSpheres(){
   return [
     {id:'s1',name:'Порядок'},
     {id:'s2',name:'Финансы'},
+    {id:'s8',name:'Имущество'},
     {id:'s3',name:'Карьера'},
     {id:'s4',name:'Саморазвитие'},
     {id:'s5',name:'Здоровье'},
     {id:'s6',name:'Радость'},
-    {id:'s7',name:'Отношения'},
-    {id:'s8',name:'Имущество'}
+    {id:'s7',name:'Отношения'}
   ];
 }
 function sphereById(id){
@@ -1016,6 +1016,18 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<23){
+    var ord23=['s1','s2','s8','s3','s4','s5','s6','s7'];
+    if(Object.prototype.toString.call(o.spheres)==='[object Array]'){
+      var byId={};(o.spheres||[]).forEach(function(x){byId[x.id]=x;});
+      var out=[];
+      ord23.forEach(function(id){if(byId[id]){out.push(byId[id]);delete byId[id];}});
+      Object.keys(byId).forEach(function(id){out.push(byId[id]);});
+      o.spheres=out;
+    }
+    o.v=23;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<22){
@@ -2241,7 +2253,7 @@ function renderRepTree(){
     });
   }
   boxS.innerHTML=h+'</div>';
-  var subs=(S.projects||[]).filter(function(p){return repSid&&(p.sid===repSid||!p.sid);});
+  var subs=(S.projects||[]).filter(function(p){return repSid&&p.sid===repSid;});
   var boxU=document.getElementById('repSub');
   if(boxU){
     if(subs.length&&repSid){
@@ -2261,16 +2273,11 @@ function renderRepTree(){
   }
   var boxI=document.getElementById('repItems');
   if(boxI){
+    if(!repSid){boxI.innerHTML='<div class="pempty">Выбери сферу, чтобы увидеть её регулярные дела</div>';renderChosenReps();return;}
     var arr=(S.repeats||[]).filter(function(r){
-      if(repSid){
-        var _rs=r.sid||'';
-        if(repPid){
-          if(r.pid!==repPid)return false;
-        }else{
-          if(_rs!==repSid)return false;
-          if(r.pid)return false;
-        }
-      }
+      if((r.sid||'')!==repSid)return false;
+      if(repPid&&(r.pid||'')!==repPid)return false;
+      if(!repPid&&subs.length&&(r.pid||'')!=='' && false)return false;
       return true;
     });
     if(!arr.length){boxI.innerHTML='<div class="pempty">В этой сфере пока нет регулярных дел</div>';}

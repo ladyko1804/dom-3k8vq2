@@ -1599,7 +1599,7 @@ function renderToday(){
   bindRestHold();
   var d=new Date();
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
-  var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><b style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px">'+(d.getDate()+' '+MONN[d.getMonth()].slice(0,3))+' · '+wds[d.getDay()]+'</b>'+
+  var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;color:var(--ink)"><b style="font-weight:800">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b> <span style="font-weight:400">'+wds[d.getDay()]+'</span></span>'+
     '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">'+
     '<button class="sq rest" id="srchBtn" title="Поиск" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
     '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+

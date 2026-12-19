@@ -440,6 +440,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wrad.on .rd{border-color:var(--ink)}
 .wrad.on .rd:after{content:'';position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:1px solid var(--ink)}
 .wrad .chev{margin-left:auto;font-size:12px;font-weight:800;color:var(--mut)}
+.wsubs{padding-left:26px;border-left:2px solid var(--line);margin-left:2px}
 .wsubs .wrad{font-size:14px;font-weight:600;padding:8px 2px}
 .wsubs .wrad .rd{flex:0 0 18px;width:18px;height:18px}
 .wsubs .wrad.on .rd:after{left:2px;top:2px;width:10px;height:10px}
@@ -2385,8 +2386,10 @@ function dateChipsMark(){
   });
   document.getElementById('tDate').value=editDay||'';
 }
-var editSidOpen=false;
+var editSidOpen=false,editSubOpen=true;
 function renderPidChips(){
+  var subs=(S.projects||[]).filter(function(p){return editSid&&p.sid===editSid;});
+  var hasSubs=editSid&&subs.length>0;
   var h='<div class="wrads">';
   if(editSid&&!editSidOpen){
     var sp0=sphereById(editSid);
@@ -2399,14 +2402,19 @@ function renderPidChips(){
   }
   h+='</div>';
   document.getElementById('tPids').innerHTML=h;
-  var subs=(S.projects||[]).filter(function(p){return editSid&&p.sid===editSid;});
   var box=document.getElementById('tSubs');
   if(!box)return;
-  if(subs.length&&editSid){
-    var h2='<div class="wrads wsubs"><button type="button" class="wrad'+(editPid?'':' on')+'" data-pid2=""><span class="rd"></span>Без подгруппы</button>';
-    subs.forEach(function(p){
-      h2+='<button type="button" class="wrad'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'"><span class="rd"></span>'+esc(p.name)+'</button>';
-    });
+  if(hasSubs){
+    var curP=editPid?projById(editPid):null;
+    var h2='<div class="wrads wsubs">';
+    if(curP&&!editSubOpen){
+      h2+='<button type="button" class="wrad on" data-pid2="'+curP.id+'"><span class="rd"></span>'+esc(curP.name)+'<span class="chev">▾</span></button>';
+    }else{
+      h2+='<button type="button" class="wrad'+(editPid?'':' on')+'" data-pid2=""><span class="rd"></span>Без подгруппы</button>';
+      subs.forEach(function(p){
+        h2+='<button type="button" class="wrad'+(editPid===p.id?' on':'')+'" data-pid2="'+p.id+'"><span class="rd"></span>'+esc(p.name)+'</button>';
+      });
+    }
     h2+='</div>';
     box.innerHTML=h2;
     box.style.display='block';
@@ -2448,6 +2456,7 @@ function openTask(id,askFact){
   var _sp0=sphereOfTask(t);
   editSid=_sp0?_sp0.id:'';
   editSidOpen=!editSid;
+  editSubOpen=true;
   editImp=!!t.imp;
   editDice=!!t.dice;
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
@@ -2794,7 +2803,13 @@ document.addEventListener('click',function(ev){
   var pick=target.closest?target.closest('[data-pick]'):null;
   if(pick){togglePick(pick.getAttribute('data-pick'));return;}
   var pchip=target.closest?target.closest('[data-pid2]'):null;
-  if(pchip){editPid=pchip.getAttribute('data-pid2');renderPidChips();return;}
+  if(pchip){
+    var pv=pchip.getAttribute('data-pid2');
+    if(pv===editPid&&pv&&!editSubOpen){editSubOpen=true;renderPidChips();return;}
+    editPid=pv;
+    editSubOpen=false;
+    renderPidChips();return;
+  }
   var schip=target.closest?target.closest('[data-sid2]'):null;
   if(schip){
     var sv=schip.getAttribute('data-sid2');

@@ -452,9 +452,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .noteic{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:2px 4px;cursor:pointer;vertical-align:-3px}
 .noteic img{width:20px;height:20px;display:block}
 .notebody{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:16px;white-space:pre-wrap;margin:6px 0 12px}
-.srchbox{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.srchwrap{display:flex;flex-direction:column;max-height:96vh;height:96vh;padding:14px 14px calc(10px + env(safe-area-inset-bottom))}
+.srchhead{flex:0 0 auto}
+.srchrowtop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.srchbox{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
 .srchbox input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;outline:0}
-.srchlist{max-height:55vh;overflow:auto}
+.srchlist{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .srchrow{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;cursor:pointer;color:var(--ink)}
 .srchrow:last-child{border-bottom:0}
 .srcht{display:block;font-size:15px;font-weight:700}
@@ -465,7 +468,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v133</span></div>
+      <div class="brand">DofaMin <span class="ver">· v134</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -506,12 +509,13 @@ body:not([data-tab="inbox"]){padding-top:10px}
   </div>
 </div>
 
-<div class="sheet" id="sheetSearch">
-  <div class="sheet-in">
-    <h2>Поиск</h2>
-    <div class="srchbox"><input type="text" id="srchIn" placeholder="любое слово из названия" autocomplete="off"><button class="sq rest" id="srchClr" aria-label="Очистить">✕</button></div>
+<div class="sheet" id="sheetSearch" style="align-items:stretch">
+  <div class="sheet-in srchwrap">
+    <div class="srchhead">
+      <div class="srchrowtop"><h2 style="margin:0;flex:1">Поиск</h2><button class="btn ghost" id="srchClose" style="width:auto;padding:6px 12px;-webkit-flex:0 0 auto">Закрыть</button></div>
+      <div class="srchbox"><input type="text" id="srchIn" placeholder="любое слово из названия" autocomplete="off"><button class="sq rest" id="srchClr" aria-label="Очистить">✕</button></div>
+    </div>
     <div id="srchList" class="srchlist"></div>
-    <div class="sheet-actions"><button class="btn ghost" id="srchClose">Закрыть</button></div>
   </div>
 </div>
 

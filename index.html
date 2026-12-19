@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v100</span></div>
+      <div class="brand">DofaMin <span class="ver">· v101</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1090,9 +1090,17 @@ function coinSound(){
     if(pr&&pr.catch)pr.catch(function(){tone(988,0,0.09,0.3);tone(1319,0.09,0.3,0.28);});
   }catch(e){tone(988,0,0.09,0.3);tone(1319,0.09,0.3,0.28);}
 }
-function diceTick(){
+var DICE_AUD=null;
+function diceTick(){}
+function diceSound(){
   if(!S.sound)return;unlockAudio();
-  tone(260+Math.random()*320,0,0.03,0.11);
+  try{
+    if(!DICE_AUD){DICE_AUD=new Audio('dice.mp3');DICE_AUD.preload='auto';}
+    try{DICE_AUD.pause();}catch(e){}
+    DICE_AUD.currentTime=0;
+    var pr=DICE_AUD.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
 }
 function coins(){
   try{
@@ -1864,9 +1872,9 @@ function rollDice(){
   if(diceTimer){clearInterval(diceTimer);diceTimer=null;}
   var i=0,total=14;
   document.getElementById('diceActs').style.display='none';
+  diceSound();
   diceTimer=setInterval(function(){
     i++;
-    diceTick();
     if(i<total){
       res.innerHTML='<b>'+esc(pool[Math.floor(Math.random()*pool.length)].title)+'</b>';
       return;

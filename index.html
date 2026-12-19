@@ -452,7 +452,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v110</span></div>
+      <div class="brand">DofaMin <span class="ver">· v111</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2379,13 +2379,13 @@ function togglePick(pid){
 }
 
 /* ---------- окно дела ---------- */
-var editDayOpen=true;
+var editDayOpen=true,editPickMode=false;
 function dateChipsMark(){
   var t=todayKey(),tm=tomorrowKey();
   var box=document.getElementById('tDays');if(!box)return;
   var isT=editDay===t,isTm=editDay===tm,isN=!editDay,isO=editDay&&!isT&&!isTm;
   var h='<div class="wrads">';
-  if(!editDayOpen){
+  if(!editDayOpen&&!editPickMode){
     var lab=isN?'без даты':(isT?'сегодня':(isTm?'завтра':(function(){var p=editDay.split('-');return (+p[2])+' '+MONN[(+p[1])-1].slice(0,3);})()));
     h+='<button type="button" class="wrad on" data-day="cur"><span class="rd"></span>'+lab+'<span class="chev">▾</span></button>';
   }else{
@@ -2397,6 +2397,7 @@ function dateChipsMark(){
   box.innerHTML=h+'</div>';
   var d=document.getElementById('tDate');
   if(d)d.value=editDay||'';
+  if(!editPickMode&&d)d.style.display='none';
 }
 var editSidOpen=false,editSubOpen=true;
 function renderPidChips(){
@@ -2479,7 +2480,8 @@ function openTask(id,askFact){
   editSid=_sp0?_sp0.id:'';
   editSidOpen=!editSid;
   editSubOpen=true;
-  editDayOpen=true;
+  editDayOpen=false;
+  editPickMode=false;
   var _di0=document.getElementById('tDate');if(_di0)_di0.style.display='none';
   editImp=!!t.imp;
   editDice=!!t.dice;
@@ -2847,7 +2849,7 @@ document.addEventListener('click',function(ev){
   if(dchip){
     var k=dchip.getAttribute('data-day');
     if(k==='cur'){editDayOpen=true;dateChipsMark();return;}
-    if(k==='pick'){editDayOpen=true;dateChipsMark();var di=document.getElementById('tDate');if(di){di.style.display='block';try{di.focus();if(di.showPicker)di.showPicker();}catch(e){}}return;}
+    if(k==='pick'){editDayOpen=true;editPickMode=true;dateChipsMark();var di=document.getElementById('tDate');if(di){di.style.display='block';try{di.focus();if(di.showPicker)di.showPicker();}catch(e){}}return;}
     editDay=(k==='none')?'':(k==='today'?todayKey():tomorrowKey());
     var di2=document.getElementById('tDate');if(di2)di2.style.display='none';
     editDayOpen=false;
@@ -3152,7 +3154,7 @@ document.addEventListener('input',function(ev){
     renderPlanList();syncWhy();
   }
   if(ev.target&&(ev.target.id==='tPlan'||ev.target.id==='tFact')){syncWhy();if(ev.target.id==='tPlan'){editPlanOpen=false;markPlanChips();}}
-  if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';editDayOpen=false;var _di1=document.getElementById('tDate');if(_di1)_di1.style.display='none';dateChipsMark();}
+  if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';editPickMode=false;editDayOpen=false;var _di1=document.getElementById('tDate');if(_di1)_di1.style.display='none';dateChipsMark();}
   if(ev.target&&ev.target.id==='whDate'&&ev.target.value){setDayFor(whenId,ev.target.value);}
 });
 document.addEventListener('keydown',function(ev){

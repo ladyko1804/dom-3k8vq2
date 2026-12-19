@@ -465,7 +465,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v131</span></div>
+      <div class="brand">DofaMin <span class="ver">· v132</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1040,6 +1040,10 @@ function save(){
     if(cur)localStorage.setItem(KEY+'_prev',cur);
     localStorage.setItem(KEY,JSON.stringify(S));
   }catch(e){toast('Не удалось сохранить');}
+}
+function taskTimeUp(t){
+  if(!t||t.state!=='run'||!(t.plan>0))return false;
+  return el(t)>=t.plan*60000;
 }
 function el(t){
   return (t.accMs||0)+(t.state==='run'?Date.now()-t.startAt:0);
@@ -2361,7 +2365,7 @@ setInterval(function(){
   var t=runningTask();
   if(t){
     var e=el(t),total=t.plan*60000,rem=total-e;
-    if(t.plan>0&&rem<=0&&!t.alarmed){
+    if(t.plan>0&&rem<=0&&!t.alarmed&&taskTimeUp(t)){
       t.alarmed=true;save();
       ring('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.');
       renderStats();
@@ -3474,9 +3478,10 @@ document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible'){
     unlockAudio();
     var t=runningTask();
-    if(t){
-      t.alarmed=false;save();
-      armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
+    if(t&&!taskTimeUp(t)){
+      // время ещё идёт — просто перевзводим таймер, сигнал не трогаем
+      if(t.alarmed){t.alarmed=false;save();}
+      if(t.plan>0)armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',
         Date.now()+Math.max(0,t.plan*60000-el(t)));
       render();
     }
@@ -3556,7 +3561,7 @@ function catchUpSignal(){
     var t=runningTask();var r=activeRest();
     var key=t?('task-'+t.id):(r?('rest-'+r.id):'');
     if(!key)return;
-    var endAt=t&&t.plan>0?(Date.now()-el(t)>=t.plan*60000):(r?Date.now()>=r.start+r.min*60000:false);
+    var endAt=t?taskTimeUp(t):(r?(Date.now()>=r.start+r.min*60000):false);
     if(!endAt)return;
     if(t&&t.alarmed){ if(!t._nudged){t._nudged=true;ring(key,'Время вышло: '+t.title,'План '+t.plan+' мин');} return; }
     if(r&&r.alarmed){ if(!r._nudged){r._nudged=true;ring(key,'Отдых закончился',r.min+' мин прошло');} return; }

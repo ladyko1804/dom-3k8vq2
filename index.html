@@ -457,7 +457,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v127</span></div>
+      <div class="brand">DofaMin <span class="ver">· v128</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -501,8 +501,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <div class="sheet" id="sheetNote">
   <div class="sheet-in">
     <h2 id="noteHead">Комментарий</h2>
-    <div class="notebody" id="noteBody"></div>
-    <div class="sheet-actions"><button class="btn solid" id="noteClose" style="background:#3f8c94;border-color:#3f8c94;color:#fff">✕ Закрыть</button></div>
+    <textarea id="noteText" placeholder="Что с собой взять:&#10;—" style="min-height:110px"></textarea>
+    <div class="sub-title" id="noteHint">Дописывай в любой момент — новые строки добавятся к списку</div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="noteClose">✕ Закрыть</button>
+      <button class="btn solid" id="noteSave" style="background:#3f8c94;border-color:#3f8c94;color:#fff">Сохранить</button>
+    </div>
   </div>
 </div>
 
@@ -1469,7 +1473,7 @@ function cardRun(t){
     '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий">✎</button>':'')+'</div>'+
     '</div>'+
     '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
     '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
@@ -1484,9 +1488,9 @@ function cardDone(t){
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle"><span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> '+esc(t.title)+'</div>'+
     '<div class="cmeta2">'+esc(sphereNameOf(t))+' · факт '+(t.fact||0)+' мин'+
-    (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+'</div>'+
+    (d?' <span class="'+(d>0?'neg':'good')+'">'+(d>0?'+':'')+d+'</span>':'')+
+    (t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий">✎</button>':'')+'</div>'+
     (t.reason?'<div class="why">почему разница: '+esc(t.reason)+'</div>':'')+
-    (t.note?'<div class="why">💬 '+esc(t.note)+'</div>':'')+
     '</div>'+
     '<div class="cplan" data-act="open">'+((t.plan||0)?((t.plan||0)+' мин'):'')+'</div>'+
     '</div>';
@@ -1497,7 +1501,7 @@ function cardSkip(t){
     '<button class="rd" data-act="open" aria-label="Не сделано" title="Не сделано">✕</button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle"><span class="mk mkm">−</span> '+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · не сделано'+(t.skipWhy?(' · '+esc(t.skipWhy)):'')+(t.note?' <button class="noteic" data-act="note" title="Комментарий">✎</button>':'')+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · не сделано'+(t.skipWhy?(' · '+esc(t.skipWhy)):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий">✎</button>':'')+'</div>'+
     '</div></div>';
   return h;
 }
@@ -2682,6 +2686,14 @@ function openFinish(t){
   if(pc)pc.innerHTML=others.map(function(x){return '<button class="chip" data-par="'+esc(x.title)+'">'+esc(x.title)+'</button>';}).join('');
   document.getElementById('sheetFin').classList.add('open');
 }
+var noteId=null;
+function saveNote(){
+  var t=byId(noteId);
+  var v=(document.getElementById('noteText').value||'').trim();
+  if(t){t.note=v;save();}
+  closeAll();render();
+  toast(v?'Комментарий сохранён':'Комментарий убран');
+}
 function saveFin(keep){
   var t=byId(finId);
   if(t){t.reason=keep?((document.getElementById('finText').value||'').trim()):'';save();}
@@ -2954,10 +2966,12 @@ document.addEventListener('click',function(ev){
     if(act==='restsilence'){silenceRest();return;}
     if(act==='note'){
       var nt=byId(btn.getAttribute('data-id'));
-      if(nt&&nt.note){
+      if(nt){
+        noteId=nt.id;
         document.getElementById('noteHead').textContent=nt.title||'Комментарий';
-        document.getElementById('noteBody').textContent=nt.note;
+        document.getElementById('noteText').value=nt.note||'';
         document.getElementById('sheetNote').classList.add('open');
+        setTimeout(function(){var e2=document.getElementById('noteText');if(e2)e2.focus();},150);
       }
       return;
     }
@@ -3133,6 +3147,7 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='fClose'){closeAll();return;}
   if(target.id==='noteClose'){closeAll();return;}
+  if(target.id==='noteSave'){saveNote();return;}
   var fpick=target.closest?target.closest('[data-fpick]'):null;
   if(fpick){
     var fk=fpick.getAttribute('data-fpick'),fv=fpick.getAttribute('data-fval')||'';

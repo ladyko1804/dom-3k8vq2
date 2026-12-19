@@ -474,7 +474,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v136</span></div>
+      <div class="brand">DofaMin <span class="ver">· v137</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -767,6 +767,9 @@ var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='
 var inboxFilter='';
 var FILTER_SVG='<svg class="fic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';
 
+function projExists(o,id){
+  return (o.projects||[]).some(function(p){return p.id===id;});
+}
 function pad(n){return (n<10?'0':'')+n;}
 function todayKey(){
   var d=new Date();
@@ -1014,6 +1017,30 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<21){
+    // разложить регулярные дела по сферам и подгруппам (по названию/словам)
+    var rules=[
+      {re:/(пропылесос|помыть пол|стирк|сушилк|постель|посуд|убор|пылесос|бельё|белье|мусор|окн|пыль|кухн|ванн|глажк|полить|цвет)/i,sid:'s1',pid:'p-home'},
+      {re:/(свалк)/i,sid:'s1',pid:null},
+      {re:/(атомоксетин|золофт|железо|солгар|таблетк|витамин|лекарств)/i,sid:'s5',pid:'p-treat'},
+      {re:/(закапывать глаза|глаза|зрение|окулист)/i,sid:'s5',pid:'p-treat'},
+      {re:/(счетчик|квартплат|коммунал|ипотек|кредитк|озон банк|мтс|интернет|vpn|оплат|подпис|сбер)/i,sid:'s2',pid:null}
+    ];
+    (o.repeats||[]).forEach(function(r){
+      if(r.sid&&r.pid)return;
+      var title=r.title||'';
+      for(var i=0;i<rules.length;i++){
+        if(rules[i].re.test(title)){
+          if(!r.sid)r.sid=rules[i].sid;
+          if(!r.pid&&rules[i].pid&&projExists(o,rules[i].pid))r.pid=rules[i].pid;
+          break;
+        }
+      }
+      if(!r.sid)r.sid='s1';
+    });
+    o.v=21;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<20){
@@ -2184,7 +2211,7 @@ function renderRepTree(){
     var sp0=sphereById(repSid);
     h+='<button type="button" class="wrad on" data-rsid="'+repSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
   }else{
-    h+='<button type="button" class="wrad'+(!repSid?' on':'')+'" data-rsid=""><span class="rd"></span>Все сферы</button>';
+    h+='<button type="button" class="wrad'+(!repSid?' on':'')+'" data-rsid=""><span class="rd"></span>Без сферы</button>';
     (S.spheres||[]).forEach(function(sp){
       h+='<button type="button" class="wrad'+(repSid===sp.id?' on':'')+'" data-rsid="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
     });
@@ -2211,8 +2238,10 @@ function renderRepTree(){
   var boxI=document.getElementById('repItems');
   if(boxI){
     var arr=(S.repeats||[]).filter(function(r){
-      if(repSid&&r.sid!==repSid)return false;
-      if(repSid&&repPid&&r.pid!==repPid)return false;
+      if(repSid){
+        if((r.sid||'')!==repSid)return false;
+        if(repPid&&(r.pid||'')!==repPid)return false;
+      }
       return true;
     });
     if(!arr.length){boxI.innerHTML='<div class="pempty">В этой сфере пока нет регулярных дел</div>';}

@@ -455,7 +455,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v119</span></div>
+      <div class="brand">DofaMin <span class="ver">· v120</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2304,6 +2304,7 @@ function finishTask(id){
   var ms=el(t);
   if(t.state==='run'||t.state==='pause'||ms>0){
     var fact=Math.max(1,Math.round(ms/60000));
+    var wasAlarmed=!!t.alarmed;
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
     t.doneAt=Date.now();t.day=todayKey();t.alarmed=false;t.carried=false;
     addLog({k:'done',id:t.id,title:t.title,plan:t.plan||0,fact:fact});
@@ -2311,7 +2312,7 @@ function finishTask(id){
     var p=projOf(t);if(p)p.open=true;
     save();
     var diff=fact-(t.plan||0);
-    if(t.plan>0&&Math.abs(diff)>5){render();openFinish(t);}
+    if(t.plan>0&&(wasAlarmed||Math.abs(diff)>5)){render();openFinish(t);}
     else{
       render();
       coins();coinSound();

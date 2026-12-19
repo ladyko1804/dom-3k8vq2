@@ -436,16 +436,18 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wrads{display:flex;flex-direction:column;margin:2px 0 8px}
 .wrad{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
 .wrad:last-child{border-bottom:0}
-.wrad .rd{flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:#fff;position:relative;display:block}
+.wrad .rd{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .wrad.on .rd{border-color:var(--ink)}
-.wrad.on .rd:after{content:'';position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:1px solid var(--ink)}
+.wrad.on .rd:after{content:'';display:block;width:10px;height:10px;border-radius:50%;background:var(--acc);border:1px solid var(--ink);box-sizing:border-box}
 .wrad .chev{margin-left:auto;font-size:12px;font-weight:800;color:var(--mut)}
 .wsubs{padding-left:26px;border-left:2px solid var(--line);margin-left:2px}
 .wsubs .wrad{font-size:14px;font-weight:600;padding:8px 2px}
-.wsubs .wrad .rd{flex:0 0 18px;width:18px;height:18px}
-.wsubs .wrad.on .rd:after{left:2px;top:2px;width:10px;height:10px}
+.wsubs .wrad .rd{flex:0 0 20px;width:20px;height:20px}
 .card.sub.pay .ctitle,.card.sub.pay .cmeta2{color:var(--red)}
 .wkt .payitem{color:var(--red);font-weight:700}
+.fbar{display:flex;gap:8px;margin:6px 0 10px}
+.fbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:none}
+.fbtn .fic{color:var(--red);flex:0 0 20px}
 </style>
 </head>
 <body>
@@ -488,6 +490,14 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <button class="btn ghost" id="aCancel">Отмена</button>
       <button class="btn solid" id="aSave">Добавить</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetFilter">
+  <div class="sheet-in">
+    <h2 id="fHead">Фильтр</h2>
+    <div id="fList"></div>
+    <div class="sheet-actions"><button class="btn ghost" id="fClose">Закрыть</button></div>
   </div>
 </div>
 
@@ -704,8 +714,9 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',logDay=null,doneOpen=false,dayKeyView=null;
+var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
 var inboxFilter='';
+var FILTER_SVG='<svg class="fic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>';
 
 function pad(n){return (n<10?'0':'')+n;}
 function todayKey(){
@@ -1496,19 +1507,23 @@ function renderToday(){
   h+='<div class="tbar"><i style="width:'+(_st.n?Math.round(_st.done/_st.n*100):0)+'%"></i></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);
-  var filters=[['','Все'],['5','до 5 мин'],['10','до 10'],['15','до 15'],['30','до 30'],['big','больше 30']];
-  h+='<div class="chips scroll" id="tdFilters">';
-  filters.forEach(function(f){
-    h+='<button class="chip'+(todayFilter===f[0]?' on':'')+'" data-tdf="'+f[0]+'">'+f[1]+'</button>';
-  });
-  h+='</div>';
+  h+='<div class="fbar" id="tdFilters">'+
+     '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
+     '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+
+     '<button class="fbtn" data-fopen="all">'+FILTER_SVG+'Все</button></div>';
   var allDay=todayTasks();
   var list=allDay.filter(function(t){
     if(t.state==='done'||t.state==='skip')return false;
-    if(t.state==='run')return true;
-    if(!todayFilter)return true;
-    if(todayFilter==='big')return (t.plan||0)>30;
-    return (t.plan||0)>0&&(t.plan||0)<=parseInt(todayFilter,10);
+    if(todayFilter){
+      if(todayFilter==='big'){ if(!((t.plan||0)>60))return false; }
+      else if(todayFilter==='none'){ if((t.plan||0)!==0)return false; }
+      else { if((t.plan||0)!==parseInt(todayFilter,10))return false; }
+    }
+    if(todaySphere){
+      var _s=sphereOfTask(t);
+      if(!_s||_s.id!==todaySphere)return false;
+    }
+    return true;
   }).slice().sort(function(a,b){
     if(a.state==='run'&&b.state!=='run')return -1;
     if(b.state==='run'&&a.state!=='run')return 1;
@@ -1753,6 +1768,29 @@ function renderDayScreen(k){
   });
   document.getElementById('main').innerHTML=h;
   renderStats();
+}
+function renderFilter(){
+  var h='',head='';
+  var timeOpts=[['','любое время'],['1','1 мин'],['5','5 мин'],['10','10 мин'],['15','15 мин'],['20','20 мин'],['30','30 мин'],['45','45 мин'],['60','60 мин'],['big','больше 1 часа'],['none','без времени']];
+  var curTime=(tab==='inbox')?'':todayFilter, curSp=(tab==='inbox')?inboxFilter:todaySphere;
+  if(filterOpen==='all'){
+    head='Все';
+    h+='<div class="wrads"><button type="button" class="wrad on" data-fpick="all" data-fval=""><span class="rd"></span>Показать все дела</button></div>';
+  }else if(filterOpen==='time'){
+    head='Время';
+    h+='<div class="wrads">'+timeOpts.map(function(o){
+      return '<button type="button" class="wrad'+(curTime===o[0]?' on':'')+'" data-fpick="time" data-fval="'+o[0]+'"><span class="rd"></span>'+o[1]+'</button>';
+    }).join('')+'</div>';
+  }else{
+    head='Сфера';
+    h+='<div class="wrads"><button type="button" class="wrad'+(!curSp?' on':'')+'" data-fpick="sphere" data-fval=""><span class="rd"></span>Все сферы</button>';
+    (S.spheres||[]).forEach(function(sp){
+      h+='<button type="button" class="wrad'+(curSp===sp.id?' on':'')+'" data-fpick="sphere" data-fval="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+    });
+    h+='</div>';
+  }
+  document.getElementById('fHead').textContent=head;
+  document.getElementById('fList').innerHTML=h;
 }
 function renderCalendar(){
   calInit();
@@ -3003,7 +3041,16 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='doneToggle'){doneOpen=!doneOpen;render();return;}
   var tdfb=target.closest?target.closest('[data-tdf]'):null;
-  if(tdfb){todayFilter=tdfb.getAttribute('data-tdf');render();return;}
+  var fopen=target.closest?target.closest('[data-fopen]'):null;
+  if(fopen){filterOpen=fopen.getAttribute('data-fopen');renderFilter();document.getElementById('sheetFilter').classList.add('open');return;}
+  if(target.id==='fClose'){closeAll();return;}
+  var fpick=target.closest?target.closest('[data-fpick]'):null;
+  if(fpick){
+    var fk=fpick.getAttribute('data-fpick'),fv=fpick.getAttribute('data-fval')||'';
+    if(tab==='inbox'){ if(fk==='sphere')inboxFilter=fv; }
+    else { if(fk==='time')todayFilter=fv; else if(fk==='sphere')todaySphere=fv; else {todayFilter='';todaySphere='';inboxFilter='';} }
+    closeAll();render();return;
+  }
   var lgd=target.closest?target.closest('[data-logday]'):null;
   if(lgd){logDay=lgd.getAttribute('data-logday');render();return;}
   var impb=target.closest?target.closest('[data-impt]'):null;

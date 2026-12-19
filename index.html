@@ -455,7 +455,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v123</span></div>
+      <div class="brand">DofaMin <span class="ver">· v124</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1096,6 +1096,17 @@ function beep(){
   unlockAudio();
   tone(880,0,0.16,0.32);tone(1180,0.2,0.16,0.3);tone(880,0.4,0.24,0.32);
 }
+var REST_AUD=null;
+function restSound(){
+  if(!S.sound)return;unlockAudio();
+  try{
+    if(!REST_AUD){REST_AUD=new Audio('rest.mp3');REST_AUD.preload='auto';}
+    try{REST_AUD.pause();}catch(e){}
+    REST_AUD.currentTime=0;
+    var pr=REST_AUD.play();
+    if(pr&&pr.catch)pr.catch(function(){bark();});
+  }catch(e){bark();}
+}
 var BARK_AUD=null;
 function bark(){
   if(!S.sound)return;unlockAudio();
@@ -1183,7 +1194,8 @@ function aliveKey(key){
   return !!(r&&(r.state==='run'||(r.state==='done'&&r.alarmed)));
 }
 function ring(key,title,text){
-  bark();vib([500,250,500,250,500,250,500]);
+  if(key.indexOf('rest-')===0)restSound();else bark();
+  vib([500,250,500,250,500,250,500]);
   notifyNow(key,title,text);
   var card=document.getElementById(key.indexOf('task-')===0?'runCard':'restCard');
   if(card)card.classList.add('ringing');
@@ -1191,13 +1203,14 @@ function ring(key,title,text){
   alarmEnd=Date.now()+90000;
   alarmInt=setInterval(function(){
     if(!aliveKey(key)){stopRing();return;}
+    var _isR=key.indexOf('rest-')===0;
     if(Date.now()>alarmEnd){
       // после 90 секунд — сигнал реже, но не пропадает
-      if(Date.now()%10000<2600){bark();vib([300,150,300]);}
+      if(Date.now()%10000<2600){if(_isR)restSound();else bark();vib([300,150,300]);}
       alarmEnd=Date.now()+20000;
       return;
     }
-    bark();vib([300,150,300]);
+    if(_isR)restSound();else bark();vib([300,150,300]);
   },2500);
 }
 function notifyNow(key,title,text){

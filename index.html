@@ -474,7 +474,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v137</span></div>
+      <div class="brand">DofaMin <span class="ver">· v138</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1017,6 +1017,31 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<22){
+    var rules22=[
+      {re:/(пропылесос|помыть пол|стирк|сушилк|постель|посуд|убор|пылесос|бель[её]|мусор|окн|пыль|кухн|ванн|глажк|полить|цвет|разобрать сушилк)/i,sid:'s1',pid:'p-home'},
+      {re:/(свалк)/i,sid:'s1',pid:null},
+      {re:/(атомоксетин|золофт|железо|солгар|таблетк|витамин|лекарств|закапывать|глаз|зрен|окулист)/i,sid:'s5',pid:'p-treat'},
+      {re:/(счетчик|квартплат|коммунал|ипотек|кредитк|озон|мтс|интернет|vpn|оплат|подпис|сбер)/i,sid:'s2',pid:null}
+    ];
+    function pick22(title){
+      for(var i=0;i<rules22.length;i++){if(rules22[i].re.test(title||''))return rules22[i];}
+      return null;
+    }
+    (o.repeats||[]).forEach(function(r){
+      var hit=pick22(r.title);
+      if(hit){
+        if(!r.sid)r.sid=hit.sid;
+        if(!r.pid&&hit.pid&&projExists(o,hit.pid))r.pid=hit.pid;
+      }
+      // у "Дом" если он без сферы — привязать к Порядку
+      if(r.pid&&!r.sid){
+        (o.projects||[]).forEach(function(p){if(p.id===r.pid&&p.sid)r.sid=p.sid;});
+      }
+    });
+    o.v=22;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<21){
@@ -2217,7 +2242,7 @@ function renderRepTree(){
     });
   }
   boxS.innerHTML=h+'</div>';
-  var subs=(S.projects||[]).filter(function(p){return repSid&&p.sid===repSid;});
+  var subs=(S.projects||[]).filter(function(p){return repSid&&(p.sid===repSid||!p.sid);});
   var boxU=document.getElementById('repSub');
   if(boxU){
     if(subs.length&&repSid){
@@ -2239,8 +2264,13 @@ function renderRepTree(){
   if(boxI){
     var arr=(S.repeats||[]).filter(function(r){
       if(repSid){
-        if((r.sid||'')!==repSid)return false;
-        if(repPid&&(r.pid||'')!==repPid)return false;
+        var _rs=r.sid||'';
+        if(repPid){
+          if(r.pid!==repPid)return false;
+        }else{
+          if(_rs!==repSid)return false;
+          if(r.pid)return false;
+        }
       }
       return true;
     });

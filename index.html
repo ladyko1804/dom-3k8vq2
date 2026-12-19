@@ -452,7 +452,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v109</span></div>
+      <div class="brand">DofaMin <span class="ver">· v110</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1604,10 +1604,10 @@ function renderInbox(){
   var inSphere=function(t){var sp=sphereOfTask(t);return sp&&sp.id===inboxFilter;};
   var inbox=inboxFilter?all.filter(function(t){return t.kind!=='idea'&&inSphere(t);}):all;
   var later=inboxFilter?[]:laterAll;
-  var h='<div class="today"><b>Инбокс</b><span>выгрузка из головы</span></div>';
-  h+='<div class="quick"><input type="text" id="inTitle" placeholder="Дело или идея — одной строкой" autocomplete="off">'+
+  var h='<div class="today"></div>';
+  h+='<div class="quick"><input type="text" id="inTitle" placeholder="Новое дело — строкой или голосом" autocomplete="off">'+
      '<button id="inAdd" title="Дело">+</button>'+
-     '<button id="inIdea" title="Идея" style="background:#fff;border:1px solid var(--line);color:var(--ink);font-size:22px">💡</button></div>';
+     '<button id="inVoice" title="Говорить голосом" aria-label="Говорить голосом" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2"/><path d="M8 8v8"/><path d="M12 5v14"/><path d="M16 8v8"/><path d="M20 11v2"/></svg></button></div>';
   h+='<div style="margin:-2px 0 8px"><button class="chip" id="repBtn">🔁 Регулярные дела</button></div>';
   if(all.length){
     h+='<div class="chips scroll" id="inFilters"><button class="chip'+(!inboxFilter?' on':'')+'" data-infilter="">Все</button>';
@@ -1619,7 +1619,7 @@ function renderInbox(){
   var deals=inbox.filter(function(t){return t.kind!=='idea';});
   var ideas=inbox.filter(function(t){return t.kind==='idea';});
   if(!inbox.length&&!laterAll.length){
-    h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой.<br>«+» — дело, 💡 — идея. Потом разложишь по сферам и датам.</div>';
+    h+='<div class="empty">Пиши сюда всё, что пришло в голову — одной строкой или голосом.</div>';
   }else if(!inbox.length&&!later.length&&inboxFilter){
     h+='<div class="pempty">В этой сфере в инбоксе пусто</div>';
   }
@@ -2886,7 +2886,7 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(target.id==='inAdd'){addQuick(false);return;}
-  if(target.id==='inIdea'){addQuick(true);return;}
+  if(target.id==='inVoice'){voiceStart();return;}
   if(target.id==='whToday'){setDayFor(whenId,todayKey());return;}
   if(target.id==='whCancel'){closeAll();return;}
   if(target.closest&&target.closest('.drow')){
@@ -3188,6 +3188,53 @@ document.addEventListener('visibilitychange',function(){
   }).join('')+'<button type="button" class="wrad" data-pmin="0"><span class="rd"></span>без времени</button></div>';
 })();
 
+/* ---------- голосовой ввод ---------- */
+var VREC=null,VREC_ON=false;
+function voiceStart(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Этот браузер не умеет распознавать речь — попробуй Chrome');return;}
+  if(VREC_ON&&VREC){try{VREC.stop();}catch(e){}VREC_ON=false;voiceUi();return;}
+  try{
+    VREC=new SR();
+    VREC.lang='ru-RU';
+    VREC.interimResults=true;
+    VREC.continuous=false;
+    VREC.maxAlternatives=1;
+    VREC.onresult=function(e){
+      var txt='',fin=false;
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        txt+=e.results[i][0].transcript;
+        if(e.results[i].isFinal)fin=true;
+      }
+      var inp=document.getElementById('inTitle');
+      if(inp){inp.value=txt.trim();inp.setAttribute('data-voice','1');}
+      if(fin){
+        VREC_ON=false;voiceUi();
+        if(inp&&inp.value.trim()){
+          addQuick(false,true);
+        }
+      }
+    };
+    VREC.onerror=function(e){
+      VREC_ON=false;voiceUi();
+      var m={ 'not-allowed':'Разреши микрофон в браузере','service-not-allowed':'Разреши микрофон в браузере','no-speech':'Ничего не расслышала','audio-capture':'Микрофон не найден','network':'Нет связи для распознавания' };
+      toast(m[e.error]||'Не получилось распознать');
+    };
+    VREC.onend=function(){VREC_ON=false;voiceUi();};
+    VREC_ON=true;
+    VREC.start();
+    voiceUi();
+    try{navigator.vibrate&&navigator.vibrate(20);}catch(e){}
+  }catch(e){VREC_ON=false;voiceUi();toast('Не удалось запустить микрофон');}
+}
+function voiceUi(){
+  var b=document.getElementById('inVoice');
+  if(!b)return;
+  b.style.background=VREC_ON?'var(--acc)':'#fff';
+  b.style.borderColor=VREC_ON?'var(--acc)':'var(--line)';
+  var inp=document.getElementById('inTitle');
+  if(inp)inp.placeholder=VREC_ON?'Говори — слушаю…':'Новое дело — строкой или голосом';
+}
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').catch(function(){});

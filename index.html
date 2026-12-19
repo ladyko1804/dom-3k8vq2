@@ -458,8 +458,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .srchbox{display:flex;gap:8px;align-items:center;margin:4px 0 8px}
 .srchbox input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16px;padding:10px 12px;outline:0}
 .srchlist{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
-.srchrow{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;cursor:pointer;color:var(--ink)}
-.srchrow:last-child{border-bottom:0}
+.srcrow2{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.srcrow2:last-child{border-bottom:0}
+.srchrow{display:block;flex:1 1 auto;min-width:0;text-align:left;border:0;background:none;padding:10px 2px;font:inherit;cursor:pointer;color:var(--ink)}
+.srchgo{flex:0 0 40px;width:40px;height:40px;border-radius:14px;border:1.5px solid var(--ink);background:var(--acc);color:var(--ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .srcht{display:block;font-size:15px;font-weight:700}
 .srchm{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-top:2px}
 </style>
@@ -468,7 +470,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v134</span></div>
+      <div class="brand">DofaMin <span class="ver">· v135</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1766,9 +1768,12 @@ function renderSearch(){
   var h='';
   hits.slice(0,40).forEach(function(t){
     var st=t.state==='done'?'сделано':(t.state==='skip'?'не сделано':(t.state==='run'?'идёт':''));
-    h+='<button type="button" class="srchrow" data-srch="'+t.id+'">'+
+    var canStart=(t.state!=='done'&&t.state!=='skip'&&t.state!=='run');
+    h+='<div class="srcrow2"><button type="button" class="srchrow" data-srch="'+t.id+'">'+
        '<span class="srcht">'+esc(t.title)+'</span>'+
-       '<span class="srchm">'+esc(sphereNameOf(t))+(t.day?(' · '+esc(dateLabel(t.day))):'')+(st?(' · '+st):'')+'</span></button>';
+       '<span class="srchm">'+esc(sphereNameOf(t))+(t.day?(' · '+esc(dateLabel(t.day))):'')+(st?(' · '+st):'')+'</span></button>'+
+       (canStart?'<button type="button" class="srchgo" data-srchstart="'+t.id+'" title="Начать">▶</button>':'')+
+       '</div>';
   });
   box.innerHTML=h;
 }
@@ -3224,6 +3229,16 @@ document.addEventListener('click',function(ev){
   if(_srchT){openSearch();return;}
   if(target.id==='srchClose'){closeAll();return;}
   if(target.id==='srchClr'){var si=document.getElementById('srchIn');si.value='';renderSearch();si.focus();return;}
+  var sgo=target.closest?target.closest('[data-srchstart]'):null;
+  if(sgo){
+    var sid=sgo.getAttribute('data-srchstart');
+    closeAll();
+    tab='today';
+    try{render();}catch(e){}
+    startTask(sid);
+    window.scrollTo(0,0);
+    return;
+  }
   var srow=target.closest?target.closest('[data-srch]'):null;
   if(srow){closeAll();openTask(srow.getAttribute('data-srch'));return;}
   if(target.id==='noteClose'){closeAll();return;}

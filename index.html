@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v103</span></div>
+      <div class="brand">DofaMin <span class="ver">· v104</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1518,6 +1518,10 @@ function renderToday(){
   setupDrag();
 }
 var dragBound=false;
+function showDragHint(){
+  try{ if(!navigator.vibrate)return; }catch(e){return;}
+}
+function hideDragHint(){}
 function setupDrag(){
   if(dragBound)return;dragBound=true;
   var main=document.getElementById('main');
@@ -1540,11 +1544,12 @@ function setupDrag(){
       try{navigator.vibrate&&navigator.vibrate(15);}catch(err){}
       try{main.setPointerCapture(myPid);}catch(err){}
       window.__dragOn=true;
-    },55);
+      showDragHint();
+    },260);
   });
   main.addEventListener('pointermove',function(e){
     if(!dragging||!el){
-      if(timer&&!dragging&&Math.abs(e.clientY-holdY)>10){clearTimeout(timer);timer=null;el=null;}
+      if(timer&&!dragging&&Math.abs(e.clientY-holdY)>7){clearTimeout(timer);timer=null;el=null;}
       return;
     }
     e.preventDefault();
@@ -1563,6 +1568,7 @@ function setupDrag(){
   },{passive:false});
   function end(){
     clearTimeout(timer);
+    hideDragHint();
     if(dragging&&el){
       el.classList.remove('dragging');el.style.transform='';el.style.touchAction='';
       var list=cards();

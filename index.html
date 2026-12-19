@@ -474,7 +474,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v138</span></div>
+      <div class="brand">DofaMin <span class="ver">· v139</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -691,8 +691,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
     </div>
     <div class="sheet-actions"><button class="btn solid" id="repAdd">Добавить</button></div>
     <div class="sheet-actions"><button class="btn ghost" id="repClose">Закрыть</button></div>
-    <div class="sub-title" style="margin-top:16px">Все регулярные дела</div>
-    <div id="repList"></div>
+    <div id="repList" style="display:none"></div>
   </div>
 </div>
 
@@ -2325,6 +2324,7 @@ function openRep(){
 function renderRepList(){
   var el=document.getElementById('repList');
   if(!el)return;
+  el.innerHTML='';el.style.display='none';return;
   var arr=S.repeats||[];
   if(!arr.length){el.innerHTML='<div class="pempty">Пока ничего не повторяется</div>';return;}
   el.innerHTML=arr.map(function(r){

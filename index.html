@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v101</span></div>
+      <div class="brand">DofaMin <span class="ver">· v102</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1528,17 +1528,23 @@ function setupDrag(){
     if(e.target.closest('button')||e.target.closest('input')||e.target.closest('textarea'))return;
     var c=e.target.closest('.card.sub');if(!c)return;
     el=c;startY=e.clientY;lastY=e.clientY;pid=e.pointerId;
+    var myEl=c,myPid=e.pointerId;
+    el=c;
     timer=setTimeout(function(){
-      if(!el)return;
+      if(!el||el!==myEl)return;
       dragging=true;
       el.classList.add('dragging');
       el.style.touchAction='none';
-      try{navigator.vibrate&&navigator.vibrate(15);}catch(err){}
-      try{main.setPointerCapture(pid);}catch(err){}
-    },380);
+      try{navigator.vibrate&&navigator.vibrate(20);}catch(err){}
+      try{main.setPointerCapture(myPid);}catch(err){}
+      window.__dragOn=true;
+    },140);
   });
   main.addEventListener('pointermove',function(e){
-    if(!dragging||!el)return;
+    if(!dragging||!el){
+      if(timer&&!dragging&&Math.abs(e.clientY-startY)>14){clearTimeout(timer);timer=null;el=null;}
+      return;
+    }
     e.preventDefault();
     el.style.transform='translateY('+(e.clientY-startY)+'px)';
     var list=cards(),idx=list.indexOf(el);
@@ -1561,9 +1567,10 @@ function setupDrag(){
       list.forEach(function(c,i){var t=byId(c.getAttribute('data-id'));if(t)t.ord=i;});
       save();
       dragging=false;el=null;
+      window.__dragOn=false;
       render();
     }
-    dragging=false;el=null;timer=null;
+    dragging=false;el=null;timer=null;window.__dragOn=false;
   }
   main.addEventListener('pointerup',end);
   main.addEventListener('pointercancel',end);
@@ -2679,6 +2686,7 @@ document.addEventListener('touchstart',function(ev){
   swp={el:el,id:id,x:ev.touches[0].clientX,y:ev.touches[0].clientY,dx:0,lock:false};
 },{passive:true});
 document.addEventListener('touchmove',function(ev){
+  if(window.__dragOn||dragBound&&document.querySelector('.card.sub.dragging'))return;
   if(!swp)return;
   var pt=ev.touches[0];
   var dx=pt.clientX-swp.x,dy=pt.clientY-swp.y;

@@ -449,13 +449,15 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .fbar{display:flex;gap:8px;margin:8px 0 12px}
 .fbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:#3f8c94;color:#fff;border-radius:99px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;height:38px}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
+.noteic{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:#3f8c94;font-size:14px;line-height:1;padding:2px 4px;cursor:pointer;vertical-align:-2px}
+.notebody{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;font-size:16px;white-space:pre-wrap;margin:6px 0 12px}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v126</span></div>
+      <div class="brand">DofaMin <span class="ver">· v127</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -487,10 +489,20 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <div style="flex:1"><label>Минуты</label><input type="number" id="aM" inputmode="numeric" min="0" max="59" placeholder="0"></div>
     </div>
     <input type="hidden" id="aPlan" value="">
+    <label>Что с собой взять / комментарий</label>
+    <input type="text" id="aNote" placeholder="необязательно" autocomplete="off">
     <div class="sheet-actions">
       <button class="btn ghost" id="aCancel">Отмена</button>
       <button class="btn solid" id="aSave">Добавить</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetNote">
+  <div class="sheet-in">
+    <h2 id="noteHead">Комментарий</h2>
+    <div class="notebody" id="noteBody"></div>
+    <div class="sheet-actions"><button class="btn solid" id="noteClose" style="background:#3f8c94;border-color:#3f8c94;color:#fff">✕ Закрыть</button></div>
   </div>
 </div>
 
@@ -1443,7 +1455,7 @@ function cardNew(t){
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div>'+
+    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий">✎</button>':'')+'</div>'+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?(t.plan+' мин'):'')+'</div>'+
@@ -1485,7 +1497,7 @@ function cardSkip(t){
     '<button class="rd" data-act="open" aria-label="Не сделано" title="Не сделано">✕</button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle"><span class="mk mkm">−</span> '+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · не сделано'+(t.skipWhy?(' · '+esc(t.skipWhy)):'')+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · не сделано'+(t.skipWhy?(' · '+esc(t.skipWhy)):'')+(t.note?' <button class="noteic" data-act="note" title="Комментарий">✎</button>':'')+'</div>'+
     '</div></div>';
   return h;
 }
@@ -2736,6 +2748,7 @@ function openAdd(pid,day){
   document.getElementById('aSub').textContent='На '+dateLabel(addDay);
   document.getElementById('aTitle').value='';
   document.getElementById('aPlan').value='';
+  var _an=document.getElementById('aNote');if(_an)_an.value='';
   document.getElementById('aH').value='';
   document.getElementById('aM').value='';
   renderAddPids();renderAddPlan();
@@ -2750,7 +2763,9 @@ function addTask(){
   var day=addDay||todayKey();
   S.tasks.push({
     id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,title:title,plan:plan,day:day,created:Date.now(),
-    state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false
+    state:'new',startAt:null,accMs:0,fact:null,reason:'',
+    note:((document.getElementById('aNote')&&document.getElementById('aNote').value)||'').trim(),
+    alarmed:false
   });
   save();closeAll();render();toast(day===todayKey()?'Дело записано':'На '+dateLabel(day));
 }
@@ -2937,6 +2952,15 @@ document.addEventListener('click',function(ev){
     var act=btn.getAttribute('data-act');
     if(act==='reststop'){stopRest();return;}
     if(act==='restsilence'){silenceRest();return;}
+    if(act==='note'){
+      var nt=byId(btn.getAttribute('data-id'));
+      if(nt&&nt.note){
+        document.getElementById('noteHead').textContent=nt.title||'Комментарий';
+        document.getElementById('noteBody').textContent=nt.note;
+        document.getElementById('sheetNote').classList.add('open');
+      }
+      return;
+    }
     if(act==='restsignal'){signalRest();return;}
     if(act==='restplus'){plusRest();return;}
     if(act==='toggle'){toggleProject(btn.getAttribute('data-pid'));return;}
@@ -3108,6 +3132,7 @@ document.addEventListener('click',function(ev){
     filterOpen=fk0;renderFilter();document.getElementById('sheetFilter').classList.add('open');return;
   }
   if(target.id==='fClose'){closeAll();return;}
+  if(target.id==='noteClose'){closeAll();return;}
   var fpick=target.closest?target.closest('[data-fpick]'):null;
   if(fpick){
     var fk=fpick.getAttribute('data-fpick'),fv=fpick.getAttribute('data-fval')||'';

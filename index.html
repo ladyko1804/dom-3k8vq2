@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v102</span></div>
+      <div class="brand">DofaMin <span class="ver">· v103</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1524,25 +1524,27 @@ function setupDrag(){
   if(!main)return;
   var timer=null,el=null,startY=0,dragging=false,lastY=0,pid=null;
   function cards(){return Array.prototype.slice.call(main.querySelectorAll('.card.sub'));}
+  var holdY=0;
   main.addEventListener('pointerdown',function(e){
     if(e.target.closest('button')||e.target.closest('input')||e.target.closest('textarea'))return;
     var c=e.target.closest('.card.sub');if(!c)return;
-    el=c;startY=e.clientY;lastY=e.clientY;pid=e.pointerId;
+    el=c;startY=e.clientY;holdY=e.clientY;lastY=e.clientY;pid=e.pointerId;
     var myEl=c,myPid=e.pointerId;
     el=c;
     timer=setTimeout(function(){
       if(!el||el!==myEl)return;
       dragging=true;
+      clearTimeout(timer);timer=null;
       el.classList.add('dragging');
       el.style.touchAction='none';
-      try{navigator.vibrate&&navigator.vibrate(20);}catch(err){}
+      try{navigator.vibrate&&navigator.vibrate(15);}catch(err){}
       try{main.setPointerCapture(myPid);}catch(err){}
       window.__dragOn=true;
-    },140);
+    },55);
   });
   main.addEventListener('pointermove',function(e){
     if(!dragging||!el){
-      if(timer&&!dragging&&Math.abs(e.clientY-startY)>14){clearTimeout(timer);timer=null;el=null;}
+      if(timer&&!dragging&&Math.abs(e.clientY-holdY)>10){clearTimeout(timer);timer=null;el=null;}
       return;
     }
     e.preventDefault();
@@ -1552,11 +1554,11 @@ function setupDrag(){
     var r=el.getBoundingClientRect(),mid=r.top+r.height/2;
     if(idx>0){
       var pr=list[idx-1].getBoundingClientRect();
-      if(mid<pr.top+pr.height/2){main.insertBefore(el,list[idx-1]);startY=e.clientY;el.style.transform='';}
+      if(r.top<pr.bottom-8){main.insertBefore(el,list[idx-1]);startY=e.clientY;holdY=e.clientY;el.style.transform='';return;}
     }
     if(idx<list.length-1){
       var nx=list[idx+1].getBoundingClientRect();
-      if(mid>nx.top+nx.height/2){main.insertBefore(el,list[idx+1].nextSibling);startY=e.clientY;el.style.transform='';}
+      if(r.bottom>nx.top+8){main.insertBefore(el,list[idx+1].nextSibling);startY=e.clientY;holdY=e.clientY;el.style.transform='';}
     }
   },{passive:false});
   function end(){

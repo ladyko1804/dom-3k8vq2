@@ -451,7 +451,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v105</span></div>
+      <div class="brand">DofaMin <span class="ver">· v106</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1526,13 +1526,13 @@ function setupDrag(){
   if(dragBound)return;dragBound=true;
   var main=document.getElementById('main');
   if(!main)return;
-  var timer=null,el=null,startY=0,dragging=false,lastY=0,pid=null;
+  var timer=null,el=null,startY=0,dragging=false,lastY=0,pid=null,offY=0;
   function cards(){return Array.prototype.slice.call(main.querySelectorAll('.card.sub'));}
   var holdY=0;
   main.addEventListener('pointerdown',function(e){
     if(e.target.closest('button')||e.target.closest('input')||e.target.closest('textarea'))return;
     var c=e.target.closest('.card.sub');if(!c)return;
-    el=c;startY=e.clientY;holdY=e.clientY;lastY=e.clientY;pid=e.pointerId;
+    el=c;startY=e.clientY;holdY=e.clientY;lastY=e.clientY;pid=e.pointerId;offY=e.clientY-c.getBoundingClientRect().top;
     var myEl=c,myPid=e.pointerId;
     el=c;
     timer=setTimeout(function(){
@@ -1553,17 +1553,29 @@ function setupDrag(){
       return;
     }
     e.preventDefault();
+    // карточка всегда под пальцем: сдвиг = палец − точка захвата
     el.style.transform='translateY('+(e.clientY-startY)+'px)';
     var list=cards(),idx=list.indexOf(el);
     if(idx<0)return;
-    var r=el.getBoundingClientRect(),mid=r.top+r.height/2;
+    // переставляем СОСЕДА, а нашу карточку оставляем на месте (её transform не меняем)
     if(idx>0){
-      var pr=list[idx-1].getBoundingClientRect();
-      if(r.top<pr.bottom-8){main.insertBefore(el,list[idx-1]);startY=e.clientY;holdY=e.clientY;el.style.transform='';return;}
+      var pr=list[idx-1],rB=el.getBoundingClientRect(),prB=pr.getBoundingClientRect();
+      if(rB.top < prB.top+prB.height/2){
+        var gap=prB.height+10;
+        main.insertBefore(pr,el.nextSibling);
+        startY-=gap;
+        el.style.transform='translateY('+(e.clientY-startY)+'px)';
+        return;
+      }
     }
     if(idx<list.length-1){
-      var nx=list[idx+1].getBoundingClientRect();
-      if(r.bottom>nx.top+8){main.insertBefore(el,list[idx+1].nextSibling);startY=e.clientY;holdY=e.clientY;el.style.transform='';}
+      var nx=list[idx+1],rB2=el.getBoundingClientRect(),nxB=nx.getBoundingClientRect();
+      if(rB2.bottom > nxB.top+nxB.height/2){
+        var gap2=nxB.height+10;
+        main.insertBefore(nx,el);
+        startY+=gap2;
+        el.style.transform='translateY('+(e.clientY-startY)+'px)';
+      }
     }
   },{passive:false});
   function end(){

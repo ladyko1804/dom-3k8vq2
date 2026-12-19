@@ -455,7 +455,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v121</span></div>
+      <div class="brand">DofaMin <span class="ver">· v122</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1232,7 +1232,7 @@ function swPost(msg){
     navigator.serviceWorker.ready.then(function(reg){if(reg.active)reg.active.postMessage(msg);}).catch(function(){});
   }catch(e){}
 }
-function armSW(key,title,text,endAt){swPost({type:'arm',key:key,title:title,text:text,endAt:endAt});}
+function armSW(key,title,text,endAt){swPost({type:'arm',key:key,title:title,text:text,endAt:endAt,sound:!!S.sound});}
 function disarmSW(key){swPost({type:'disarm',key:key});}
 function askNotify(){
   try{
@@ -3195,7 +3195,7 @@ document.addEventListener('click',function(ev){
     swPost({type:'ping',title:'Время вышло',text:'Так придёт сигнал, когда время дела закончится.'});
     notifyNow('ping','Время вышло','Так придёт сигнал, когда время дела закончится.');
     render();
-    toast('Сигнал: лай собаки + уведомление');
+    toast('Сигнал: «Ра-а-а!» + уведомление');
     return;
   }
   if(target.id==='muteBtn'){
@@ -3405,6 +3405,27 @@ function voiceUi(){
   b.style.borderColor=VREC_ON?'var(--acc)':'var(--line)';
   var inp=document.getElementById('inTitle');
   if(inp)inp.placeholder=VREC_ON?'Говори — слушаю…':'Новое дело — строкой или голосом';
+}
+/* возврат в приложение: если в фоне пропустили сигнал — продублировать */
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&typeof catchUpSignal==='function')catchUpSignal();
+});
+function confirmOpen(t){
+  try{ t._openVisited=true; }catch(e){}
+}
+function catchUpSignal(){
+  // время вышло, пока приложение было свёрнуто: добрать сигнал один раз
+  try{
+    var t=runningTask();var r=activeRest();
+    var key=t?('task-'+t.id):(r?('rest-'+r.id):'');
+    if(!key)return;
+    var endAt=t&&t.plan>0?(Date.now()-el(t)>=t.plan*60000):(r?Date.now()>=r.start+r.min*60000:false);
+    if(!endAt)return;
+    if(t&&t.alarmed){ if(!t._nudged){t._nudged=true;ring(key,'Время вышло: '+t.title,'План '+t.plan+' мин');} return; }
+    if(r&&r.alarmed){ if(!r._nudged){r._nudged=true;ring(key,'Отдых закончился',r.min+' мин прошло');} return; }
+    if(t){t.alarmed=true;t._nudged=true;save();ring(key,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.');}
+    else{r.alarmed=true;r._nudged=true;save();ring(key,'Отдых закончился',r.min+' мин прошло — пора дальше.');}
+  }catch(e){}
 }
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){

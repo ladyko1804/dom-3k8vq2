@@ -452,7 +452,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v111</span></div>
+      <div class="brand">DofaMin <span class="ver">· v112</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -948,6 +948,13 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<20){
+    var g20={id:'p-resource',name:'Ресурсное состояние'};
+    if(!(o.projects||[]).some(function(p){return p.id===g20.id||p.name===g20.name;}))
+      (o.projects=o.projects||[]).push({id:g20.id,name:g20.name,open:false,created:Date.now(),pinDay:null,top:false,sid:'s5'});
+    o.v=20;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<19){

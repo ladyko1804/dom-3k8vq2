@@ -452,7 +452,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v106</span></div>
+      <div class="brand">DofaMin <span class="ver">· v108</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -515,15 +515,21 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <input type="text" id="tTitle" autocomplete="off">
     <div style="display:flex;gap:10px">
       <div style="flex:1">
-        <label>План, минут</label>
-        <input type="number" id="tPlan" inputmode="numeric" min="1" max="600">
+        <label>План</label>
+        <div style="font-size:22px;font-weight:800;color:var(--ink);padding:6px 0" id="tPlanView">—</div>
       </div>
       <div style="flex:1">
-        <label>Факт, минут</label>
-        <input type="number" id="tFact" inputmode="numeric" min="0" max="900" placeholder="—">
+        <label>Факт</label>
+        <div style="font-size:22px;font-weight:800;color:var(--ink);padding:6px 0" id="tFactView">—</div>
       </div>
     </div>
+    <input type="hidden" id="tPlan" value="">
+    <input type="hidden" id="tFact" value="">
     <div id="tPChips" class="planbox"></div>
+    <div id="tHM" style="display:none;gap:10px;margin:8px 0">
+      <div style="flex:1"><label>Часы</label><input type="number" id="tH" inputmode="numeric" min="0" max="24" placeholder="0"></div>
+      <div style="flex:1"><label>Минуты</label><input type="number" id="tM" inputmode="numeric" min="0" max="59" placeholder="0"></div>
+    </div>
     <label>Сфера</label>
     <div id="tPids"></div>
     <div id="tSubs" style="display:none"></div>
@@ -2422,21 +2428,26 @@ function renderPidChips(){
     box.innerHTML='';box.style.display='none';
   }
 }
-var editPlanOpen=true;
+var editPlanOpen=true,editPlanBig=false;
+function fmtPlan(v){v=v||0;if(!v)return 'без времени';if(v>=60){var hh=Math.floor(v/60),mm=v%60;return hh+' ч'+(mm?' '+mm+' мин':'');}return v+' мин';}
 function renderPlanList(){
   var box=document.getElementById('tPChips');if(!box)return;
   var v=parseInt(document.getElementById('tPlan').value,10)||0;
   var mins=[1,5,10,15,20,30,45,60];
   var h='<div class="wrads">';
   if(!editPlanOpen){
-    h+='<button type="button" class="wrad on" data-pmin="'+v+'"><span class="rd"></span>'+(v?v+' мин':'без времени')+'<span class="chev">▾</span></button>';
+    h+='<button type="button" class="wrad on" data-pmin="'+v+'"><span class="rd"></span>'+fmtPlan(v)+'<span class="chev">▾</span></button>';
   }else{
     mins.forEach(function(m){
       h+='<button type="button" class="wrad'+(v===m?' on':'')+'" data-pmin="'+m+'"><span class="rd"></span>'+m+' мин</button>';
     });
+    h+='<button type="button" class="wrad'+(v>60?' on':'')+'" data-pbig="1"><span class="rd"></span>больше 1 часа</button>';
     h+='<button type="button" class="wrad'+(v?'':' on')+'" data-pmin="0"><span class="rd"></span>без времени</button>';
   }
   box.innerHTML=h+'</div>';
+  var hm=document.getElementById('tHM');
+  if(hm)hm.style.display=editPlanBig?'flex':'none';
+  var pv=document.getElementById('tPlanView');if(pv)pv.textContent=v?fmtPlan(v):'—';
 }
 function markPlanChips(){renderPlanList();}
 function openTask(id,askFact){
@@ -2446,11 +2457,16 @@ function openTask(id,askFact){
   document.getElementById('tTitle').value=t.title||'';
   document.getElementById('tPlan').value=t.plan||'';
   editPlanOpen=true;
+  editPlanBig=(t.plan||0)>60;
+  document.getElementById('tH').value=editPlanBig?Math.floor(t.plan/60):'';
+  document.getElementById('tM').value=editPlanBig?(t.plan%60||''):'';
   markPlanChips();
   var e=el(t);
   if(t.state==='done')document.getElementById('tFact').value=t.fact||'';
   else if(e>60000)document.getElementById('tFact').value=String(msToMin(e));
   else document.getElementById('tFact').value='';
+  var fv=document.getElementById('tFactView');
+  if(fv){var f0=parseInt(document.getElementById('tFact').value,10)||0;fv.textContent=f0?fmtPlan(f0):'—';}
   editPid=t.pid||'';
   editDay=t.day||'';
   var _sp0=sphereOfTask(t);
@@ -3088,10 +3104,18 @@ document.addEventListener('click',function(ev){
     render();window.scrollTo(0,0);return;
   }
   var pmin=target.closest?target.closest('[data-pmin]'):null;
+  var pbig=target.closest?target.closest('[data-pbig]'):null;
+  if(pbig){
+    editPlanBig=true;editPlanOpen=true;renderPlanList();
+    var hh0=parseInt(document.getElementById('tH').value,10)||0,mm0=parseInt(document.getElementById('tM').value,10)||0;
+    if(hh0||mm0){document.getElementById('tPlan').value=hh0*60+mm0;syncWhy();}
+    return;
+  }
   if(pmin){
     var cur=parseInt(document.getElementById('tPlan').value,10)||0;
     var v=parseInt(pmin.getAttribute('data-pmin'),10)||0;
     if(v===cur&&!editPlanOpen){editPlanOpen=true;renderPlanList();return;}
+    editPlanBig=false;
     document.getElementById('tPlan').value=v?v:'';
     editPlanOpen=false;
     renderPlanList();syncWhy();
@@ -3110,6 +3134,11 @@ document.addEventListener('click',function(ev){
   if(sh&&target===sh)closeAll();
 });
 document.addEventListener('input',function(ev){
+  if(ev.target&&(ev.target.id==='tH'||ev.target.id==='tM')){
+    var hh=parseInt(document.getElementById('tH').value,10)||0,mm=parseInt(document.getElementById('tM').value,10)||0;
+    document.getElementById('tPlan').value=(hh*60+mm)||'';
+    renderPlanList();syncWhy();
+  }
   if(ev.target&&(ev.target.id==='tPlan'||ev.target.id==='tFact')){syncWhy();if(ev.target.id==='tPlan'){editPlanOpen=false;markPlanChips();}}
   if(ev.target&&ev.target.id==='tDate'){editDay=ev.target.value||'';dateChipsMark();}
   if(ev.target&&ev.target.id==='whDate'&&ev.target.value){setDayFor(whenId,ev.target.value);}

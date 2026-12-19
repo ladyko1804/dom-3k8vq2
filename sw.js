@@ -1,5 +1,5 @@
 /* Дом — кэш приложения и уведомления по таймеру. Имя кэша меняем при каждой правке. */
-var CACHE='dom-v121';
+var CACHE='dom-v122';
 var TCACHE='dom-timers-v1';
 var ASSETS=['./','./index.html','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./coin.mp3','./bark.mp3','./dice.mp3','./svalka_icon.png','./svalka_sound.mp3'];
 
@@ -71,7 +71,7 @@ function repeat(t,n){
       var seen=false;
       for(var i=0;i<list.length;i++){if(list[i].visibilityState==='visible')seen=true;}
       if(seen)return;
-      show({key:t.key+'-r'+n,title:t.title,text:t.text});
+      show({key:t.key+'-r'+n,title:t.title,text:t.text,sound:t.sound});
       repeat(t,n+1);
     }).catch(function(){});
   },35000*n);

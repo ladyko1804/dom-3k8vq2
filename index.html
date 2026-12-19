@@ -455,7 +455,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v120</span></div>
+      <div class="brand">DofaMin <span class="ver">· v121</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1179,7 +1179,8 @@ function stopRing(){
 function aliveKey(key){
   var id=key.slice(key.indexOf('-')+1);
   if(key.indexOf('task-')===0){var t=runningTask();return !!(t&&t.id===id);}
-  var r=activeRest();return !!(r&&r.id===id);
+  var r=null;(S.rests||[]).forEach(function(x){if(x.id===id)r=x;});
+  return !!(r&&(r.state==='run'||(r.state==='done'&&r.alarmed)));
 }
 function ring(key,title,text){
   bark();vib([500,250,500,250,500,250,500]);
@@ -1189,7 +1190,13 @@ function ring(key,title,text){
   if(alarmInt)clearInterval(alarmInt);
   alarmEnd=Date.now()+90000;
   alarmInt=setInterval(function(){
-    if(Date.now()>alarmEnd||!aliveKey(key)){stopRing();return;}
+    if(!aliveKey(key)){stopRing();return;}
+    if(Date.now()>alarmEnd){
+      // после 90 секунд — сигнал реже, но не пропадает
+      if(Date.now()%10000<2600){bark();vib([300,150,300]);}
+      alarmEnd=Date.now()+20000;
+      return;
+    }
     bark();vib([300,150,300]);
   },2500);
 }
@@ -1284,6 +1291,15 @@ function cardRest(r){
     '<div class="cbot"><button class="btn" data-act="reststop">Хватит отдыха</button>'+
     '<button class="btn primary" data-act="restplus">+1 мин</button></div></div>';
 }
+function restDoneCard(){
+  var a=S.rests||[],r=null;
+  for(var i=a.length-1;i>=0;i--){if(a[i].state==='done'&&a[i].alarmed){r=a[i];break;}}
+  if(!r)return '';
+  return '<div class="card rest ringing" id="restDoneCard">'+
+    '<div class="ctop"><div class="title">☕ Отдых закончился</div></div>'+
+    '<div class="cbot"><button class="btn primary" data-act="restsilence">Понятно</button>'+
+    '<button class="btn" data-act="restsignal">Прозвучать ещё</button></div></div>';
+}
 function startRest(min){
   if(!min||min<1)return;
   unlockAudio();askNotify();
@@ -1314,6 +1330,20 @@ function restDone(r){
   r.state='done';r.end=r.start+r.min*60000;r.alarmed=true;
   disarmSW('rest-'+r.id);save();render();
   ring('rest-'+r.id,'Отдых закончился',r.min+' мин прошло — пора дальше.');
+}
+function restRingingId(){
+  var a=S.rests||[];
+  for(var i=0;i<a.length;i++){if(a[i].state==='done'&&a[i].alarmed)return a[i].id;}
+  return null;
+}
+function silenceRest(){
+  (S.rests||[]).forEach(function(x){x.alarmed=false;});
+  stopRing();closeTimerNotifs();save();render();
+}
+function signalRest(){
+  var id=restRingingId();if(!id)return;
+  var r=null;(S.rests||[]).forEach(function(x){if(x.id===id)r=x;});
+  if(r)ring('rest-'+id,'Отдых закончился',r.min+' мин прошло — пора дальше.');
 }
 
 /* ---------- что показывать ---------- */
@@ -1508,6 +1538,7 @@ function renderToday(){
   h+='<div class="tbar"><i style="width:'+(_st.n?Math.round(_st.done/_st.n*100):0)+'%"></i></div>';
   var rst=activeRest();
   if(rst)h+=cardRest(rst);
+  else if(restRingingId())h+=restDoneCard();
   h+='<div class="fbar" id="tdFilters">'+
      '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
      '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+
@@ -2875,11 +2906,14 @@ document.addEventListener('touchcancel',function(){
 
 document.addEventListener('click',function(ev){
   var target=ev.target;
-  if(alarmInt)stopRing();
+  var _ringBtn=target.closest?target.closest('[data-act="restsilence"],[data-act="restsignal"],[data-act="reststop"]'):null;
+  if(alarmInt&&!(_ringBtn&&_ringBtn.getAttribute('data-act')==='restsignal'))stopRing();
   var btn=target.closest?target.closest('[data-act]'):null;
   if(btn){
     var act=btn.getAttribute('data-act');
     if(act==='reststop'){stopRest();return;}
+    if(act==='restsilence'){silenceRest();return;}
+    if(act==='restsignal'){signalRest();return;}
     if(act==='restplus'){plusRest();return;}
     if(act==='toggle'){toggleProject(btn.getAttribute('data-pid'));return;}
     if(act==='addtask'){openAdd(btn.getAttribute('data-pid'));return;}

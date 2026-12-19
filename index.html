@@ -455,7 +455,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v125</span></div>
+      <div class="brand">DofaMin <span class="ver">· v126</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1106,6 +1106,17 @@ function restSound(){
     var pr=REST_AUD.play();
     if(pr&&pr.catch)pr.catch(function(){bark();});
   }catch(e){bark();}
+}
+var START_AUD=null;
+function startSound(){
+  if(!S.sound)return;unlockAudio();
+  try{
+    if(!START_AUD){START_AUD=new Audio('start.mp3');START_AUD.preload='auto';}
+    try{START_AUD.pause();}catch(e){}
+    START_AUD.currentTime=0;
+    var pr=START_AUD.play();
+    if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
 }
 var BARK_AUD=null;
 function bark(){
@@ -2316,7 +2327,7 @@ function startTask(id){
   var p=projOf(t);
   if(p)p.open=true;
   t.state='run';t.startAt=Date.now();t.alarmed=false;
-  if(S.sound){unlockAudio();tone(880,0,0.06,0.16);}
+  startSound();
   addLog({k:'start',id:t.id,title:t.title});
   save();
   if(t.plan>0)armSW('task-'+t.id,'Время вышло: '+t.title,'План '+t.plan+' мин. Отметь, сколько ушло на самом деле.',

@@ -455,7 +455,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v122</span></div>
+      <div class="brand">DofaMin <span class="ver">· v123</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1297,7 +1297,7 @@ function restDoneCard(){
   if(!r)return '';
   return '<div class="card rest ringing" id="restDoneCard">'+
     '<div class="ctop"><div class="title">☕ Отдых закончился</div></div>'+
-    '<div class="cbot"><button class="btn primary" data-act="restsilence">Понятно</button>'+
+    '<div class="cbot"><button class="btn solid" data-act="restsilence" style="background:#3f8c94;border-color:#3f8c94;color:#fff">Ок</button>'+
     '<button class="btn" data-act="restsignal">Прозвучать ещё</button></div></div>';
 }
 function startRest(min){

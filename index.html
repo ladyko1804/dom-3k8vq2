@@ -500,7 +500,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v150</span></div>
+      <div class="brand">DofaMin <span class="ver">· v151</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -578,6 +578,22 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <div class="sheet-actions">
       <button class="btn ghost" id="prCancel">Отмена</button>
       <button class="btn solid" id="prSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetNode" style="z-index:30">
+  <div class="sheet-in">
+    <h2 id="nodeHead">Новый пункт</h2>
+    <label>Название</label>
+    <input type="text" id="nodeName" placeholder="Например, Авто" autocomplete="off">
+    <label>Что это</label>
+    <div id="nodeKind"></div>
+    <label>Куда положить</label>
+    <div id="nodeDest"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="nodeCancel">Отмена</button>
+      <button class="btn solid" id="nodeSave">Сохранить</button>
     </div>
   </div>
 </div>
@@ -721,7 +737,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <input type="hidden" id="repPlan" value="">
     <label>Как часто</label>
     <div id="repEvery"></div>
-    <div class="sheet-actions"><button class="btn solid" id="repAdd">Добавить</button></div>
+    <div class="sheet-actions">
+      <button class="btn solid" id="repAdd">Добавить</button>
+      <button class="btn ghost" id="repNewNode">＋ пункт/группа</button>
+    </div>
     <div class="sheet-actions"><button class="btn ghost" id="repClose">Закрыть</button></div>
     <div id="repList" style="display:none"></div>
   </div>
@@ -2447,6 +2466,70 @@ function repTransfer(id){
   renderRepTree();
   toast('«'+r.title+'» — в «Сегодня»');
 }
+var nodeKind='group',nodeSid='',nodePid='',nodeSidOpen=false,nodeSubOpen=true;
+function renderNodeKind(){
+  var box=document.getElementById('nodeKind');if(!box)return;
+  var h='<div class="wrads">';
+  h+='<button type="button" class="wrad'+(nodeKind==='group'?' on':'')+'" data-nkind="group"><span class="rd"></span>Группа — папка, куда складывают дела</button>';
+  h+='<button type="button" class="wrad'+(nodeKind==='item'?' on':'')+'" data-nkind="item"><span class="rd"></span>Пункт — само регулярное дело</button>';
+  box.innerHTML=h+'</div>';
+}
+function renderNodeDest(){
+  var box=document.getElementById('nodeDest');if(!box)return;
+  var h='<div class="wrads">';
+  if(nodeSid&&!nodeSidOpen){
+    var sp0=sphereById(nodeSid);
+    h+='<button type="button" class="wrad on" data-nsid="'+nodeSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
+  }else{
+    (S.spheres||[]).forEach(function(sp){
+      h+='<button type="button" class="wrad'+(nodeSid===sp.id?' on':'')+'" data-nsid="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+    });
+  }
+  box.innerHTML=h+'</div>';
+  var subs=(S.projects||[]).filter(function(p){return nodeSid&&nodeKind==='item'&&p.sid===nodeSid;});
+  var box2=document.getElementById('nodeSub');
+  if(!box2){box2=document.createElement('div');box2.id='nodeSub';box.insertAdjacentElement('afterend',box2);}
+  if(!subs.length){box2.innerHTML='';box2.style.display='none';return;}
+  var cur=nodePid?projById(nodePid):null;
+  var h2='<div class="wrads wsubs">';
+  if(cur&&!nodeSubOpen){
+    h2+='<button type="button" class="wrad on" data-npid="'+cur.id+'"><span class="rd"></span>'+esc(cur.name)+'<span class="chev">▾</span></button>';
+  }else{
+    h2+='<button type="button" class="wrad'+(nodePid?'':' on')+'" data-npid=""><span class="rd"></span>Без подгруппы</button>';
+    subs.forEach(function(p){
+      h2+='<button type="button" class="wrad'+(nodePid===p.id?' on':'')+'" data-npid="'+p.id+'"><span class="rd"></span>'+esc(p.name)+'</button>';
+    });
+  }
+  box2.innerHTML=h2+'</div>';box2.style.display='block';
+}
+function openNodeSheet(){
+  nodeKind='group';nodeSid='';nodePid='';nodeSidOpen=false;nodeSubOpen=true;
+  document.getElementById('nodeName').value='';
+  renderNodeKind();renderNodeDest();
+  document.getElementById('sheetNode').classList.add('open');
+  setTimeout(function(){try{document.getElementById('nodeName').focus();}catch(e){}},150);
+}
+function saveNode(){
+  var nm=(document.getElementById('nodeName').value||'').trim();
+  if(!nm){toast('Впиши название');return;}
+  if(nodeKind==='group'){
+    if(!nodeSid){toast('Выбери сферу');return;}
+    if((S.projects||[]).some(function(p){return (p.name||'').toLowerCase()===nm.toLowerCase()&&p.sid===nodeSid;})){toast('Такая группа уже есть');return;}
+    S.projects.push({id:'p'+uid(),name:nm,sid:nodeSid,open:false,created:Date.now(),pinDay:null,top:false});
+    save();closeAll();renderRepTree();
+    // раскроем сферу, чтобы было видно
+    repOpen[repKeySp(nodeSid)]=true;renderRepTree();
+    toast('Группа «'+nm+'» добавлена');
+  }else{
+    S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:nm,pid:(nodePid&&projById(nodePid))?nodePid:null,
+      sid:nodeSid||null,plan:0,every:(typeof repEvery==='string'?repEvery:'week'),since:todayKey(),next:todayKey(),
+      until:addDaysKey(todayKey(),365),on:true});
+    save();closeAll();
+    if(nodeSid){repOpen[repKeySp(nodeSid)]=true;if(nodePid)repOpen[repKeySub(nodeSid,nodePid)]=true;}
+    renderRepTree();
+    toast('Пункт «'+nm+'» добавлен');
+  }
+}
 var repDestOpen=true,repDestSid='',repDestPid='',repDestSubOpen=true;
 var repPlanOpen=true,repPlanBig=false;
 function repRenderDest(){
@@ -3622,6 +3705,23 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
+  if(target.id==='repNewNode'){openNodeSheet();return;}
+  if(target.id==='nodeCancel'){closeAll();return;}
+  if(target.id==='nodeSave'){saveNode();return;}
+  var nk=target.closest?target.closest('[data-nkind]'):null;
+  if(nk){nodeKind=nk.getAttribute('data-nkind');renderNodeKind();renderNodeDest();return;}
+  var nsid=target.closest?target.closest('[data-nsid]'):null;
+  if(nsid){
+    var nsv=nsid.getAttribute('data-nsid');
+    if(nsv===nodeSid&&!nodeSidOpen){nodeSidOpen=true;renderNodeDest();return;}
+    nodeSid=nsv;nodeSidOpen=false;nodePid='';renderNodeDest();return;
+  }
+  var npid=target.closest?target.closest('[data-npid]'):null;
+  if(npid){
+    var npv=npid.getAttribute('data-npid');
+    if(npv===nodePid&&npv&&!nodeSubOpen){nodeSubOpen=true;renderNodeDest();return;}
+    nodePid=npv;nodeSubOpen=false;renderNodeDest();return;
+  }
   var stray=target.closest?target.closest('.dleaf[data-radd]'):null;
   if(stray){repTransfer(stray.getAttribute('data-radd'));return;}
 

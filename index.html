@@ -500,7 +500,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v149</span></div>
+      <div class="brand">DofaMin <span class="ver">· v150</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1443,11 +1443,13 @@ function renderPermBar(){
   var perm='';
   try{perm=Notification.permission;}catch(e){}
   if(perm==='granted'){b.innerHTML='';return;}
+  // Ольга уже видела плашку — не мозолим глаза
+  if(S.permHide){b.innerHTML='';return;}
   if(perm==='denied'){
-    b.innerHTML='<div class="permbar"><div><b>Уведомления запрещены.</b> Пока запрещены, сигнал слышно только внутри приложения. Включи в Chrome: значок слева от адреса → Разрешения → Уведомления → Разрешить.</div><button id="permHelp">Как</button></div>';
+    b.innerHTML='<div class="permbar"><div><b>Уведомления запрещены.</b> Пока запрещены, сигнал слышно только внутри приложения. Включи в Chrome: значок слева от адреса → Разрешения → Уведомления → Разрешить.</div><button id="permHelp">Как</button><button id="permX" aria-label="Скрыть" style="margin-left:6px">✕</button></div>';
     return;
   }
-  b.innerHTML='<div class="permbar"><div>Чтобы сигнал был виден и слышен поверх других приложений, разреши уведомления.</div><button id="permAllow">Разрешить</button></div>';
+  b.innerHTML='<div class="permbar"><div>Чтобы сигнал был виден и слышен поверх других приложений, разреши уведомления.</div><button id="permAllow">Разрешить</button><button id="permX" aria-label="Скрыть" style="margin-left:6px">✕</button></div>';
 }
 var wake=null;
 function syncWake(){
@@ -3723,6 +3725,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='pickTop'){openPick('top');return;}
   if(target.id==='pickNew'){openProjSheet('new');return;}
   if(target.id==='pickDone'){closeAll();render();return;}
+  if(target.id==='permX'){S.permHide=true;save();renderPermBar();return;}
   if(target.id==='permAllow'){
     askNotify();
     setTimeout(renderPermBar,800);

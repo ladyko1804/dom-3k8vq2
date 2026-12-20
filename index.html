@@ -415,10 +415,11 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .tstatwrap{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .tstatwrap .tstat{margin:0;font-size:15px;line-height:1.25}
 .tstatwrap .tstat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tdatenow{color:var(--ink);min-height:100%}
-.tdnum{display:flex;align-items:flex-end;line-height:1}
-.tdnum b{line-height:.82;display:block}
-.tdwd{align-self:flex-end;line-height:1;padding-bottom:2px}
+.tdatenow{color:#3f8c94;min-height:100%}
+.tdnum b,.tdwd{color:#3f8c94}
+.tdnum{display:flex;align-items:baseline;line-height:1}
+.tdnum b{line-height:1;display:block}
+.tdwd{align-self:baseline;line-height:1;padding:0;position:relative;top:2px}
 .tbar{height:10px;border-radius:99px;background:#fff;border:1px solid #3f8c94;overflow:hidden;margin:0 0 12px}
 .tbar i{display:block;height:100%;background:var(--acc);transition:width .5s}
 #coins{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
@@ -536,7 +537,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v164</span></div>
+      <div class="brand">DofaMin <span class="ver">· v165</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>

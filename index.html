@@ -450,6 +450,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:40px}
 .icbar .sq.icempty{background:transparent;border:1.5px dashed var(--line);opacity:.65}
 .icbar .sq.icadd{background:var(--acc);color:var(--ink);border:1.5px solid var(--ink);font-size:24px;font-weight:700}
+.icbar .sq.icimp{background:#ffe3ee;color:#b53856;border:1.5px solid #f2a6c2;font-size:22px;font-weight:800}
+.icbar .sq.icimp.on{background:#ffc4dc;border-color:#b53856}
+.card.sub.imp{background:#ffe3ee!important;border-color:#f2a6c2!important}
+.card.sub.imp .ctitle{color:#8a2a4a}
 .fbar{display:flex;gap:8px;margin:8px 0 12px}
 .fbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:#3f8c94;color:#fff;border-radius:99px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;height:38px}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
@@ -523,7 +527,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v158</span></div>
+      <div class="brand">DofaMin <span class="ver">· v159</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1657,7 +1661,7 @@ function renderStats(){
 var SVALKA_URL='https://ladyko1804.github.io/inbox-7r4m2x/';
 function isSvalka(t){return t&&(t.repeatId==='rpsvalka'||/разобрать\s+свалку/i.test(t.title||''));}
 function cardNew(t){
-  var h='<div class="card sub new'+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+'" data-id="'+t.id+'">'+
+  var h='<div class="card sub new'+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+'" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
@@ -1672,7 +1676,7 @@ function cardNew(t){
 function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
   var w=Math.min(100,total>0?e/total*100:100);
-  return '<div class="card sub run'+(t.alarmed?' ringing':'')+'" id="runCard" data-id="'+t.id+'">'+
+  return '<div class="card sub run'+(t.alarmed?' ringing':'')+(t.imp?' imp':'')+'" id="runCard" data-id="'+t.id+'">'+
     '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
@@ -1763,12 +1767,12 @@ function bindRestHold(){
     document.addEventListener(ev,function(){if(restHoldTimer){clearTimeout(restHoldTimer);restHoldTimer=null;}});
   });
 }
+var impMode=false;
 function renderToday(){
   bindRestHold();
   var d=new Date();
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
-  var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;color:var(--ink)"><b style="font-weight:800">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b> <span style="font-weight:400">'+wds[d.getDay()]+'</span></span>'+
-    '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto"></span></div>';
+  var h='<div class="today" style="display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:26px;color:var(--ink)"><b style="font-weight:800">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b> <span style="font-weight:400;font-size:22px">'+wds[d.getDay()]+'</span></span></div>';
   var _st=stats();
   h+='<div class="tstat">'+_st.n+' '+plural(_st.n,'дело','дела','дел')+' · сделано '+_st.done+'</div>';
   h+='<div class="tstat tstat2">план '+fmtMin(_st.plan)+(_st.fact?' · факт '+fmtMin(_st.fact):'')+
@@ -1783,7 +1787,7 @@ function renderToday(){
      '<button class="sq rest ic" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
      '<button class="sq rest ic" id="sndBtn" title="Звук" aria-label="Звук">'+(S.sound?'🔊':'🔇')+'</button>'+
      '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
-     '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
+     '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" title="Важное дело" aria-label="Важное">!</button>'+
      '<button class="sq ic icadd" id="addToday" title="Добавить дело" aria-label="Добавить">+</button></div>';
   h+='<div class="fbar" id="tdFilters">'+
      '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
@@ -3557,6 +3561,14 @@ document.addEventListener('click',function(ev){
   var target=ev.target;
   var _ringBtn=target.closest?target.closest('[data-act="restsilence"],[data-act="restsignal"],[data-act="reststop"]'):null;
   if(alarmInt&&!(_ringBtn&&_ringBtn.getAttribute('data-act')==='restsignal'))stopRing();
+  if(impMode){
+    var ic=target.closest?target.closest('.card.sub[data-id]'):null;
+    if(ic){
+      var it=byId(ic.getAttribute('data-id'));
+      if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Важное дело':'Не важное');}
+      return;
+    }
+  }
   var btn=target.closest?target.closest('[data-act]'):null;
   if(btn){
     var act=btn.getAttribute('data-act');
@@ -3780,6 +3792,19 @@ document.addEventListener('click',function(ev){
   var mm=target.closest?target.closest('[data-mmini]'):null;
   if(mm){var q=mm.getAttribute('data-mmini').split('-');calY=parseInt(q[0],10);calM=parseInt(q[1],10);calZoom='month';render();return;}
   if(target.id==='addToday'){openAdd(null,todayKey());return;}
+  if(target.id==='impBtn'){
+    impMode=!impMode;save();render();
+    toast(impMode?'Выбери дело — сделаю важным':'Режим важного выкл');
+    return;
+  }
+  if(impMode){
+    var ic=target.closest?target.closest('.card.sub[data-id]'):null;
+    if(ic){
+      var it=byId(ic.getAttribute('data-id'));
+      if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Важное дело':'Не важное');}
+      return;
+    }
+  }
   if(target.id==='tdAdd'){
     var tdi=document.getElementById('tdTitle'),tdt=(tdi.value||'').trim();
     if(!tdt){toast('Впиши дело');return;}

@@ -468,13 +468,32 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .repmeta{margin-left:auto;font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap}
 .repchosen{margin:6px 0 2px}
 .chosenrow{display:inline-block;margin:0 6px 6px 0;padding:5px 10px;border-radius:99px;background:#fff;border:1.5px solid var(--amber);color:var(--amber);font-size:13px;font-weight:700}
+/* --- дерево в стиле Dynalist --- */
+.dtree{margin:6px 0 4px}
+.dnode{position:relative}
+.dhead{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:0}
+.dhead2{padding-left:22px}
+.dplus{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:18px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.dplus.open{background:var(--acc);border-color:var(--ink)}
+.dtitle{font-size:15px;font-weight:700;color:var(--ink)}
+.dtitle.off{opacity:.45}
+.dchildren{position:relative;padding-left:22px;margin-left:14px;border-left:2px solid var(--line)}
+.dchildren2{padding-left:20px;margin-left:12px;border-left:2px solid var(--line)}
+.dhead2{padding-left:22px;border-bottom:1px solid var(--line)}
+.dnode.hassep>.dhead{border-bottom:1px solid var(--line)}
+.drow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;cursor:pointer;color:var(--ink)}
+.drow:last-child{border-bottom:0}
+.drow.dempty{color:var(--mut);font-size:13px;font-weight:600;cursor:default}
+.dleafdot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:1.5px solid var(--ink)}
+.dleafdot.off{background:#fff;opacity:.6}
+.dleaf .dtitle{font-size:15px;font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v141</span></div>
+      <div class="brand">DofaMin <span class="ver">· v142</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2281,55 +2300,85 @@ function rollRepeats(){
   });
   if(changed)save();
 }
-var repSid='',repSubOpen=true,repItemsOpen=true,repPid='',repAddOpen=true;
+/* Дерево регулярных дел в стиле Dynalist: сфера (+) -> подгруппы (+) -> дела внутри, с линиями */
+var repOpen={};           // ключи раскрытых узлов: 'sp:s1', 'sub:s1:p-home', 'sp:none'
+function repKeySp(sid){return 'sp:'+(sid||'none');}
+function repKeySub(sid,pid){return 'sub:'+(sid||'none')+':'+(pid||'');}
+function repIsOpen(k){return !!repOpen[k];}
+function repToggle(k){repOpen[k]=!repOpen[k];}
+function repNodeSid(r){return r.sid||'';}
+function repNodePid(r){return r.pid||'';}
+
 function renderRepTree(){
-  var boxS=document.getElementById('repSph');if(!boxS)return;
-  var h='<div class="wrads">';
-  if(repSid&&!repSubOpen){
-    var sp0=sphereById(repSid);
-    h+='<button type="button" class="wrad on" data-rsid="'+repSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
-  }else{
-    h+='<button type="button" class="wrad'+(!repSid?' on':'')+'" data-rsid=""><span class="rd"></span>Без сферы</button>';
-    (S.spheres||[]).forEach(function(sp){
-      h+='<button type="button" class="wrad'+(repSid===sp.id?' on':'')+'" data-rsid="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
-    });
+  var box=document.getElementById('repSph');
+  if(!box){box=document.createElement('div');box.id='repSph';document.getElementById('repItems').parentNode.insertBefore(box,document.getElementById('repItems'));}
+  var old2=document.getElementById('repSub');if(old2){old2.style.display='none';old2.innerHTML='';}
+  var boxI=document.getElementById('repItems');if(boxI)boxI.style.display='none';
+  box.style.display='block';
+
+  function plusBtn(key){
+    var open=repIsOpen(key);
+    return '<button type="button" class="dplus'+(open?' open':'')+'" data-dtoggle="'+key+'" aria-label="Раскрыть">'+(open?'−':'+')+'</button>';
   }
-  boxS.innerHTML=h+'</div>';
-  var subs=(S.projects||[]).filter(function(p){return repSid&&p.sid===repSid;});
-  var boxU=document.getElementById('repSub');
-  if(boxU){
-    if(subs.length&&repSid){
-      var curU=repPid?projById(repPid):null;
-      var h2='<div class="wrads wsubs">';
-      if(curU&&!repItemsOpen){
-        h2+='<button type="button" class="wrad on" data-rpid="'+curU.id+'"><span class="rd"></span>'+esc(curU.name)+'<span class="chev">▾</span></button>';
-      }else{
-        h2+='<button type="button" class="wrad'+(repPid?'':' on')+'" data-rpid=""><span class="rd"></span>Без подгруппы</button>';
-        subs.forEach(function(p){
-          h2+='<button type="button" class="wrad'+(repPid===p.id?' on':'')+'" data-rpid="'+p.id+'"><span class="rd"></span>'+esc(p.name)+'</button>';
-        });
-      }
-      h2+='</div>';
-      boxU.innerHTML=h2;boxU.style.display='block';
-    }else{boxU.innerHTML='';boxU.style.display='none';}
+  function rowTitle(text, extra, on){
+    return '<span class="dtitle'+(on?' on':'')+'">'+esc(text)+'</span>'+(extra?'<span class="repmeta">'+extra+'</span>':'');
   }
-  var boxI=document.getElementById('repItems');
-  if(boxI){
-    if(!repSid){boxI.innerHTML='<div class="pempty">Выбери сферу, чтобы увидеть её регулярные дела</div>';renderChosenReps();return;}
-    var arr=(S.repeats||[]).filter(function(r){
-      if((r.sid||'')!==repSid)return false;
-      if(repPid&&(r.pid||'')!==repPid)return false;
-      if(!repPid&&subs.length&&(r.pid||'')!=='' && false)return false;
+  function itemsFor(sid,pid){
+    return (S.repeats||[]).filter(function(r){
+      if((r.sid||'')!==(sid||''))return false;
+      if((r.pid||'')!==(pid||''))return false;
       return true;
     });
-    if(!arr.length){boxI.innerHTML='<div class="pempty">В этой сфере пока нет регулярных дел</div>';}
-    else{
-      boxI.innerHTML='<div class="wrads">'+arr.map(function(r){
-        return '<button type="button" class="wrad'+(r.on?'':' off')+'" data-radd="'+r.id+'"><span class="rd"></span>'+esc(r.title)+
-          '<span class="repmeta">'+repEveryLabel(r.every)+(r.at?' · '+esc(r.at):'')+'</span></button>';
-      }).join('')+'</div>';
-    }
   }
+  function itemsHtml(sid,pid,cls){
+    var arr=itemsFor(sid,pid);
+    if(!arr.length)return '<div class="drow dempty">дел нет</div>';
+    return arr.map(function(r){
+      return '<button type="button" class="drow dleaf'+cls+'" data-radd="'+r.id+'">'+
+        '<span class="dleafdot'+(r.on?'':' off')+'"></span>'+
+        '<span class="dtitle'+(r.on?'':' off')+'">'+esc(r.title)+'</span>'+
+        '<span class="repmeta">'+repEveryLabel(r.every)+(r.at?' · '+esc(r.at):'')+'</span></button>';
+    }).join('');
+  }
+
+  var h='<div class="dtree">';
+
+  // «Без сферы» — только если есть дела без сферы
+  var noSphere=(S.repeats||[]).filter(function(r){return !r.sid;});
+  if(noSphere.length){
+    var k=repKeySp('none');
+    h+='<div class="dnode">';
+    h+='<div class="dhead">'+plusBtn(k)+rowTitle('Без сферы', noSphere.length+' шт')+'</div>';
+    if(repIsOpen(k))h+='<div class="dchildren">'+itemsHtml('',null,'')+'</div>';
+    h+='</div>';
+  }
+
+  (S.spheres||[]).forEach(function(sp){
+    var k=repKeySp(sp.id);
+    var subs=(S.projects||[]).filter(function(p){return p.sid===sp.id;});
+    var own=itemsFor(sp.id,'');
+    var total=own.length;
+    subs.forEach(function(p){total+=itemsFor(sp.id,p.id).length;});
+    h+='<div class="dnode">';
+    h+='<div class="dhead">'+plusBtn(k)+rowTitle(sp.name, total?total+' шт':'')+'</div>';
+    if(repIsOpen(k)){
+      h+='<div class="dchildren">';
+      subs.forEach(function(p){
+        var k2=repKeySub(sp.id,p.id);
+        var n=itemsFor(sp.id,p.id).length;
+        h+='<div class="dnode dsub">';
+        h+='<div class="dhead dhead2">'+plusBtn(k2)+rowTitle(p.name, n?n+' шт':'')+'</div>';
+        if(repIsOpen(k2))h+='<div class="dchildren dchildren2">'+itemsHtml(sp.id,p.id,'')+'</div>';
+        h+='</div>';
+      });
+      if(own.length)h+=itemsHtml(sp.id,'','');
+      if(!own.length&&!subs.length)h+='<div class="drow dempty">регулярных дел нет</div>';
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+  box.innerHTML=h;
   renderChosenReps();
 }
 function renderChosenReps(){
@@ -3487,20 +3536,9 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
-  var rsid=target.closest?target.closest('[data-rsid]'):null;
-  if(rsid){
-    var sv=rsid.getAttribute('data-rsid');
-    if(sv===repSid&&repSid&&!repSubOpen){repSubOpen=true;renderRepTree();return;}
-    repSid=sv;repSubOpen=false;repPid='';
-    if(!repSid)repSubOpen=true;
-    renderRepTree();return;
-  }
-  var rpid=target.closest?target.closest('[data-rpid]'):null;
-  if(rpid){
-    var pv=rpid.getAttribute('data-rpid');
-    if(pv===repPid&&pv&&!repItemsOpen){repItemsOpen=true;renderRepTree();return;}
-    repPid=pv;repItemsOpen=false;renderRepTree();return;
-  }
+  var dtog=target.closest?target.closest('[data-dtoggle]'):null;
+  if(dtog){repToggle(dtog.getAttribute('data-dtoggle'));renderRepTree();return;}
+
   var radd=target.closest?target.closest('[data-radd]'):null;
   if(radd){repTransfer(radd.getAttribute('data-radd'));return;}
   if(target.id==='repAdd'){

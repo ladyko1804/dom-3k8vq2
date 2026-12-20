@@ -260,6 +260,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .card.sub .ctitle{font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.sub .cmeta2{font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.sub .why{font-size:12px;color:var(--mut);margin-top:2px;white-space:normal}
+.rd.pz{width:34px;height:34px;font-size:12px;opacity:.85}
 .rd{flex:0 0 42px;width:42px;height:42px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;
   background:#3f7fa6;color:#fff;box-shadow:0 2px 6px rgba(63,127,166,.28)}
 .card.sub.run{background:#fff6cd;border-color:#e8c56a}
@@ -461,6 +462,11 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar .sq.icimp{background:#ffe3ee;color:#b53856;border:1.5px solid #f2a6c2;font-size:22px;font-weight:800}
 .icbar .sq.icimp.on{background:#ffc4dc;border-color:#b53856}
 .card.sub.imp{background:#ffe3ee!important;border-color:#f2a6c2!important}
+.card.sub.pause{background:#eef7f6;border-style:dashed}
+.card.sub.pause .cmeta2{color:#3f8c94;font-weight:700}
+.ptime2{color:#3f8c94;font-size:15px;font-weight:700}
+.pmt{font-family:'DofaDigits',Georgia,serif;font-weight:400}
+.pms{font-weight:300;font-size:12px;opacity:.8}
 .card.sub.imp .ctitle{color:#8a2a4a}
 .fbar{display:flex;gap:8px;margin:8px 0 12px}
 .fbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:#3f8c94;color:#fff;border-radius:99px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;height:38px}
@@ -1686,15 +1692,28 @@ function cardNew(t){
     '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
-    '<div class="cplan" data-act="plan">'+(t.plan?(t.plan+' мин'):'')+'</div>'+
+    '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
     '</div>';
   return h;
+}
+function cardPause(t){
+  var e=el(t);
+  return '<div class="card sub pause'+((t.imp)?' imp':'')+'" data-id="'+t.id+'">'+
+    '<button class="rd" data-act="start" aria-label="Продолжить" title="Продолжить">'+
+    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
+    '<div class="cbody" data-act="open">'+
+    '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · пауза</div>'+
+    '</div>'+
+    '<div class="cplan"><span class="ptime2">'+fmtMinShort(e/60000)+'</span></div>'+
+    '</div>';
 }
 function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
   var w=Math.min(100,total>0?e/total*100:100);
   return '<div class="card sub run'+(t.alarmed?' ringing':'')+(t.imp?' imp':'')+'" id="runCard" data-id="'+t.id+'">'+
     '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
+    '<button class="rd pz" data-act="pause" aria-label="Пауза" title="Пауза"><span style="font-size:14px;line-height:1;letter-spacing:-1px">❚❚</span></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
@@ -1745,6 +1764,7 @@ function renderProject(p){
     if(!list.length)h+='<div class="pempty">Пока нет дел</div>';
     list.forEach(function(t){
       if(t.state==='run')h+=cardRun(t);
+      else if(t.state==='pause')h+=cardPause(t);
       else if(t.state==='done')h+=cardDone(t);
       else h+=cardNew(t);
     });
@@ -1847,6 +1867,7 @@ function renderToday(){
   if(!list.length)h+='<div class="pempty" style="padding:0 2px 10px">'+(todayFilter?'Таких дел нет':'Пока пусто — нажми «+»')+'</div>';
   list.forEach(function(t){
     if(t.state==='run')h+=cardRun(t);
+    else if(t.state==='pause')h+=cardPause(t);
     else h+=cardNew(t);
   });
   if(doneList.length){

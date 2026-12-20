@@ -446,6 +446,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wsubs .wrad .rd{flex:0 0 20px;width:20px;height:20px}
 .card.sub.pay .ctitle,.card.sub.pay .cmeta2{color:var(--red)}
 .wkt .payitem{color:var(--red);font-weight:700}
+.icbar{display:flex;gap:6px;margin:8px 0 2px}
+.icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:40px}
+.icbar .sq.icempty{background:transparent;border:1.5px dashed var(--line);opacity:.65}
 .fbar{display:flex;gap:8px;margin:8px 0 12px}
 .fbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:#3f8c94;color:#fff;border-radius:99px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;height:38px}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
@@ -519,7 +522,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v156</span></div>
+      <div class="brand">DofaMin <span class="ver">· v157</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1765,10 +1768,6 @@ function renderToday(){
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
   var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;color:var(--ink)"><b style="font-weight:800">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b> <span style="font-weight:400">'+wds[d.getDay()]+'</span></span>'+
     '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">'+
-    '<button class="sq rest" id="srchBtn" title="Поиск" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
-    '<button class="sq rest" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
-    '<button class="sq rest" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
-    '<button class="sq rest" id="sndBtn" title="Звук" aria-label="Звук">🔊</button>'+
     '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
     '</span></div>';
   var _st=stats();
@@ -1779,6 +1778,14 @@ function renderToday(){
   var rst=activeRest();
   if(rst)h+=cardRest(rst);
   else if(restRingingId())h+=restDoneCard();
+  h+='<div class="icbar" id="icBar">'+
+     '<button class="sq rest ic" id="srchBtn" title="Поиск" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
+     '<button class="sq rest ic" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
+     '<button class="sq rest ic" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
+     '<button class="sq rest ic" id="sndBtn" title="Звук" aria-label="Звук">'+(S.sound?'🔊':'🔇')+'</button>'+
+     '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
+     '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
+     '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button></div>';
   h+='<div class="fbar" id="tdFilters">'+
      '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
      '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+

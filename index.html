@@ -504,7 +504,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v152</span></div>
+      <div class="brand">DofaMin <span class="ver">· v153</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2426,25 +2426,27 @@ function renderRepTree(){
     h+='<button type="button" class="drow dhead" data-dtoggle="'+k+'">'+mark(repIsOpen(k))+'<span class="dtitle">'+esc(sp.name)+'</span>'+sign(repIsOpen(k))+'</button>';
     if(repIsOpen(k)){
       h+='<div class="dchildren">';
-      subs.forEach(function(p){
-        var k2=repKeySub(sp.id,p.id);
-        if(p.isNew||p.id===repEditProjId){
-          h+='<div class="dnode dsub"><div class="dhead dhead2"><span class="dfolder open"></span>'+
-             '<input class="dinline" id="repInlineP" value="'+esc(p.name||'')+'" placeholder="Название группы…" autocomplete="off"></div></div>';
-        }else{
-          h+='<div class="dnode dsub">';
-          h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'"><span class="dfolder open"></span><span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
-          if(repIsOpen(k2))h+=childrenHtml(sp.id,p.id,2);
-          h+='</div>';
-        }
+      var newSubs=(S.projects||[]).filter(function(p){return p.isNew&&p.sid===sp.id;});
+      newSubs.forEach(function(p){
+        h+='<div class="dnode dsub"><div class="dhead dhead2"><span class="dfolder open"></span>'+
+           '<input class="dinline" id="repInlineP" value="'+esc(p.name||'')+'" placeholder="Название группы…" autocomplete="off"></div></div>';
       });
-      // inline-новый пункт уровня сферы
-      var newOwn=(S.repeats||[]).filter(function(r){return r.isNew&&(r.sid||'')===sp.id;});
+      subs.filter(function(p){return !p.isNew;}).forEach(function(p){
+        var k2=repKeySub(sp.id,p.id);
+        h+='<div class="dnode dsub">';
+        h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'"><span class="dfolder open"></span><span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
+        if(repIsOpen(k2)){
+          var kids=itemsFor(sp.id,p.id);
+          if(kids.length)h+='<div class="dchildren dchildren2">'+kids.map(function(x){
+            return '<div class="dleaf" data-radd="'+x.id+'"><span class="dleafdot"></span><span class="dleaftext">'+esc(x.title)+' : '+repEveryLabel(x.every)+'</span></div>';
+          }).join('')+'</div>';
+          h+='<div class="dchildren dchildren2"><button type="button" class="daddline" data-newrep2="'+sp.id+'|'+p.id+'">+ пункт в «'+esc(p.name)+'»</button></div>';
+        }
+        h+='</div>';
+      });
+      var newOwn=(S.repeats||[]).filter(function(r){return r.isNew&&(r.sid||'')===sp.id&&!(r.pid||'');});
       newOwn.forEach(function(r){h+=leafHtml(r);});
-      if(own.length)h+=own.map(leafHtml).join('');
-      h+='<button type="button" class="daddline" data-newrep="'+sp.id+'">+ пункт в «'+esc(sp.name)+'»</button>';
       h+='<button type="button" class="daddline" data-newgrp="'+sp.id+'">+ группа в «'+esc(sp.name)+'»</button>';
-      if(!own.length&&!subs.length)h+='<div class="drow dempty">регулярных дел нет</div>';
       h+='</div>';
     }
     h+='</div>';
@@ -4134,6 +4136,8 @@ document.addEventListener('click',function(ev){
   if(nr){ev.preventDefault();addBlankRepeat(nr.getAttribute('data-newrep'),null);return;}
   var ng=tg.closest?tg.closest('[data-newgrp]'):null;
   if(ng){ev.preventDefault();addBlankProject(ng.getAttribute('data-newgrp'));return;}
+  var nr2=tg.closest?tg.closest('[data-newrep2]'):null;
+  if(nr2){ev.preventDefault();var pr=nr2.getAttribute('data-newrep2').split('|');addBlankRepeat(pr[0],pr[1]);return;}
   var mv=tg.closest?tg.closest('[data-rmove]'):null;
   if(mv){ev.preventDefault();var vv=mv.getAttribute('data-rmove').split(':');moveNode(vv[0],parseInt(vv[1],10));return;}
 },true);

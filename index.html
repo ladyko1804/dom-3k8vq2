@@ -519,7 +519,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v154</span></div>
+      <div class="brand">DofaMin <span class="ver">· v155</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2388,33 +2388,16 @@ function renderRepTree(){
   var boxI=document.getElementById('repItems');if(boxI)boxI.style.display='none';
   var old2=document.getElementById('repSub');if(old2){old2.style.display='none';old2.innerHTML='';}
   function rowR(r){
-    var t=esc(r.title);
-    var f=repFreqShort(r.every);
-    var tm=(r.plan?(fmtPlan(r.plan)):(r.at?r.at:''));
-    return '<div class="approw'+(r.on?'':' off')+'" data-radd="'+r.id+'">'+
-      '<span class="appcell appname">'+t+'</span>'+
-      '<span class="appcell appfreq">'+esc(f)+'</span>'+
-      '<span class="appcell apptime">'+esc(tm)+'</span></div>';
+    return '';
   }
-  function table(rows){return '<div class="apptable">'+rows.join('')+'</div>';}
+  function table(rows){return '';}
   var h='';
-  var noSphere=(S.repeats||[]).filter(function(r){return !r.sid;});
-  if(noSphere.length){
-    h+='<div class="appsec"><div class="appsecname">Без сферы</div>'+table(noSphere.map(rowR))+'</div>';
-  }
   (S.spheres||[]).forEach(function(sp){
     var subs=(S.projects||[]).filter(function(p){return p.sid===sp.id&&!p.isNew;});
-    var own=(S.repeats||[]).filter(function(r){return (r.sid||'')===sp.id&&!(r.pid||'');});
-    var total=own.length;
-    subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
     h+='<div class="appsec">';
-    h+='<div class="appsecname">'+esc(sp.name)+(total?(' <span class="appcount">'+total+'</span>'):'')+'</div>';
-    if(own.length)h+=table(own.map(rowR));
+    h+='<div class="appsecname">'+esc(sp.name)+'</div>';
     subs.forEach(function(p){
-      var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});
-      h+='<div class="appgroup"><div class="appgroupname">'+esc(p.name)+'</div>';
-      if(kids.length)h+=table(kids.map(rowR));
-      h+='</div>';
+      h+='<div class="appgroup"><div class="appgroupname">'+esc(p.name)+'</div></div>';
     });
     h+='</div>';
   });

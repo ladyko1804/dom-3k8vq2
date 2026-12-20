@@ -536,7 +536,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v163</span></div>
+      <div class="brand">DofaMin <span class="ver">· v164</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1802,7 +1802,7 @@ function renderToday(){
       '<div class="tstat tstat2">t дела: '+fmtMinShort(_st.fact||0)+' / '+fmtMinShort(_st.plan)+'</div>'+
       '<div class="tstat tstat2">t отдых: '+fmtMinShort(Math.round(_rst))+' / '+fmtMinShort(_rplan)+'</div>'+
     '</div>'+
-    '<div class="tdatenow" style="flex:0 0 auto;white-space:nowrap;text-align:right;line-height:1;display:flex;align-items:flex-end;align-self:stretch;justify-content:flex-end"><span class="tdnum"><b style="font-weight:800;font-size:38px">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b><span class="tdwd" style="font-weight:300;font-size:20px;margin-left:6px">'+wds[d.getDay()]+'</span></span></div>'+
+    '<div class="tdatenow" style="flex:0 0 auto;white-space:nowrap;text-align:right;line-height:1;display:flex;align-items:flex-end;align-self:stretch;justify-content:flex-end"><span class="tdnum"><b style="font-weight:800;font-size:52px">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b><span class="tdwd" style="font-weight:300;font-size:22px;margin-left:4px">'+wds[d.getDay()]+'</span></span></div>'+
   '</div>';
   h+='<div class="tbar"><i style="width:'+(_st.n?Math.round(_st.done/_st.n*100):0)+'%"></i></div>';
   var rst=activeRest();

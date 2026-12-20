@@ -474,6 +474,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dhead{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:9px 0;font:inherit;cursor:pointer;color:var(--ink)}
 .dhead2{padding-left:0}
 .dmark{flex:0 0 14px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:transparent;box-sizing:border-box}
+.dfolder{flex:0 0 15px;width:15px;height:15px;border-radius:50%;border:2px solid var(--mut);background:transparent;box-sizing:border-box}
+.dfolder.open{border-color:var(--ink);background:radial-gradient(circle,var(--ink) 0 4px,transparent 5px)}
 .dmark.open{border-color:var(--ink);background:var(--ink)}
 .dtitle{font-size:16px;font-weight:700;color:var(--ink);flex:1 1 auto}
 .dsign{margin-left:auto;flex:0 0 18px;width:18px;text-align:center;font-size:20px;font-weight:700;color:var(--mut)}
@@ -486,6 +488,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dleafdot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:var(--ink);border:0}
 .dleafdot.off{background:transparent;border:2px solid var(--line)}
 .dleaftext{font-size:15px;font-weight:600;color:var(--ink);line-height:1.25}
+.dleaf.dplain .dleaftext{font-weight:700}
 .dleaftext.off{opacity:.45}
 </style>
 </head>
@@ -493,7 +496,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v145</span></div>
+      <div class="brand">DofaMin <span class="ver">· v146</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1041,6 +1044,13 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<24){
+    (o.repeats||[]).forEach(function(r){
+      if(/свалк/i.test(r.title||'')){r.sid='s1';r.pid=null;}
+    });
+    o.v=24;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<23){
@@ -2340,7 +2350,8 @@ function renderRepTree(){
     return '<span class="dsign">'+(open?'−':'+')+'</span>';
   }
   function leafHtml(r){
-    return '<div class="dleaf" data-radd="'+r.id+'">'+
+    var plain=!(r.pid||'');
+    return '<div class="dleaf'+(plain?' dplain':'')+'" data-radd="'+r.id+'">'+
       '<span class="dleafdot'+(r.on?'':' off')+'"></span>'+
       '<span class="dleaftext'+(r.on?'':' off')+'">'+esc(r.title)+' : '+repEveryLabel(r.every)+(r.at?' · '+esc(r.at):'')+'</span>'+
       '</div>';
@@ -2377,11 +2388,11 @@ function renderRepTree(){
       subs.forEach(function(p){
         var k2=repKeySub(sp.id,p.id);
         h+='<div class="dnode dsub">';
-        h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'">'+mark(repIsOpen(k2))+'<span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
+        h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'"><span class="dfolder'+(repIsOpen(k2)?' open':'')+'"></span><span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
         if(repIsOpen(k2))h+=childrenHtml(sp.id,p.id,2);
         h+='</div>';
       });
-      if(own.length)h+='<div class="dchildren dchildren2">'+own.map(leafHtml).join('')+'</div>';
+      if(own.length)h+='<div class="dchildren">'+own.map(leafHtml).join('')+'</div>';
       if(!own.length&&!subs.length)h+='<div class="drow dempty">регулярных дел нет</div>';
       h+='</div>';
     }

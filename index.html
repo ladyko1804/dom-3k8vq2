@@ -493,7 +493,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v142</span></div>
+      <div class="brand">DofaMin <span class="ver">· v143</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -703,6 +703,16 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <div id="repChosen" class="repchosen"></div>
     <label>Новое регулярное дело</label>
     <input type="text" id="repTitle" placeholder="Например: Помыть пол" autocomplete="off">
+    <label>Куда: сфера и группа</label>
+    <div id="repDest"></div>
+    <label>Сколько минут на это даю</label>
+    <div id="repPlanBox"></div>
+    <div id="repHM" style="display:none;gap:10px;margin:8px 0">
+      <div style="flex:1"><label>Часы</label><input type="number" id="repH" inputmode="numeric" min="0" max="24" placeholder="0"></div>
+      <div style="flex:1"><label>Минуты</label><input type="number" id="repM" inputmode="numeric" min="0" max="59" placeholder="0"></div>
+    </div>
+    <input type="hidden" id="repPlan" value="">
+    <label>Как часто</label>
     <div id="repEvery"></div>
     <div class="sheet-actions"><button class="btn solid" id="repAdd">Добавить</button></div>
     <div class="sheet-actions"><button class="btn ghost" id="repClose">Закрыть</button></div>
@@ -2413,6 +2423,56 @@ function repTransfer(id){
   renderChosenReps();
   toast('«'+r.title+'» — в «Сегодня»');
 }
+var repDestOpen=true,repDestSid='',repDestPid='',repDestSubOpen=true;
+var repPlanOpen=true,repPlanBig=false;
+function repRenderDest(){
+  var box=document.getElementById('repDest');if(!box)return;
+  var h='<div class="wrads">';
+  if(repDestSid&&!repDestOpen){
+    var sp0=sphereById(repDestSid);
+    h+='<button type="button" class="wrad on" data-rdest="sid:'+repDestSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
+  }else{
+    (S.spheres||[]).forEach(function(sp){
+      h+='<button type="button" class="wrad'+(repDestSid===sp.id?' on':'')+'" data-rdest="sid:'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+    });
+  }
+  box.innerHTML=h+'</div>';
+  var subs=(S.projects||[]).filter(function(p){return repDestSid&&p.sid===repDestSid;});
+  var box2=document.getElementById('repDestSub');
+  if(!box2){
+    box2=document.createElement('div');box2.id='repDestSub';box.insertAdjacentElement('afterend',box2);
+  }
+  if(!subs.length||!repDestSid){box2.innerHTML='';box2.style.display='none';return;}
+  var cur=repDestPid?projById(repDestPid):null;
+  var h2='<div class="wrads wsubs">';
+  if(cur&&!repDestSubOpen){
+    h2+='<button type="button" class="wrad on" data-rdest="sub:'+cur.id+'"><span class="rd"></span>'+esc(cur.name)+'<span class="chev">▾</span></button>';
+  }else{
+    h2+='<button type="button" class="wrad'+(repDestPid?'':' on')+'" data-rdest="sub:"><span class="rd"></span>Без подгруппы</button>';
+    subs.forEach(function(p){
+      h2+='<button type="button" class="wrad'+(repDestPid===p.id?' on':'')+'" data-rdest="sub:'+p.id+'"><span class="rd"></span>'+esc(p.name)+'</button>';
+    });
+  }
+  h2+='</div>';
+  box2.innerHTML=h2;box2.style.display='block';
+}
+function repRenderPlan(){
+  var box=document.getElementById('repPlanBox');if(!box)return;
+  var v=parseInt(document.getElementById('repPlan').value,10)||0;
+  var mins=[1,5,10,15,20,30,45,60];
+  var h='<div class="wrads">';
+  if(!repPlanOpen){
+    h+='<button type="button" class="wrad on" data-rplan="'+v+'"><span class="rd"></span>'+fmtPlan(v)+'<span class="chev">▾</span></button>';
+  }else{
+    mins.forEach(function(m){
+      h+='<button type="button" class="wrad'+(v===m?' on':'')+'" data-rplan="'+m+'"><span class="rd"></span>'+m+' мин</button>';
+    });
+    h+='<button type="button" class="wrad'+(v>60?' on':'')+'" data-rplan="big"><span class="rd"></span>больше 1 часа</button>';
+    h+='<button type="button" class="wrad'+(v?'':' on')+'" data-rplan="0"><span class="rd"></span>без времени</button>';
+  }
+  box.innerHTML=h+'</div>';
+  var hm=document.getElementById('repHM');if(hm)hm.style.display=repPlanBig?'flex':'none';
+}
 var repEveryOpen=true;
 function renderRepEvery(){
   var box=document.getElementById('repEvery');if(!box)return;
@@ -2430,9 +2490,11 @@ function renderRepEvery(){
 function openRep(){
   if(typeof _repChosen==='undefined'||!Array.isArray(_repChosen))_repChosen=[];
   clearRepChosen();
-  repEveryOpen=true;
+  repEveryOpen=true;repDestOpen=true;repDestSubOpen=true;repPlanOpen=true;repPlanBig=false;
+  document.getElementById('repPlan').value='';
+  document.getElementById('repH').value='';document.getElementById('repM').value='';
   document.getElementById('sheetRep').classList.add('open');
-  renderRepTree();renderRepList();renderRepEvery();
+  renderRepTree();renderRepList();renderRepEvery();repRenderDest();repRenderPlan();
 }
 function renderRepList(){
   var el=document.getElementById('repList');
@@ -3544,11 +3606,43 @@ document.addEventListener('click',function(ev){
   if(target.id==='repAdd'){
     var ri=document.getElementById('repTitle'),rt=(ri.value||'').trim();
     if(!rt){toast('Впиши название');return;}
-    S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:rt,pid:guessPid(rt),sid:null,plan:0,
+    var pln=parseInt(document.getElementById('repPlan').value,10)||0;
+    S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:rt,
+      pid:(repDestPid&&projById(repDestPid))?repDestPid:null,
+      sid:repDestSid||null,plan:pln,
       every:(typeof repEvery==='string'?repEvery:'week'),since:todayKey(),next:todayKey(),
-      until:addDaysKey(todayKey(),90),on:true});
-    save();ri.value='';rollRepeats();render();renderRepList();toast('Регулярное дело добавлено');
+      until:addDaysKey(todayKey(),365),on:true});
+    save();ri.value='';rollRepeats();render();renderRepTree();toast('Регулярное дело добавлено');
     return;
+  }
+  var rd=target.closest?target.closest('[data-rdest]'):null;
+  if(rd){
+    var rv=rd.getAttribute('data-rdest');
+    if(rv.indexOf('sid:')===0){
+      var sv2=rv.slice(4);
+      if(sv2===repDestSid&&!repDestOpen){repDestOpen=true;repRenderDest();return;}
+      repDestSid=sv2;repDestOpen=false;repDestPid='';repDestSubOpen=true;
+      repRenderDest();return;
+    }
+    if(rv.indexOf('sub:')===0){
+      var pv2=rv.slice(4);
+      if(pv2===repDestPid&&pv2&&!repDestSubOpen){repDestSubOpen=true;repRenderDest();return;}
+      repDestPid=pv2;repDestSubOpen=false;repRenderDest();return;
+    }
+  }
+  var rpl=target.closest?target.closest('[data-rplan]'):null;
+  if(rpl){
+    var rpv=rpl.getAttribute('data-rplan');
+    if(rpv==='big'){repPlanBig=true;repPlanOpen=true;repRenderPlan();
+      var hh0=parseInt(document.getElementById('repH').value,10)||0,mm0=parseInt(document.getElementById('repM').value,10)||0;
+      if(hh0||mm0)document.getElementById('repPlan').value=hh0*60+mm0;
+      return;}
+    var num=parseInt(rpv,10)||0;
+    var curp=parseInt(document.getElementById('repPlan').value,10)||0;
+    if(num===curp&&!repPlanOpen){repPlanOpen=true;repRenderPlan();return;}
+    repPlanBig=false;
+    document.getElementById('repPlan').value=num||'';
+    repPlanOpen=false;repRenderPlan();return;
   }
   var ev=target.closest?target.closest('[data-every]'):null;
   if(ev){
@@ -3746,6 +3840,11 @@ document.addEventListener('click',function(ev){
 });
 document.addEventListener('input',function(ev){
   if(ev.target&&ev.target.id==='srchIn'){renderSearch();return;}
+  if(ev.target&&(ev.target.id==='repH'||ev.target.id==='repM')){
+    var rrh=parseInt(document.getElementById('repH').value,10)||0,rrm=parseInt(document.getElementById('repM').value,10)||0;
+    document.getElementById('repPlan').value=(rrh*60+rrm)||'';
+    repRenderPlan();
+  }
   if(ev.target&&(ev.target.id==='aH'||ev.target.id==='aM')){
     var ahh=parseInt(document.getElementById('aH').value,10)||0,amm=parseInt(document.getElementById('aM').value,10)||0;
     document.getElementById('aPlan').value=(ahh*60+amm)||'';

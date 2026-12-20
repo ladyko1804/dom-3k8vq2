@@ -494,6 +494,21 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dleaf.picked .dleaftext{color:var(--ink);font-weight:800}
 .dleaf.picked{background:linear-gradient(90deg,rgba(150,227,9,.28),rgba(150,227,9,.05));border-radius:10px;padding-left:4px}
 .dleaftext.off{opacity:.45}
+.applisthead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;font-weight:800;color:var(--ink);cursor:pointer;margin:6px 0 8px}
+.applisthead #appListSign{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--acc);border:1.5px solid var(--ink);font-size:17px;font-weight:800}
+.apptable{width:100%;margin:2px 0 8px}
+.approw{display:flex;align-items:baseline;gap:8px;padding:6px 0;border:0;border-bottom:1px solid rgba(14,142,151,.18);cursor:pointer}
+.approw:last-child{border-bottom:0}
+.approw.off{opacity:.45}
+.appcell{font-size:14px;color:var(--ink)}
+.appname{flex:1 1 auto;min-width:0;font-weight:700}
+.appfreq{flex:0 0 auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.apptime{flex:0 0 62px;text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
+.appsec{margin:8px 0 12px}
+.appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px}
+.appcount{font-size:12px;font-weight:700;color:var(--mut);margin-left:6px}
+.appgroup{margin-left:22px;padding-left:12px;border-left:2px solid var(--line)}
+.appgroupname{font-size:15px;font-weight:800;color:var(--ink);margin:6px 0 2px}
 .dinline{flex:1 1 auto;min-width:0;border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:2px 0;outline:0}
 .daddline{display:block;width:100%;text-align:left;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:6px 0 2px;cursor:pointer}
 .dmove{display:inline-flex;gap:4px;margin-left:auto}
@@ -504,7 +519,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v153</span></div>
+      <div class="brand">DofaMin <span class="ver">· v154</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -723,29 +738,34 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <div class="sheet" id="sheetRep">
   <div class="sheet-in">
     <h2>🔁 Регулярные дела</h2>
-    <div class="sub-title">Выбери сферу → подгруппу → пункт. Нажал «Добавить» — дело ушло в «Сегодня», окно остаётся: можно добавить ещё.</div>
-    <div id="repSph"></div>
-    <div id="repSub" style="display:none"></div>
-    <div id="repItems"></div>
-    <div id="repChosen" class="repchosen"></div>
-    <label>Новое регулярное дело</label>
-    <input type="text" id="repTitle" placeholder="Например: Помыть пол" autocomplete="off">
-    <label>Куда: сфера и группа</label>
+    <button type="button" class="applisthead" id="appListHead"><span id="appListSign">+</span> Утвержденный список</button>
+    <div id="appListBox" style="display:none">
+      <div class="sub-title" style="margin:4px 0 8px">Дело · периодичность · время</div>
+      <div id="repSph"></div>
+    </div>
+    <label style="margin-top:16px">Добавить:</label>
+    <input type="text" id="repTitle" placeholder="Название дела" autocomplete="off">
+    <label>Сфера</label>
     <div id="repDest"></div>
-    <label>Сколько минут на это даю</label>
+    <label>Группа</label>
+    <div id="repDestSub"></div>
+    <label>Периодичность</label>
+    <div id="repEvery"></div>
+    <label>Время</label>
     <div id="repPlanBox"></div>
     <div id="repHM" style="display:none;gap:10px;margin:8px 0">
       <div style="flex:1"><label>Часы</label><input type="number" id="repH" inputmode="numeric" min="0" max="24" placeholder="0"></div>
       <div style="flex:1"><label>Минуты</label><input type="number" id="repM" inputmode="numeric" min="0" max="59" placeholder="0"></div>
     </div>
     <input type="hidden" id="repPlan" value="">
-    <label>Как часто</label>
-    <div id="repEvery"></div>
     <div class="sheet-actions">
       <button class="btn solid" id="repAdd">Добавить</button>
-      <button class="btn ghost" id="repNewNode">＋ пункт/группа</button>
     </div>
     <div class="sheet-actions"><button class="btn ghost" id="repClose">Закрыть</button></div>
+    <div class="sheet-actions"><button class="btn ghost" id="repNewNode">＋ новая группа</button></div>
+    <div id="repChosen" class="repchosen"></div>
+    <div id="repSub" style="display:none"></div>
+    <div id="repItems" style="display:none"></div>
     <div id="repList" style="display:none"></div>
   </div>
 </div>
@@ -2358,100 +2378,46 @@ function repToggle(k){repOpen[k]=!repOpen[k];}
 function repNodeSid(r){return r.sid||'';}
 function repNodePid(r){return r.pid||'';}
 
+function repFreqShort(e){
+  var m={day:'каждый день',every2:'день через день',w3:'3 р/нед',w2:'2 р/нед',week:'1 р/нед',
+    m2:'2 р/мес',month:'1 р/мес',q:'1 р/квартал',y2:'2 р/год',year:'1 р/год'};
+  return m[e]||repEveryLabel(e);
+}
 function renderRepTree(){
-  var box=document.getElementById('repSph');
-  if(!box){return;}
-  var old2=document.getElementById('repSub');if(old2){old2.style.display='none';old2.innerHTML='';}
+  var box=document.getElementById('repSph');if(!box)return;
   var boxI=document.getElementById('repItems');if(boxI)boxI.style.display='none';
-  box.style.display='block';
-
-  function itemsFor(sid,pid){
-    return (S.repeats||[]).filter(function(r){
-      if((r.sid||'')!==(sid||''))return false;
-      if((r.pid||'')!==(pid||''))return false;
-      // «Разобрать Свалку» живёт в Порядке без группы
-      if(/свалк/i.test(r.title||'')&&pid)return false;
-      return true;
-    });
+  var old2=document.getElementById('repSub');if(old2){old2.style.display='none';old2.innerHTML='';}
+  function rowR(r){
+    var t=esc(r.title);
+    var f=repFreqShort(r.every);
+    var tm=(r.plan?(fmtPlan(r.plan)):(r.at?r.at:''));
+    return '<div class="approw'+(r.on?'':' off')+'" data-radd="'+r.id+'">'+
+      '<span class="appcell appname">'+t+'</span>'+
+      '<span class="appcell appfreq">'+esc(f)+'</span>'+
+      '<span class="appcell apptime">'+esc(tm)+'</span></div>';
   }
-  function mark(open){
-    return '<span class="dmark'+(open?' open':'')+'" style="border:0;background:var(--ink)"></span>';
-  }
-  function sign(open){
-    return '<span class="dsign">'+(open?'−':'+')+'</span>';
-  }
-  function leafHtml(r){
-    var plain=!(r.pid||'');
-    var picked=_repChosen.some(function(c){return c.id===r.id;});
-    if(r.isNew||r.id===repEditId){
-      return '<div class="dleaf dnew"><span class="dleafdot"></span>'+
-        '<input class="dinline" id="repInline" value="'+esc(r.title||'')+'" placeholder="Название пункта…" autocomplete="off">'+
-        '</div>';
-    }
-    return '<div class="dleaf'+(plain?' dplain':'')+(picked?' picked':'')+'" data-radd="'+r.id+'">'+
-      '<span class="dleafdot'+(r.on?'':' off')+'"></span>'+
-      '<span class="dleaftext'+(r.on?'':' off')+'">'+esc(r.title)+' : '+repEveryLabel(r.every)+(r.at?' · '+esc(r.at):'')+'</span>'+
-      '<span class="dmove"><button type="button" data-rmove="'+r.id+':1" title="Вправо (в группу)">›</button>'+
-      '<button type="button" data-rmove="'+r.id+':-1" title="Влево (выше уровнем)">‹</button></span>'+
-      '</div>';
-  }
-  function childrenHtml(sid,pid,depth){
-    var arr=itemsFor(sid,pid);
-    var inner='';
-    arr.forEach(function(r){inner+=leafHtml(r);});
-    if(!inner)return '';
-    return '<div class="dchildren'+(depth>1?' dchildren2':'')+'" style="--dl:var(--dl)">'+inner+'</div>';
-  }
-
-  var h='<div class="dtree">';
-
+  function table(rows){return '<div class="apptable">'+rows.join('')+'</div>';}
+  var h='';
   var noSphere=(S.repeats||[]).filter(function(r){return !r.sid;});
   if(noSphere.length){
-    var k=repKeySp('none');
-    h+='<div class="dnode">';
-    h+='<button type="button" class="drow dhead" data-dtoggle="'+k+'">'+mark(repIsOpen(k))+'<span class="dtitle">Без сферы</span>'+sign(repIsOpen(k))+'</button>';
-    if(repIsOpen(k))h+=childrenHtml('',null,1);
-    h+='</div>';
+    h+='<div class="appsec"><div class="appsecname">Без сферы</div>'+table(noSphere.map(rowR))+'</div>';
   }
-
   (S.spheres||[]).forEach(function(sp){
-    var k=repKeySp(sp.id);
-    var subs=(S.projects||[]).filter(function(p){return p.sid===sp.id;});
-    var own=(S.repeats||[]).filter(function(r){
-      return (r.sid||'')===sp.id&&((r.pid||'')==='');
-    });
+    var subs=(S.projects||[]).filter(function(p){return p.sid===sp.id&&!p.isNew;});
+    var own=(S.repeats||[]).filter(function(r){return (r.sid||'')===sp.id&&!(r.pid||'');});
     var total=own.length;
-    subs.forEach(function(p){total+=itemsFor(sp.id,p.id).length;});
-    h+='<div class="dnode">';
-    h+='<button type="button" class="drow dhead" data-dtoggle="'+k+'">'+mark(repIsOpen(k))+'<span class="dtitle">'+esc(sp.name)+'</span>'+sign(repIsOpen(k))+'</button>';
-    if(repIsOpen(k)){
-      h+='<div class="dchildren">';
-      var newSubs=(S.projects||[]).filter(function(p){return p.isNew&&p.sid===sp.id;});
-      newSubs.forEach(function(p){
-        h+='<div class="dnode dsub"><div class="dhead dhead2"><span class="dfolder open"></span>'+
-           '<input class="dinline" id="repInlineP" value="'+esc(p.name||'')+'" placeholder="Название группы…" autocomplete="off"></div></div>';
-      });
-      subs.filter(function(p){return !p.isNew;}).forEach(function(p){
-        var k2=repKeySub(sp.id,p.id);
-        h+='<div class="dnode dsub">';
-        h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'"><span class="dfolder open"></span><span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
-        if(repIsOpen(k2)){
-          var kids=itemsFor(sp.id,p.id);
-          if(kids.length)h+='<div class="dchildren dchildren2">'+kids.map(function(x){
-            return '<div class="dleaf" data-radd="'+x.id+'"><span class="dleafdot"></span><span class="dleaftext">'+esc(x.title)+' : '+repEveryLabel(x.every)+'</span></div>';
-          }).join('')+'</div>';
-          h+='<div class="dchildren dchildren2"><button type="button" class="daddline" data-newrep2="'+sp.id+'|'+p.id+'">+ пункт в «'+esc(p.name)+'»</button></div>';
-        }
-        h+='</div>';
-      });
-      var newOwn=(S.repeats||[]).filter(function(r){return r.isNew&&(r.sid||'')===sp.id&&!(r.pid||'');});
-      newOwn.forEach(function(r){h+=leafHtml(r);});
-      h+='<button type="button" class="daddline" data-newgrp="'+sp.id+'">+ группа в «'+esc(sp.name)+'»</button>';
+    subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
+    h+='<div class="appsec">';
+    h+='<div class="appsecname">'+esc(sp.name)+(total?(' <span class="appcount">'+total+'</span>'):'')+'</div>';
+    if(own.length)h+=table(own.map(rowR));
+    subs.forEach(function(p){
+      var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});
+      h+='<div class="appgroup"><div class="appgroupname">'+esc(p.name)+'</div>';
+      if(kids.length)h+=table(kids.map(rowR));
       h+='</div>';
-    }
+    });
     h+='</div>';
   });
-  h+='</div>';
   box.innerHTML=h;
   renderChosenReps();
 }
@@ -2700,9 +2666,21 @@ function renderRepEvery(){
   }
   box.innerHTML=h+'</div>';
 }
+var appListOpen=false;
+function appListToggle(){
+  appListOpen=!appListOpen;
+  var box=document.getElementById('appListBox');
+  var sg=document.getElementById('appListSign');
+  if(box)box.style.display=appListOpen?'block':'none';
+  if(sg)sg.textContent=appListOpen?'−':'+';
+  if(appListOpen)renderRepTree();
+}
 function openRep(){
   if(typeof _repChosen==='undefined'||!Array.isArray(_repChosen))_repChosen=[];
   clearRepChosen();
+  appListOpen=false;
+  var box=document.getElementById('appListBox');if(box)box.style.display='none';
+  var sg=document.getElementById('appListSign');if(sg)sg.textContent='+';
   repEveryOpen=true;repDestOpen=true;repDestSubOpen=true;repPlanOpen=true;repPlanBig=false;
   document.getElementById('repPlan').value='';
   document.getElementById('repH').value='';document.getElementById('repM').value='';
@@ -3811,6 +3789,7 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
+  if(target.id==='appListHead'){appListToggle();return;}
   if(target.id==='repNewNode'){openNodeSheet();return;}
   if(target.id==='nodeCancel'){closeAll();return;}
   if(target.id==='nodeSave'){saveNode();return;}

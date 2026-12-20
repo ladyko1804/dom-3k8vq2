@@ -494,8 +494,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dleaf.picked .dleaftext{color:var(--ink);font-weight:800}
 .dleaf.picked{background:linear-gradient(90deg,rgba(150,227,9,.28),rgba(150,227,9,.05));border-radius:10px;padding-left:4px}
 .dleaftext.off{opacity:.45}
-.applisthead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;font-weight:800;color:var(--ink);cursor:pointer;margin:6px 0 8px}
-.applisthead #appListSign{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--acc);border:1.5px solid var(--ink);font-size:17px;font-weight:800}
+.applisthead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:#3f8c94;border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;font-weight:800;color:#fff;cursor:pointer;margin:8px 0}
+.appsgn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#3f8c94;font-size:17px;font-weight:800;flex:0 0 24px}
 .apptable{width:100%;margin:2px 0 8px}
 .approw{display:flex;align-items:baseline;gap:8px;padding:6px 0;border:0;border-bottom:1px solid rgba(14,142,151,.18);cursor:pointer}
 .approw:last-child{border-bottom:0}
@@ -519,7 +519,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v155</span></div>
+      <div class="brand">DofaMin <span class="ver">· v156</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -738,12 +738,13 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <div class="sheet" id="sheetRep">
   <div class="sheet-in">
     <h2>🔁 Регулярные дела</h2>
-    <button type="button" class="applisthead" id="appListHead"><span id="appListSign">+</span> Утвержденный список</button>
+    <button type="button" class="applisthead" id="appListHead"><span class="appsgn" id="appListSign">+</span> Утвержденный список</button>
     <div id="appListBox" style="display:none">
       <div class="sub-title" style="margin:4px 0 8px">Дело · периодичность · время</div>
       <div id="repSph"></div>
     </div>
-    <label style="margin-top:16px">Добавить:</label>
+    <button type="button" class="applisthead" id="appAddHead"><span class="appsgn" id="appAddSign">+</span> Добавить дело</button>
+    <div id="appAddBox" style="display:none">
     <input type="text" id="repTitle" placeholder="Название дела" autocomplete="off">
     <label>Сфера</label>
     <div id="repDest"></div>
@@ -760,9 +761,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <input type="hidden" id="repPlan" value="">
     <div class="sheet-actions">
       <button class="btn solid" id="repAdd">Добавить</button>
+      <button class="btn ghost" id="repNewNode">＋ новая группа</button>
+    </div>
     </div>
     <div class="sheet-actions"><button class="btn ghost" id="repClose">Закрыть</button></div>
-    <div class="sheet-actions"><button class="btn ghost" id="repNewNode">＋ новая группа</button></div>
     <div id="repChosen" class="repchosen"></div>
     <div id="repSub" style="display:none"></div>
     <div id="repItems" style="display:none"></div>
@@ -2650,6 +2652,15 @@ function renderRepEvery(){
   box.innerHTML=h+'</div>';
 }
 var appListOpen=false;
+var appAddOpen=false;
+function appAddToggle(){
+  appAddOpen=!appAddOpen;
+  var box=document.getElementById('appAddBox');
+  var sg=document.getElementById('appAddSign');
+  if(box)box.style.display=appAddOpen?'block':'none';
+  if(sg)sg.textContent=appAddOpen?'−':'+';
+  if(appAddOpen){repRenderDest();repRenderPlan();renderRepEvery();}
+}
 function appListToggle(){
   appListOpen=!appListOpen;
   var box=document.getElementById('appListBox');
@@ -2661,9 +2672,11 @@ function appListToggle(){
 function openRep(){
   if(typeof _repChosen==='undefined'||!Array.isArray(_repChosen))_repChosen=[];
   clearRepChosen();
-  appListOpen=false;
+  appListOpen=false;appAddOpen=false;
   var box=document.getElementById('appListBox');if(box)box.style.display='none';
   var sg=document.getElementById('appListSign');if(sg)sg.textContent='+';
+  var box2=document.getElementById('appAddBox');if(box2)box2.style.display='none';
+  var sg2=document.getElementById('appAddSign');if(sg2)sg2.textContent='+';
   repEveryOpen=true;repDestOpen=true;repDestSubOpen=true;repPlanOpen=true;repPlanBig=false;
   document.getElementById('repPlan').value='';
   document.getElementById('repH').value='';document.getElementById('repM').value='';
@@ -3773,6 +3786,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
   if(target.id==='appListHead'){appListToggle();return;}
+  if(target.id==='appAddHead'){appAddToggle();return;}
   if(target.id==='repNewNode'){openNodeSheet();return;}
   if(target.id==='nodeCancel'){closeAll();return;}
   if(target.id==='nodeSave'){saveNode();return;}

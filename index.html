@@ -537,7 +537,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v165</span></div>
+      <div class="brand">DofaMin <span class="ver">· v166</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1245,7 +1245,8 @@ function fmtMinShort(m){
   m=Math.round(m||0);
   if(m<60)return m+' м';
   var h=Math.floor(m/60),r=m%60;
-  return h+' ч'+(r?' '+r+' м':'');
+  if(!r)return h+' ч';
+  return h+':'+(r<10?'0':'')+r;
 }
 function fmtClock(ms){
   var s=Math.max(0,Math.round(ms/1000));

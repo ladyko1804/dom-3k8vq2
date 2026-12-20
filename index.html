@@ -543,7 +543,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v169</span></div>
+      <div class="brand">DofaMin <span class="ver">· v170</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -3482,10 +3482,21 @@ function addQuick(isIdea){
 
 /* ---------- копии ---------- */
 function saveBackupFile(){
+  var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
+  var name='DofaMin_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
+  var txt=JSON.stringify(S);
+  // 1) современный способ: системное окно «куда сохранить» (выбор папки самим)
+  if(window.showSaveFilePicker){
+    try{
+      var _h=window.showSaveFilePicker({suggestedName:name,types:[{description:'JSON',accept:{'application/json':['.json']}}]});
+      _h.then(function(h){return h.createWritable();}).then(function(w){return w.write(txt).then(function(){return w.close();});})
+        .then(function(){toast('Копия сохранена: '+name);})
+        .catch(function(){});
+      return;
+    }catch(e){}
+  }
+  // 2) запасной способ — скачать, как раньше
   try{
-    var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
-    var name='DofaMin_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
-    var txt=JSON.stringify(S);
     var b=new Blob([txt],{type:'application/json'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download=name;

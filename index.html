@@ -543,7 +543,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v167</span></div>
+      <div class="brand">DofaMin <span class="ver">· v168</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2450,16 +2450,27 @@ function renderRepTree(){
   var boxI=document.getElementById('repItems');if(boxI)boxI.style.display='none';
   var old2=document.getElementById('repSub');if(old2){old2.style.display='none';old2.innerHTML='';}
   function rowR(r){
-    return '';
+    var tm=(r.plan?(r.plan+' мин'):(r.at?r.at:''));
+    return '<div class="approw'+(r.on?'':' off')+'" data-radd="'+r.id+'">'+
+      '<span class="appcell appname">'+esc(r.title)+'</span>'+
+      '<span class="appcell appfreq">'+esc(repFreqShort(r.every))+'</span>'+
+      '<span class="appcell apptime">'+esc(tm)+'</span></div>';
   }
-  function table(rows){return '';}
+  function table(rows){return rows.length?('<div class="apptable">'+rows.join('')+'</div>'):'';}
   var h='';
   (S.spheres||[]).forEach(function(sp){
     var subs=(S.projects||[]).filter(function(p){return p.sid===sp.id&&!p.isNew;});
+    var own=(S.repeats||[]).filter(function(r){return (r.sid||'')===sp.id&&!(r.pid||'');});
+    var total=own.length;
+    subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
     h+='<div class="appsec">';
-    h+='<div class="appsecname">'+esc(sp.name)+'</div>';
+    h+='<div class="appsecname">'+esc(sp.name)+(total?(' <span class="appcount">'+total+'</span>'):'')+'</div>';
+    h+=table(own.map(rowR));
     subs.forEach(function(p){
-      h+='<div class="appgroup"><div class="appgroupname">'+esc(p.name)+'</div></div>';
+      var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});
+      h+='<div class="appgroup"><div class="appgroupname">'+esc(p.name)+'</div>';
+      h+=table(kids.map(rowR));
+      h+='</div>';
     });
     h+='</div>';
   });

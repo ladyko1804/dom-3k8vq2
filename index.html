@@ -494,13 +494,17 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dleaf.picked .dleaftext{color:var(--ink);font-weight:800}
 .dleaf.picked{background:linear-gradient(90deg,rgba(150,227,9,.28),rgba(150,227,9,.05));border-radius:10px;padding-left:4px}
 .dleaftext.off{opacity:.45}
+.dinline{flex:1 1 auto;min-width:0;border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:2px 0;outline:0}
+.daddline{display:block;width:100%;text-align:left;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:6px 0 2px;cursor:pointer}
+.dmove{display:inline-flex;gap:4px;margin-left:auto}
+.dmove button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;width:26px;height:26px;font-size:15px;font-weight:800;line-height:1;padding:0;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v151</span></div>
+      <div class="brand">DofaMin <span class="ver">· v152</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2379,9 +2383,16 @@ function renderRepTree(){
   function leafHtml(r){
     var plain=!(r.pid||'');
     var picked=_repChosen.some(function(c){return c.id===r.id;});
+    if(r.isNew||r.id===repEditId){
+      return '<div class="dleaf dnew"><span class="dleafdot"></span>'+
+        '<input class="dinline" id="repInline" value="'+esc(r.title||'')+'" placeholder="Название пункта…" autocomplete="off">'+
+        '</div>';
+    }
     return '<div class="dleaf'+(plain?' dplain':'')+(picked?' picked':'')+'" data-radd="'+r.id+'">'+
       '<span class="dleafdot'+(r.on?'':' off')+'"></span>'+
       '<span class="dleaftext'+(r.on?'':' off')+'">'+esc(r.title)+' : '+repEveryLabel(r.every)+(r.at?' · '+esc(r.at):'')+'</span>'+
+      '<span class="dmove"><button type="button" data-rmove="'+r.id+':1" title="Вправо (в группу)">›</button>'+
+      '<button type="button" data-rmove="'+r.id+':-1" title="Влево (выше уровнем)">‹</button></span>'+
       '</div>';
   }
   function childrenHtml(sid,pid,depth){
@@ -2417,12 +2428,22 @@ function renderRepTree(){
       h+='<div class="dchildren">';
       subs.forEach(function(p){
         var k2=repKeySub(sp.id,p.id);
-        h+='<div class="dnode dsub">';
-        h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'"><span class="dfolder open"></span><span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
-        if(repIsOpen(k2))h+=childrenHtml(sp.id,p.id,2);
-        h+='</div>';
+        if(p.isNew||p.id===repEditProjId){
+          h+='<div class="dnode dsub"><div class="dhead dhead2"><span class="dfolder open"></span>'+
+             '<input class="dinline" id="repInlineP" value="'+esc(p.name||'')+'" placeholder="Название группы…" autocomplete="off"></div></div>';
+        }else{
+          h+='<div class="dnode dsub">';
+          h+='<button type="button" class="drow dhead dhead2" data-dtoggle="'+k2+'"><span class="dfolder open"></span><span class="dtitle">'+esc(p.name)+'</span>'+sign(repIsOpen(k2))+'</button>';
+          if(repIsOpen(k2))h+=childrenHtml(sp.id,p.id,2);
+          h+='</div>';
+        }
       });
+      // inline-новый пункт уровня сферы
+      var newOwn=(S.repeats||[]).filter(function(r){return r.isNew&&(r.sid||'')===sp.id;});
+      newOwn.forEach(function(r){h+=leafHtml(r);});
       if(own.length)h+=own.map(leafHtml).join('');
+      h+='<button type="button" class="daddline" data-newrep="'+sp.id+'">+ пункт в «'+esc(sp.name)+'»</button>';
+      h+='<button type="button" class="daddline" data-newgrp="'+sp.id+'">+ группа в «'+esc(sp.name)+'»</button>';
       if(!own.length&&!subs.length)h+='<div class="drow dempty">регулярных дел нет</div>';
       h+='</div>';
     }
@@ -2501,6 +2522,89 @@ function renderNodeDest(){
     });
   }
   box2.innerHTML=h2+'</div>';box2.style.display='block';
+}
+/* Dynalist-подобное: «+» внизу каждого уровня добавляет пустой пункт и даёт сразу имя */
+var repEditId=null;
+function addBlankRepeat(sid,pid){
+  var r={id:'rp'+Math.random().toString(36).slice(2,8),title:'',pid:pid||null,sid:sid||null,plan:0,
+    every:(typeof repEvery==='string'?repEvery:'week'),at:'',since:todayKey(),next:todayKey(),
+    until:addDaysKey(todayKey(),365),on:true,isNew:true};
+  S.repeats.push(r);
+  save();
+  repEditId=r.id;
+  renderRepTree();
+  setTimeout(function(){
+    var inp=document.getElementById('repInline');
+    if(inp){inp.focus();inp.select&&inp.select();}
+  },50);
+}
+var _committing=false;
+function commitInline(){
+  if(_committing)return;
+  var inp=document.getElementById('repInline');
+  if(!inp)return;
+  _committing=true;
+  var v=(inp.value||'').trim();
+  var r=null;(S.repeats||[]).forEach(function(x){if(x.id===repEditId)r=x;});
+  repEditId=null;
+  if(r){
+    if(!v){ S.repeats=S.repeats.filter(function(x){return x.id!==r.id;}); save(); _committing=false; renderRepTree(); return; }
+    r.title=v; delete r.isNew;
+    save();
+  }
+  _committing=false;
+  renderRepTree();
+}
+function addBlankProject(sid){
+  var pr={id:'p'+uid(),name:'',sid:sid,open:false,created:Date.now(),pinDay:null,top:false,isNew:true};
+  S.projects.push(pr);
+  save();
+  repEditProjId=pr.id;
+  renderRepTree();
+  setTimeout(function(){var inp=document.getElementById('repInlineP');if(inp){inp.focus();inp.select&&inp.select();}},50);
+}
+var repEditProjId=null;
+function commitInlineProj(){
+  if(_committing)return;
+  var inp=document.getElementById('repInlineP');
+  if(!inp)return;
+  _committing=true;
+  var v=(inp.value||'').trim();
+  var pr=null;(S.projects||[]).forEach(function(x){if(x.id===repEditProjId)pr=x;});
+  repEditProjId=null;
+  if(pr){
+    if(!v){ S.projects=S.projects.filter(function(x){return x.id!==pr.id;}); save(); _committing=false; renderRepTree(); return; }
+    pr.name=v; delete pr.isNew; save();
+  }
+  _committing=false;
+  renderRepTree();
+}
+/* сдвиг пункта на уровень: у папки — вправо (в группу), влево (из группы) */
+function moveNode(id,dir){
+  var arr=S.repeats||[];
+  var idx=-1;for(var i=0;i<arr.length;i++)if(arr[i].id===id)idx=i;
+  if(idx<0)return;
+  var r=arr[idx];
+  if(dir>0){
+    // вправо: стать ребёнком предыдущей группы (папки) в этой сфере
+    var sid=r.sid||null;
+    var projId=r.pid||null;
+    if(projId){toast('Уже в группе');return;}
+    var prev=null;
+    for(var k=idx-1;k>=0;k--){
+      var x=arr[k];
+      if((x.sid||null)!==sid)continue;
+      if((x.pid||null)===''||x.pid===null){
+        // предыдущий пункт этой сферы — если это папка (проект с тем же именем) — вкладываем
+        var pr=(S.projects||[]).filter(function(p){return p.sid===sid&&p.name===x.title;})[0];
+        if(pr){r.pid=pr.id;save();renderRepTree();toast('В группу «'+pr.name+'»');return;}
+      }
+    }
+    toast('Сверх: нужна группа выше');
+  } else {
+    if(r.pid){r.pid=null;save();renderRepTree();toast('Выше уровнем');}
+    else toast('Уже на верхнем уровне');
+  }
 }
 function openNodeSheet(){
   nodeKind='group';nodeSid='';nodePid='';nodeSidOpen=false;nodeSubOpen=true;
@@ -4024,6 +4128,23 @@ document.addEventListener('click',function(ev){
   repToggle(k);
   renderRepTree();
 },true);
+document.addEventListener('click',function(ev){
+  var tg=ev.target;
+  var nr=tg.closest?tg.closest('[data-newrep]'):null;
+  if(nr){ev.preventDefault();addBlankRepeat(nr.getAttribute('data-newrep'),null);return;}
+  var ng=tg.closest?tg.closest('[data-newgrp]'):null;
+  if(ng){ev.preventDefault();addBlankProject(ng.getAttribute('data-newgrp'));return;}
+  var mv=tg.closest?tg.closest('[data-rmove]'):null;
+  if(mv){ev.preventDefault();var vv=mv.getAttribute('data-rmove').split(':');moveNode(vv[0],parseInt(vv[1],10));return;}
+},true);
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter'&&ev.target&&ev.target.id==='repInline'){ev.preventDefault();commitInline();}
+  if(ev.key==='Enter'&&ev.target&&ev.target.id==='repInlineP'){ev.preventDefault();commitInlineProj();}
+});
+document.addEventListener('focusout',function(ev){
+  if(ev.target&&ev.target.id==='repInline'){setTimeout(commitInline,0);}
+  if(ev.target&&ev.target.id==='repInlineP'){setTimeout(commitInlineProj,0);}
+});
 
 /* ---------- голосовой ввод ---------- */
 var VREC=null,VREC_ON=false;

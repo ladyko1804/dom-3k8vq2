@@ -449,6 +449,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar{display:flex;gap:6px;margin:8px 0 2px}
 .icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:40px}
 .icbar .sq.icempty{background:transparent;border:1.5px dashed var(--line);opacity:.65}
+.icbar .sq.icadd{background:var(--acc);color:var(--ink);border:1.5px solid var(--ink);font-size:24px;font-weight:700}
 .fbar{display:flex;gap:8px;margin:8px 0 12px}
 .fbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:#3f8c94;color:#fff;border-radius:99px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;height:38px}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
@@ -522,7 +523,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v157</span></div>
+      <div class="brand">DofaMin <span class="ver">· v158</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1767,9 +1768,7 @@ function renderToday(){
   var d=new Date();
   var wds=['ВС','ПН','ВТ','СР','ЧТ','ПТ','СБ'];
   var h='<div class="today" style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;color:var(--ink)"><b style="font-weight:800">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'</b> <span style="font-weight:400">'+wds[d.getDay()]+'</span></span>'+
-    '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto">'+
-    '<button class="sq" id="addToday" title="Добавить дело" aria-label="Добавить">+</button>'+
-    '</span></div>';
+    '<span style="margin-left:auto;display:flex;gap:6px;flex:0 0 auto"></span></div>';
   var _st=stats();
   h+='<div class="tstat">'+_st.n+' '+plural(_st.n,'дело','дела','дел')+' · сделано '+_st.done+'</div>';
   h+='<div class="tstat tstat2">план '+fmtMin(_st.plan)+(_st.fact?' · факт '+fmtMin(_st.fact):'')+
@@ -1785,7 +1784,7 @@ function renderToday(){
      '<button class="sq rest ic" id="sndBtn" title="Звук" aria-label="Звук">'+(S.sound?'🔊':'🔇')+'</button>'+
      '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
      '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
-     '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button></div>';
+     '<button class="sq ic icadd" id="addToday" title="Добавить дело" aria-label="Добавить">+</button></div>';
   h+='<div class="fbar" id="tdFilters">'+
      '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
      '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+

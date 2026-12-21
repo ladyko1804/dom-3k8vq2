@@ -543,7 +543,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v170</span></div>
+      <div class="brand">DofaMin <span class="ver">· v171</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -575,6 +575,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <div style="flex:1"><label>Минуты</label><input type="number" id="aM" inputmode="numeric" min="0" max="59" placeholder="0"></div>
     </div>
     <input type="hidden" id="aPlan" value="">
+    <label>Повтор</label>
+    <div id="aRepChips"></div>
+    <div id="aRepDaysBox" style="display:none">
+      <label>Сколько дней повторять</label>
+      <input type="number" id="aRepDays" inputmode="numeric" min="1" max="365" placeholder="например, 14">
+    </div>
     <label>Что с собой взять / комментарий</label>
     <input type="text" id="aNote" placeholder="необязательно" autocomplete="off">
     <div class="sheet-actions">
@@ -2398,6 +2404,11 @@ function repeatOnDay(r,k){
   if(e==='year'){var ymd=(+a[0]-+b[0]);return ymd>=0&&(+a[1]===+b[1])&&(a[2]===b[2]);}
   return false;
 }
+function dayKeyOfAdd(k,n){
+  var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  d.setDate(d.getDate()+(n||0));
+  return dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate());
+}
 function nextRepDate(k,every){
   var p=k.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
   var e=every||'week';
@@ -3417,8 +3428,18 @@ function renderAddPlan(){
   var hm=document.getElementById('aHM');
   if(hm)hm.style.display=addPlanBig?'flex':'none';
 }
+var addEvery='';
+function renderAddRep(){
+  var box=document.getElementById('aRepChips');if(!box)return;
+  var opts=[['','нет'],['day','каждый день'],['every2','через день'],['week','раз в неделю'],['w2','2 р/нед'],['month','раз в месяц']];
+  box.innerHTML='<div class="chips scroll">'+opts.map(function(o){
+    return '<button type="button" class="chip'+(addEvery===o[0]?' on':'')+'" data-aevery="'+o[0]+'">'+o[1]+'</button>';
+  }).join('')+'</div>';
+  var db=document.getElementById('aRepDaysBox');
+  if(db)db.style.display=addEvery?'block':'none';
+}
 function openAdd(pid,day){
-  addSid='';addPid='';
+  addSid='';addPid='';addEvery='';
   addSidOpen=false;addSubOpen=true;addPlanOpen=true;addPlanBig=false;
   addDay=day||todayKey();
   document.getElementById('aSub').textContent='На '+dateLabel(addDay);
@@ -3427,7 +3448,8 @@ function openAdd(pid,day){
   var _an=document.getElementById('aNote');if(_an)_an.value='';
   document.getElementById('aH').value='';
   document.getElementById('aM').value='';
-  renderAddPids();renderAddPlan();
+  renderAddPids();renderAddPlan();renderAddRep();
+  var _rd=document.getElementById('aRepDays');if(_rd)_rd.value='';
   document.getElementById('sheetAdd').classList.add('open');
   setTimeout(function(){document.getElementById('aTitle').focus();},120);
 }
@@ -3443,7 +3465,17 @@ function addTask(){
     note:((document.getElementById('aNote')&&document.getElementById('aNote').value)||'').trim(),
     alarmed:false
   });
-  save();closeAll();render();toast(day===todayKey()?'Дело записано':'На '+dateLabel(day));
+  if(addEvery){
+    var dnum=parseInt((document.getElementById('aRepDays')||{}).value,10)||0;
+    var until='';
+    if(dnum>0)until=dayKeyOfAdd(day,dnum);
+    if(Object.prototype.toString.call(S.repeats)!=='[object Array]')S.repeats=[];
+    if(!S.repeats.some(function(r){return (r.title||'').toLowerCase()===title.toLowerCase()&&(r.sid||'')===(addSid||'');})){
+      S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:title,pid:(addPid&&projById(addPid))?addPid:null,
+        sid:addSid||null,plan:plan,every:addEvery,at:'',since:day,next:day,until:until,on:true});
+    }
+  }
+  save();closeAll();render();toast(addEvery?'Дело записано и поставлено на повтор':'Дело записано');
 }
 function guessPid(title){
   var s=(title||'').toLowerCase();
@@ -4152,6 +4184,8 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(target.id==='aSave'){addTask();return;}
+  var aev=target.closest?target.closest('[data-aevery]'):null;
+  if(aev){addEvery=aev.getAttribute('data-aevery')||'';renderAddRep();return;}
   if(target.id==='aCancel'){closeAll();return;}
   if(target.id==='prSave'){saveProj();return;}
   if(target.id==='prCancel'){closeAll();return;}

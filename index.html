@@ -543,7 +543,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v171</span></div>
+      <div class="brand">DofaMin <span class="ver">· v172</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -3428,18 +3428,25 @@ function renderAddPlan(){
   var hm=document.getElementById('aHM');
   if(hm)hm.style.display=addPlanBig?'flex':'none';
 }
-var addEvery='';
+var addEvery='',addRepOpen=true;
 function renderAddRep(){
   var box=document.getElementById('aRepChips');if(!box)return;
   var opts=[['','нет'],['day','каждый день'],['every2','через день'],['week','раз в неделю'],['w2','2 р/нед'],['month','раз в месяц']];
-  box.innerHTML='<div class="chips scroll">'+opts.map(function(o){
-    return '<button type="button" class="chip'+(addEvery===o[0]?' on':'')+'" data-aevery="'+o[0]+'">'+o[1]+'</button>';
-  }).join('')+'</div>';
+  var cur='нет';for(var i=0;i<opts.length;i++)if(opts[i][0]===addEvery)cur=opts[i][1];
+  var h='<div class="wrads">';
+  if(!addRepOpen){
+    h+='<button type="button" class="wrad on" data-aevery="~open"><span class="rd"></span>'+cur+'<span class="chev">▾</span></button>';
+  }else{
+    opts.forEach(function(o){
+      h+='<button type="button" class="wrad'+(addEvery===o[0]?' on':'')+'" data-aevery="'+o[0]+'"><span class="rd"></span>'+o[1]+'</button>';
+    });
+  }
+  box.innerHTML=h+'</div>';
   var db=document.getElementById('aRepDaysBox');
   if(db)db.style.display=addEvery?'block':'none';
 }
 function openAdd(pid,day){
-  addSid='';addPid='';addEvery='';
+  addSid='';addPid='';addEvery='';addRepOpen=true;
   addSidOpen=false;addSubOpen=true;addPlanOpen=true;addPlanBig=false;
   addDay=day||todayKey();
   document.getElementById('aSub').textContent='На '+dateLabel(addDay);
@@ -4185,7 +4192,10 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='aSave'){addTask();return;}
   var aev=target.closest?target.closest('[data-aevery]'):null;
-  if(aev){addEvery=aev.getAttribute('data-aevery')||'';renderAddRep();return;}
+  if(aev){var _av=aev.getAttribute('data-aevery')||'';
+    if(_av==='~open'){addRepOpen=true;renderAddRep();return;}
+    if(_av===addEvery&&!addRepOpen){addRepOpen=true;renderAddRep();return;}
+    addEvery=_av;addRepOpen=false;renderAddRep();return;}
   if(target.id==='aCancel'){closeAll();return;}
   if(target.id==='prSave'){saveProj();return;}
   if(target.id==='prCancel'){closeAll();return;}

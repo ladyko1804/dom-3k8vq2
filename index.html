@@ -549,7 +549,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v188</span></div>
+      <div class="brand">DofaMin <span class="ver">· v189</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -3065,7 +3065,7 @@ function openClockTimer(id){
   var now=new Date();now.setMinutes(now.getMinutes()+m);
   var h2=String(now.getHours()).padStart(2,'0'),m2=String(now.getMinutes()).padStart(2,'0');
   var msg=encodeURIComponent(t.title||'дело');
-  var url='intent:#Intent;action=android.intent.action.SET_ALARM;S.android.intent.extra.alarm.MESSAGE='+msg+';i.android.intent.extra.alarm.HOUR='+now.getHours()+';i.android.intent.extra.alarm.MINUTES='+now.getMinutes()+';B.android.intent.extra.alarm.SKIP_UI=false;package=com.google.android.deskclock;end';
+  var url='intent:#Intent;action=android.intent.action.SET_ALARM;S.android.intent.extra.alarm.MESSAGE='+msg+';i.android.intent.extra.alarm.HOUR='+now.getHours()+';i.android.intent.extra.alarm.MINUTES='+now.getMinutes()+';B.android.intent.extra.alarm.SKIP_UI=true;package=com.google.android.deskclock;end';
   try{
     // Chrome Android понимает intent:// — открывает «Часы» с готовым будильником
     window.location.href=url;

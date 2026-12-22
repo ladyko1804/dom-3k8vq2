@@ -897,6 +897,16 @@ body:not([data-tab="inbox"]){padding-top:10px}
 
 <script>
 (function(){
+var KOPII_APPS=[
+  ['dofa','DofaMin — Итоги → «Скачать копию (файл)»'],
+  ['svalka','Свалка — значок 💾 в шапке'],
+  ['kopilka','Копилка — Инфо → бэкап'],
+  ['notabene','Nota Bene'],
+  ['fogg','Fogg (Мой день)'],
+  ['en','English до B2'],
+  ['work','Работа'],
+  ['vino','VinoTuo — вино']
+];
 'use strict';
 
 function showErr(msg){
@@ -950,16 +960,7 @@ var SPHERES=[
   {id:'s6',name:'Радость'},
   {id:'s7',name:'Отношения'}
 ];
-var KOPII_APPS=[
-  ['dofa','DofaMin — Итоги → «Скачать копию (файл)»'],
-  ['svalka','Свалка — значок 💾 в шапке'],
-  ['kopilka','Копилка — Инфо → бэкап'],
-  ['notabene','Nota Bene'],
-  ['fogg','Fogg (Мой день)'],
-  ['en','English до B2'],
-  ['work','Работа'],
-  ['vino','VinoTuo — вино']
-];
+
 var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#9aa3a0',s3:'#2a74ed',s4:'#f48b3a',s5:'#a6e820',s6:'#e8e63c',s7:'#b57cff'};
 function sphereColor(id){return SPHERE_COLORS[id]||'#b8b8b8';}
 function freshSpheres(){
@@ -2244,7 +2245,8 @@ function dayRow(t){
   else if(t.state==='skip'){mark='<span class="mk mkm">−</span> ';cls=' skip';}
   return '<div class="card sub'+cls+(t.pay?' pay':'')+(t.imp?' imp':'')+'" data-id="'+t.id+'">'+
     '<div class="cbody" data-act="open"><div class="ctitle">'+mark+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div></div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div>'+
+    chkHtml(t)+'</div>'+
     ((t.plan||0)?'<div class="cplan" data-act="open">'+t.plan+' мин</div>':'')+'</div>';
 }
 function renderDayScreen(k){
@@ -3931,6 +3933,20 @@ document.addEventListener('touchcancel',function(){
 });
 
 document.addEventListener('click',function(ev){
+  var tck=ev.target&&ev.target.closest?ev.target.closest('[data-ckhead],[data-ckitem]'):null;
+  if(tck){
+    ev.preventDefault();ev.stopPropagation();
+    if(tck.hasAttribute('data-ckhead')){
+      var ct0=byId(tck.getAttribute('data-ckhead'));
+      if(ct0){ct0.ckOpen=!ct0.ckOpen;save();render();}
+    }else{
+      var pv0=tck.getAttribute('data-ckitem').split(':'),ct1=byId(pv0[0]),ix=parseInt(pv0[1],10);
+      if(ct1&&ct1.checklist&&ct1.checklist[ix]){ct1.checklist[ix].on=!ct1.checklist[ix].on;save();render();}
+    }
+    return;
+  }
+},true);
+document.addEventListener('click',function(ev){
   var target=ev.target;
   var _ringBtn=target.closest?target.closest('[data-act="restsilence"],[data-act="restsignal"],[data-act="reststop"]'):null;
   if(alarmInt&&!(_ringBtn&&_ringBtn.getAttribute('data-act')==='restsignal'))stopRing();
@@ -4651,6 +4667,7 @@ if('serviceWorker' in navigator){
   });
 }
 render();
+(function(){try{var ex=expiringRepeats();if(ex.length)setTimeout(function(){openExpire(ex[0].id);},800);}catch(e){}})();
 })();
 </script>
 </body>

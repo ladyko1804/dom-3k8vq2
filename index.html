@@ -549,7 +549,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v190</span></div>
+      <div class="brand">DofaMin <span class="ver">· v191</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1131,6 +1131,16 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<25){
+    (o.repeats||[]).forEach(function(r){
+      if(r&&r.title)r.title=String(r.title).replace(/\s*·\s*[\d\s\u00a0]+₽/g,'').trim();
+    });
+    (o.tasks||[]).forEach(function(t){
+      if(t&&t.title)t.title=String(t.title).replace(/\s*·\s*[\d\s\u00a0]+₽/g,'').trim();
+    });
+    o.v=25;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<24){
@@ -2481,6 +2491,9 @@ function repFreqShort(e){
     m2:'2 р/мес',month:'1 р/мес',q:'1 р/квартал',y2:'2 р/год',year:'1 р/год'};
   return m[e]||repEveryLabel(e);
 }
+function repCleanTitle(t){
+  return String(t||'').replace(/\s*·\s*[\d\s\u00a0]+₽/g,'').trim();
+}
 function renderRepTree(){
   var box=document.getElementById('repSph');if(!box)return;
   var boxI=document.getElementById('repItems');if(boxI)boxI.style.display='none';
@@ -2488,7 +2501,7 @@ function renderRepTree(){
   function rowR(r){
     var tm=(r.plan?(r.plan+' мин'):(r.at?r.at:''));
     return '<div class="approw'+(r.on?'':' off')+'" data-radd="'+r.id+'">'+
-      '<span class="appcell appname">'+esc(r.title)+'</span>'+
+      '<span class="appcell appname">'+esc(repCleanTitle(r.title))+'</span>'+
       '<span class="appcell appfreq">'+esc(repFreqShort(r.every))+'</span>'+
       '<span class="appcell apptime">'+esc(tm)+'</span></div>';
   }

@@ -900,12 +900,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
 var KOPII_APPS=[
   ['dofa','DofaMin — Итоги → «Скачать копию (файл)»'],
   ['svalka','Свалка — значок 💾 в шапке'],
-  ['kopilka','Копилка — Инфо → бэкап'],
+  ['kopilka','Копилка'],
   ['notabene','Nota Bene'],
-  ['fogg','Fogg (Мой день)'],
+  ['fogg','Fogg'],
+  ['vino','VinoTuo'],
   ['en','English до B2'],
-  ['work','Работа'],
-  ['vino','VinoTuo — вино']
+  ['work','Работа']
 ];
 'use strict';
 
@@ -1191,6 +1191,16 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<28){
+    (o.repeats||[]).forEach(function(r){
+      if(r&&r.id==='rkopii')r.checklist=KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};});
+    });
+    (o.tasks||[]).forEach(function(t){
+      if(t&&t.repeatId==='rkopii'&&t.checklist&&t.checklist.length)t.checklist=KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};});
+    });
+    o.v=28;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<27){

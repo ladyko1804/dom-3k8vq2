@@ -1,5 +1,5 @@
 /* Дом — кэш приложения и уведомления по таймеру. Имя кэша меняем при каждой правке. */
-var CACHE='dom-v185';
+var CACHE='dom-v186';
 var TCACHE='dom-timers-v1';
 var ASSETS=['./','./index.html','./manifest.json','./icon.svg','./DofaDigits.ttf','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./coin.mp3','./bark.mp3','./rest.mp3','./start.mp3','./dice.mp3','./svalka_icon.png','./note_ic.png','./svalka_sound.mp3'];
 

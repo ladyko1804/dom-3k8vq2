@@ -304,6 +304,8 @@ header{background:transparent;padding:12px 14px 4px}
 .brand{color:var(--ink)}
 .brand .ver{color:var(--mut)}
 .hbtn{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.hrow{align-items:center}
+.hrow .hbtn{flex:0 0 auto;align-self:center}
 .stats{color:var(--mut)}
 .stats b{color:var(--ink)}
 .stats .over{color:var(--red)}
@@ -550,7 +552,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v194</span></div>
+      <div class="brand">DofaMin <span class="ver">· v195</span></div>
+      <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -4183,6 +4186,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
+  if(target.id==='hdrBackup'){saveBackupFile();return;}
   if(target.id==='pasteAll'){
     var s=null;
     try{s=window.prompt('Вставь копию или список дел (по строке на дело):');}catch(e){}

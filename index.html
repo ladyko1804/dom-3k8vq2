@@ -549,7 +549,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v192</span></div>
+      <div class="brand">DofaMin <span class="ver">· v193</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1120,7 +1120,7 @@ function load(){
       {id:'rppay1',title:'Ипотека Сбер · 25 029 ₽',since:'2026-12-24',next:'2026-12-24'},
       {id:'rppay2',title:'Тинькофф кредитка · 7 412 ₽',since:'2027-01-08',next:'2027-01-08'},
       {id:'rppay3',title:'Озон Банк · 2 961 ₽',since:'2027-02-08',next:'2027-02-08'},
-      {id:'rppay4',title:'МТС · 990 ₽',since:'2026-12-22',next:'2026-12-22'},
+      {id:'rppay4',title:'МТС · 990 ₽',since:'2026-12-27',next:'2026-12-27'},
       {id:'rppay5',title:'Интернет · 1 000 ₽',since:'2027-01-01',next:'2027-01-01'},
       {id:'rppay6',title:'VPN · 890 ₽',since:'2027-01-03',next:'2027-01-03'}
     ];
@@ -1131,6 +1131,16 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<26){
+    (o.repeats||[]).forEach(function(r){
+      if(r&&/мтс/i.test(r.title||'')){
+        r.since='2026-12-27';r.next='2026-12-27';r.every='month';
+        if(!r.until)r.until='2028-12-31';
+      }
+    });
+    o.v=26;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<25){

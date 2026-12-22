@@ -460,6 +460,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar{display:flex;gap:6px;margin:8px 0 2px}
 .icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:40px}
 .icbar .sq.icempty{background:transparent;border:1.5px dashed var(--line);opacity:.65}
+.card.sub .sq.clk{flex:0 0 32px;width:32px;height:32px;font-size:15px;padding:0;border:1.5px solid var(--line);background:#fff;color:#3f8c94;border-radius:10px;margin-left:6px}
 .icbar .sq.icadd{background:var(--acc);color:var(--ink);border:1.5px solid var(--ink);font-size:24px;font-weight:700}
 .icbar .sq.icimp{background:#ffe3ee;color:#b53856;border:1.5px solid #f2a6c2;font-size:22px;font-weight:800}
 .icbar .sq.icimp.on{background:#ffc4dc;border-color:#b53856}
@@ -548,7 +549,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v184</span></div>
+      <div class="brand">DofaMin <span class="ver">· v185</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1712,6 +1713,7 @@ function cardNew(t){
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
+    (t.plan?'<button class="sq clk" data-act="clk" data-id="'+t.id+'" title="Таймер в Часах на '+t.plan+' мин" aria-label="Таймер в Часах">⏱</button>':'')+
     '</div>';
   return h;
 }
@@ -3055,6 +3057,21 @@ function startTask(id){
     }catch(e){}
   },60);
 }
+function openClockTimer(id){
+  var t=byId(id);if(!t)return;
+  var m=Math.max(1,Math.round(t.plan||0));
+  // Android: будильник в «Часах» через intent (работает в Chrome на Android)
+  var hh=String(Math.floor(m/60)).padStart(2,'0'),mm=String(m%60).padStart(2,'0');
+  var now=new Date();now.setMinutes(now.getMinutes()+m);
+  var h2=String(now.getHours()).padStart(2,'0'),m2=String(now.getMinutes()).padStart(2,'0');
+  var url='intent:#Intent;action=android.intent.action.SET_ALARM;S.android.intent.extra.alarm.MESSAGE='+encodeURIComponent(t.title)+';i.android.intent.extra.alarm.HOUR='+now.getHours()+';i.android.intent.extra.alarm.MINUTES='+now.getMinutes()+';B.android.intent.extra.alarm.SKIP_UI=false;end';
+  try{
+    var a=document.createElement('a');a.href=url;a.style.display='none';
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){a.remove();},500);
+    toast('Открываю «Часы» — будильник на '+h2+':'+m2);
+  }catch(e){toast('Не получилось открыть «Часы»');}
+}
 function pauseTask(id){
   var t=byId(id);if(!t)return;
   t.accMs=el(t);t.state='pause';t.startAt=null;t.alarmed=false;
@@ -3768,6 +3785,7 @@ document.addEventListener('click',function(ev){
     ev.stopPropagation();
     if(act==='start')startTask(id);
     else if(act==='pause')pauseTask(id);
+    else if(act==='clk'){openClockTimer(id);}
     else if(act==='plus5')plusFive(id);
     else if(act==='finish')finishTask(id);
     else if(act==='skip')openSkip(id);

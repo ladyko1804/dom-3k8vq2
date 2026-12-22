@@ -532,6 +532,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
 .appdot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1.5px solid rgba(0,0,0,.25)}
 .mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:1px solid rgba(0,0,0,.2)}
+.spdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline;opacity:.7;border:1px solid rgba(0,0,0,.15)}
 .appcount{font-size:12px;font-weight:700;color:var(--mut);margin-left:6px}
 .appgroup{margin-left:22px;padding-left:12px;border-left:2px solid var(--line)}
 .appgroupname{font-size:15px;font-weight:800;color:var(--ink);margin:6px 0 2px}
@@ -547,7 +548,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v178</span></div>
+      <div class="brand">DofaMin <span class="ver">· v179</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2832,8 +2833,8 @@ function sphereStats(days){
     res[id]=(res[id]||0)+(t.fact||0);
   });
   var list=[];
-  (S.spheres||[]).forEach(function(sp,i){
-    if(res[sp.id])list.push({name:sp.name,val:res[sp.id],color:DCOL[i%DCOL.length]});
+  (S.spheres||[]).forEach(function(sp){
+    if(res[sp.id])list.push({name:sp.name,val:res[sp.id],color:sphereColor(sp.id)});
   });
   if(res['none'])list.push({name:'Без сферы',val:res['none'],color:'#c9c3b6'});
   list.sort(function(a,b){return b.val-a.val;});
@@ -2920,7 +2921,7 @@ function renderHist(){
         var p=projOf(t);
         var sp2=sphereOfProj(p);
         h+='<div class="drow" data-id="'+t.id+'"><span class="dt">'+esc(t.title)+
-          ((sp2||p)?' <span style="color:#8a857c">· '+esc(sp2?sp2.name+(p?' / '+p.name:''):p.name)+'</span>':'')+
+          ((sp2||p)?' <span style="color:#8a857c">· '+(sp2?'<span class="spdot" style="background:'+sphereColor(sp2.id)+'"></span>':'')+esc(sp2?sp2.name+(p?' / '+p.name:''):p.name)+'</span>':'')+
           (t.reason?'<span class="dr">причина: '+esc(t.reason)+'</span>':'')+'</span>'+
           '<span class="dm">'+t.plan+' / '+t.fact+
           (d>0?' <span class="neg">+'+d+'</span>':'')+'</span></div>';

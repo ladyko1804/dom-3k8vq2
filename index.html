@@ -273,6 +273,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .rtime.over{color:#b53856}
 .cplan{font-size:18px;font-weight:700;color:#2f7355;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
 .card.sub.done .cplan{color:#6f6a61}
+.card.sub.zdr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(180deg,#b9f3e7,#6fd9c9);border-radius:18px 0 0 18px}
+.card.sub.zdr{padding-left:17px}
 .card.sub.run .cplan .rtime{color:#3f8c94;font-size:20px}
 .card.sub.run .cplan .rtime.over{color:#b53856}
 .rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.06)}
@@ -1690,7 +1692,9 @@ function renderStats(){
 var SVALKA_URL='https://ladyko1804.github.io/inbox-7r4m2x/';
 function isSvalka(t){return t&&(t.repeatId==='rpsvalka'||/разобрать\s+свалку/i.test(t.title||''));}
 function cardNew(t){
-  var h='<div class="card sub new'+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+'" data-id="'+t.id+'">'+
+  var spz=sphereOfTask(t);
+  var isZ=!!(spz&&(spz.id==='s5'||/здоров/i.test(spz.name||'')));
+  var h='<div class="card sub new'+(isZ?' zdr':'')+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+'" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
@@ -1704,7 +1708,8 @@ function cardNew(t){
 }
 function cardPause(t){
   var e=el(t);
-  return '<div class="card sub pause'+((t.imp)?' imp':'')+'" data-id="'+t.id+'">'+
+  var _pz=sphereOfTask(t);var _pzZ=!!(_pz&&(_pz.id==='s5'||/здоров/i.test(_pz.name||'')));
+  return '<div class="card sub pause'+(_pzZ?' zdr':'')+((t.imp)?' imp':'')+'" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Продолжить" title="Продолжить">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody" data-act="open">'+
@@ -1717,7 +1722,8 @@ function cardPause(t){
 function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
   var w=Math.min(100,total>0?e/total*100:100);
-  return '<div class="card sub run'+(t.alarmed?' ringing':'')+(t.imp?' imp':'')+'" id="runCard" data-id="'+t.id+'">'+
+  var _rz=sphereOfTask(t);var _rzz=!!(_rz&&(_rz.id==='s5'||/здоров/i.test(_rz.name||'')));
+  return '<div class="card sub run'+(t.alarmed?' ringing':'')+(_rzz?' zdr':'')+(t.imp?' imp':'')+'" id="runCard" data-id="'+t.id+'">'+
     '<button class="rd" data-act="finish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'+
     '<button class="rd pz" data-act="pause" aria-label="Пауза" title="Пауза"><span style="font-size:14px;line-height:1;letter-spacing:-1px">❚❚</span></button>'+
     '<div class="cbody" data-act="open">'+
@@ -1731,7 +1737,8 @@ function cardRun(t){
 function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
   var pm=(t.plan||0)>0&&d>5;
-  var h='<div class="card sub done '+(pm?'pm':'plus')+'" data-id="'+t.id+'">'+
+  var _dz=sphereOfTask(t);var _dzz=!!(_dz&&(_dz.id==='s5'||/здоров/i.test(_dz.name||'')));
+  var h='<div class="card sub done'+(_dzz?' zdr':'')+' '+(pm?'pm':'plus')+'" data-id="'+t.id+'">'+
     '<button class="rd" data-act="open" aria-label="Сделано" title="Сделано">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
     '<div class="cbody" data-act="open">'+

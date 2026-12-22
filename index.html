@@ -273,7 +273,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .rtime.over{color:#b53856}
 .cplan{font-size:18px;font-weight:700;color:#2f7355;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
 .card.sub.done .cplan{color:#6f6a61}
-.card.sub.spcol::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:18px 0 0 18px;background:var(--spcol,#d6ff7a)}
+.card.sub.spcol::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:18px 0 0 18px;background:var(--spcol,#d6ff7a);opacity:.7}
 .card.sub.spcol{padding-left:17px}
 .card.sub.run .cplan .rtime{color:#3f8c94;font-size:20px}
 .card.sub.run .cplan .rtime.over{color:#b53856}
@@ -547,7 +547,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v177</span></div>
+      <div class="brand">DofaMin <span class="ver">· v178</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -899,7 +899,7 @@ var SPHERES=[
   {id:'s6',name:'Радость'},
   {id:'s7',name:'Отношения'}
 ];
-var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#8d6e63',s3:'#2a74ed',s4:'#f48b3a',s5:'#7ff2cf',s6:'#f0ce46',s7:'#7956fb'};
+var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#8d6e63',s3:'#2a74ed',s4:'#f48b3a',s5:'#a6e820',s6:'#f0ce46',s7:'#7956fb'};
 function sphereColor(id){return SPHERE_COLORS[id]||'#b8b8b8';}
 function freshSpheres(){
   return [

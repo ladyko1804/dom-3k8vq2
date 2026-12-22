@@ -545,7 +545,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v174</span></div>
+      <div class="brand">DofaMin <span class="ver">· v175</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2145,7 +2145,7 @@ function renderDayScreen(k){
   list.forEach(function(t){h+=dayRow(t);});
   reps.forEach(function(r){
     var sp=r.sid?sphereById(r.sid):null,pg=r.pid?projById(r.pid):null;
-    h+='<div class="card sub'+(r.pay?' pay':'')+'" style="border-style:dashed"><div class="cbody"><div class="ctitle">🔁 '+esc(r.title)+'</div>'+
+    h+='<div class="card sub rep'+(r.pay?' pay':'')+(r.imp?' imp':'')+'" data-id="'+r.id+'" data-rep="1" style="border-style:dashed"><div class="cbody"><div class="ctitle">'+(r.imp?'⭐ ':'')+'🔁 '+esc(r.title)+'</div>'+
        '<div class="cmeta2">'+esc((sp?sp.name:'')+(pg?' · '+pg.name:''))+
        (r.at?' · <span class="attime">'+esc(r.at)+'</span>':'')+' · повтор</div></div>'+
        ((r.plan||0)?'<div class="cplan">'+r.plan+' мин</div>':'')+'</div>';
@@ -3698,7 +3698,19 @@ document.addEventListener('click',function(ev){
   if(impMode){
     var ic=target.closest?target.closest('.card.sub[data-id]'):null;
     if(ic){
-      var it=byId(ic.getAttribute('data-id'));
+      var cid=ic.getAttribute('data-id');
+      var isRep=ic.getAttribute('data-rep')==='1';
+      var it=isRep?null:byId(cid);
+      if(isRep){
+        // важный повтор: ставим флаг на шаблон и на сегодняшнюю копию, если есть
+        var rr=null;(S.repeats||[]).forEach(function(x){if(x.id===cid)rr=x;});
+        if(rr){
+          rr.imp=!rr.imp;
+          (S.tasks||[]).forEach(function(t){if(t.repeatId===cid&&t.day===dayKeyView)t.imp=rr.imp;});
+          impMode=false;save();render();toast(rr.imp?'Важный повтор':'Не важное');
+          return;
+        }
+      }
       if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Важное дело':'Не важное');}
       return;
     }
@@ -3934,7 +3946,19 @@ document.addEventListener('click',function(ev){
   if(impMode){
     var ic=target.closest?target.closest('.card.sub[data-id]'):null;
     if(ic){
-      var it=byId(ic.getAttribute('data-id'));
+      var cid=ic.getAttribute('data-id');
+      var isRep=ic.getAttribute('data-rep')==='1';
+      var it=isRep?null:byId(cid);
+      if(isRep){
+        // важный повтор: ставим флаг на шаблон и на сегодняшнюю копию, если есть
+        var rr=null;(S.repeats||[]).forEach(function(x){if(x.id===cid)rr=x;});
+        if(rr){
+          rr.imp=!rr.imp;
+          (S.tasks||[]).forEach(function(t){if(t.repeatId===cid&&t.day===dayKeyView)t.imp=rr.imp;});
+          impMode=false;save();render();toast(rr.imp?'Важный повтор':'Не важное');
+          return;
+        }
+      }
       if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Важное дело':'Не важное');}
       return;
     }

@@ -548,7 +548,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v181</span></div>
+      <div class="brand">DofaMin <span class="ver">· v182</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1533,12 +1533,16 @@ function renderPermBar(){
   try{perm=Notification.permission;}catch(e){}
   if(perm==='granted'){b.innerHTML='';return;}
   // Ольга уже видела плашку — не мозолим глаза
-  if(S.permHide){b.innerHTML='';return;}
+  if(S.permHide||S.permSeen){b.innerHTML='';return;}
   if(perm==='denied'){
-    b.innerHTML='<div class="permbar"><div><b>Уведомления запрещены.</b> Пока запрещены, сигнал слышно только внутри приложения. Включи в Chrome: значок слева от адреса → Разрешения → Уведомления → Разрешить.</div><button id="permHelp">Как</button><button id="permX" aria-label="Скрыть" style="margin-left:6px">✕</button></div>';
+    if(!S.permSeen){
+      b.innerHTML='<div class="permbar"><div><b>Уведомления запрещены.</b> Пока запрещены, сигнал слышно только внутри приложения. Включи в Chrome: значок слева от адреса → Разрешения → Уведомления → Разрешить.</div><button id="permHelp">Как</button><button id="permX" aria-label="Скрыть" style="margin-left:6px">✕</button></div>';
+      S.permSeen=true;try{save();}catch(e){}
+    }else b.innerHTML='';
     return;
   }
   b.innerHTML='<div class="permbar"><div>Чтобы сигнал был виден и слышен поверх других приложений, разреши уведомления.</div><button id="permAllow">Разрешить</button><button id="permX" aria-label="Скрыть" style="margin-left:6px">✕</button></div>';
+  if(!S.permSeen){S.permSeen=true;try{save();}catch(e){}}
 }
 var wake=null;
 function syncWake(){

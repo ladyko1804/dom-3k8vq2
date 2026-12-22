@@ -548,7 +548,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v183</span></div>
+      <div class="brand">DofaMin <span class="ver">· v184</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2498,7 +2498,7 @@ function renderRepTree(){
     var total=own.length;
     subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
     h+='<div class="appsec">';
-    h+='<div class="appsecname"><span class="appdot" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+(total?(' <span class="appcount">'+total+'</span>'):'')+'</div>';
+    h+='<div class="appsecname"><span class="appdot" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</div>';
     h+=table(own.map(rowR));
     subs.forEach(function(p){
       var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});

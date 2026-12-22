@@ -561,7 +561,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v200</span></div>
+      <div class="brand">DofaMin <span class="ver">· v201</span></div>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -898,8 +898,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <script>
 (function(){
 var KOPII_APPS=[
-  ['dofa','DofaMin — Итоги → «Скачать копию (файл)»'],
-  ['svalka','Свалка — значок 💾 в шапке'],
+  ['dofa','DofaMin'],
+  ['svalka','Свалка'],
   ['kopilka','Копилка'],
   ['notabene','Nota Bene'],
   ['fogg','Fogg'],
@@ -1191,6 +1191,16 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<30){
+    (o.repeats||[]).forEach(function(r){
+      if(r&&r.id==='rkopii')r.checklist=KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};});
+    });
+    (o.tasks||[]).forEach(function(t){
+      if(t&&t.repeatId==='rkopii'&&t.checklist&&t.checklist.length)t.checklist=KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};});
+    });
+    o.v=30;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<29){

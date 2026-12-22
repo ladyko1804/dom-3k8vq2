@@ -549,7 +549,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v191</span></div>
+      <div class="brand">DofaMin <span class="ver">· v192</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -1723,7 +1723,6 @@ function cardNew(t){
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
-    (t.plan?'<button class="sq clk" data-act="clk" data-id="'+t.id+'" title="Таймер в Часах на '+t.plan+' мин" aria-label="Таймер в Часах">⏱</button>':'')+
     '</div>';
   return h;
 }

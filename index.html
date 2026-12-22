@@ -262,6 +262,15 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .card.sub .cmeta2{font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.sub .why{font-size:12px;color:var(--mut);margin-top:2px;white-space:normal}
 .rd.pz{width:34px;height:34px;font-size:12px;opacity:.85}
+.ckwrap{margin-top:6px}
+.ckhead{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;color:#3f8c94;cursor:pointer}
+.cklist{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.ckrow{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.ckrow:last-child{border-bottom:0}
+.ckbox{flex:0 0 20px;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;background:#fff}
+.ckrow.on .ckbox{background:var(--acc);border-color:var(--ink)}
+.ckrow.on .cklab{opacity:.55;text-decoration:line-through}
+.cklab{flex:1 1 auto;line-height:1.3}
 .rd{flex:0 0 42px;width:42px;height:42px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;
   background:#3f7fa6;color:#fff;box-shadow:0 2px 6px rgba(63,127,166,.28)}
 .card.sub.run{background:#fff6cd;border-color:#e8c56a}
@@ -552,7 +561,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v197</span></div>
+      <div class="brand">DofaMin <span class="ver">· v198</span></div>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -716,6 +725,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <button class="btn ghost" id="tSkip">− Не сделала</button>
       <button class="btn danger" id="tDel">Удалить дело</button>
     </div>
+    <div class="sheet-actions" id="tForceRow" style="display:none">
+      <button class="btn ghost" id="tForce">Закрыть принудительно (с причиной)</button>
+    </div>
     <div class="hint">Всё хранится только в этом телефоне.</div>
   </div>
 </div>
@@ -759,6 +771,39 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <button class="chip" data-rest="60">1 час</button>
     </div>
     <div class="sheet-actions"><button class="btn ghost" id="restCancel">Отмена</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetExp">
+  <div class="sheet-in">
+    <h2>Срок повтора подходит к концу</h2>
+    <div class="sub-title" id="exTitle">—</div>
+    <div class="sub-title" id="exUntil">—</div>
+    <label>Продлить?</label>
+    <div class="chips" id="exChips">
+      <button class="chip" data-ex="6">на 6 месяцев</button>
+      <button class="chip" data-ex="3">на 3 месяца</button>
+      <button class="chip" data-ex="12">на год</button>
+      <button class="chip" data-ex="1">на месяц</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="exStop">Нет, остановить</button>
+      <button class="btn ghost" id="exCancel">Позже</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetForce">
+  <div class="sheet-in">
+    <h2>Закрыть принудительно</h2>
+    <div class="sub-title" id="fcTitle">—</div>
+    <div class="fc-list" id="fcList"></div>
+    <label>Почему не получилось (обязательно)</label>
+    <input type="text" id="fcWhy" placeholder="что пошло не так" autocomplete="off">
+    <div class="sheet-actions">
+      <button class="btn ghost" id="fcCancel">Отмена</button>
+      <button class="btn solid" id="fcSave">Закрыть −</button>
+    </div>
   </div>
 </div>
 
@@ -904,6 +949,16 @@ var SPHERES=[
   {id:'s5',name:'Здоровье'},
   {id:'s6',name:'Радость'},
   {id:'s7',name:'Отношения'}
+];
+var KOPII_APPS=[
+  ['dofa','DofaMin — Итоги → «Скачать копию (файл)»'],
+  ['svalka','Свалка — значок 💾 в шапке'],
+  ['kopilka','Копилка — Инфо → бэкап'],
+  ['notabene','Nota Bene'],
+  ['fogg','Fogg (Мой день)'],
+  ['en','English до B2'],
+  ['work','Работа'],
+  ['vino','VinoTuo — вино']
 ];
 var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#9aa3a0',s3:'#2a74ed',s4:'#f48b3a',s5:'#a6e820',s6:'#e8e63c',s7:'#b57cff'};
 function sphereColor(id){return SPHERE_COLORS[id]||'#b8b8b8';}
@@ -1135,6 +1190,17 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<27){
+    if(Object.prototype.toString.call(o.repeats)!=='[object Array]')o.repeats=[];
+    if(!o.repeats.some(function(r){return r.id==='rkopii';})){
+      o.repeats.push({id:'rkopii',title:'Выгрузить копии из приложений и прислать в чат',
+        pid:null,sid:null,plan:0,every:'week',at:'13:00',since:'2026-12-27',next:'2026-12-27',
+        until:'2027-06-27',on:true,dow:0,
+        checklist:KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};})});
+    }
+    o.v=27;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<26){
@@ -1725,6 +1791,24 @@ function renderStats(){
 /* ---------- карточки дел на сегодня ---------- */
 var SVALKA_URL='https://ladyko1804.github.io/inbox-7r4m2x/';
 function isSvalka(t){return t&&(t.repeatId==='rpsvalka'||/разобрать\s+свалку/i.test(t.title||''));}
+function chkHtml(t){
+  if(!t||t.ckDone)return '';
+  var list=t.checklist||[];
+  if(!list.length)return '';
+  var n=0;list.forEach(function(c){if(c.on)n++;});
+  var h='<div class="ckwrap" data-ck="'+t.id+'">'+
+    '<button class="ckhead" type="button" data-ckhead="'+t.id+'">'+(t.ckOpen?'▾':'▸')+' чек-лист · '+n+' из '+list.length+'</button>';
+  if(t.ckOpen){
+    h+='<div class="cklist">';
+    list.forEach(function(c,i){
+      h+='<button type="button" class="ckrow'+(c.on?' on':'')+'" data-ckitem="'+t.id+':'+i+'">'+
+        '<span class="ckbox">'+(c.on?'✓':'')+'</span><span class="cklab">'+esc(c.label)+'</span></button>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
 function cardNew(t){
   var spz=sphereOfTask(t);
   var isZ=!!spz;
@@ -1734,6 +1818,7 @@ function cardNew(t){
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
+    chkHtml(t)+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
@@ -1763,6 +1848,7 @@ function cardRun(t){
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
+    chkHtml(t)+
     '</div>'+
     '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
     '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
@@ -2286,7 +2372,7 @@ var DICEFRASES=[
   'Даже не спорь с кубиком.',
   'Оно маленькое, ты больше.'
 ];
-var skipId=null;
+var skipId=null,forceId=null;
 var SKIP_CHIPS=['не было сил','не хватило времени','забыла','отвлеклась','было не до этого','передумала','не получилось'];
 function openSkip(id){
   var t=byId(id);if(!t)return;
@@ -2437,7 +2523,10 @@ function repeatOnDay(r,k){
   var diff=Math.round((d1-d2)/86400000);
   if(e==='day')return true;
   if(e==='every2')return diff%2===0;
-  if(e==='week')return diff%7===0;
+  if(e==='week'){
+    if(typeof r.dow==='number'&&r.dow>=0){return diff%7===0&&new Date(Date.UTC(+a[0],+a[1]-1,+a[2])).getUTCDay()===r.dow;}
+    return diff%7===0;
+  }
   var c=repCount(e);
   if(c){
     // распределяем n раз в период равномерно от даты «since»
@@ -2472,6 +2561,38 @@ function nextRepDate(k,every){
   else d.setDate(d.getDate()+7);
   return dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate());
 }
+function expiringRepeats(){
+  var tk=todayKey(),out=[];
+  (S.repeats||[]).forEach(function(r){
+    if(!r.on||!r.until)return;
+    if(r.until>=tk&&r.until<=addDaysKey(tk,7))out.push(r);
+    if(!r.expAsked&&r.until<tk)out.push(r);
+  });
+  return out;
+}
+var expId=null;
+function openExpire(id){
+  var r=null;(S.repeats||[]).forEach(function(x){if(x.id===id)r=x;});
+  if(!r)return;
+  expId=id;
+  document.getElementById('exTitle').textContent=r.title||'';
+  document.getElementById('exUntil').textContent='Срок: '+r.until+(r.until<todayKey()?' (истёк)':'');
+  document.getElementById('sheetExp').classList.add('open');
+}
+function extendRepeat(months){
+  var r=null;(S.repeats||[]).forEach(function(x){if(x.id===expId)r=x;});
+  if(!r){closeAll();return;}
+  var base=r.until&&r.until>todayKey()?r.until:todayKey();
+  var d=new Date(base+'T12:00:00');d.setMonth(d.getMonth()+(months||6));
+  r.until=dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate());
+  r.on=true;r.expAsked=true;
+  save();closeAll();render();toast('Продлено до '+r.until);
+}
+function stopRepeat(){
+  var r=null;(S.repeats||[]).forEach(function(x){if(x.id===expId)r=x;});
+  if(r){r.on=false;r.expAsked=true;}
+  save();closeAll();render();toast('Повтор остановлен');
+}
 function rollRepeats(){
   if(Object.prototype.toString.call(S.repeats)!=='[object Array]'||!S.repeats.length)return;
   var tk=todayKey(),changed=false;
@@ -2482,7 +2603,8 @@ function rollRepeats(){
     if(!open){
       S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
         state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id,
-        at:r.at||'',pay:r.pay||false});
+        at:r.at||'',pay:r.pay||false,
+        checklist:r.checklist?r.checklist.map(function(c){return {id:c.id,label:c.label,on:false};}):undefined});
     }
     var guard=0;
     while(r.next<=tk&&guard<400){r.next=nextRepDate(r.next,r.every);guard++;}
@@ -3110,8 +3232,37 @@ function plusFive(id){
     Date.now()+Math.max(0,t.plan*60000-el(t)));
   render();
 }
+function ckPending(t){
+  if(!t||!t.checklist||!t.checklist.length)return [];
+  return t.checklist.filter(function(c){return !c.on;});
+}
+function openForceClose(id){
+  var t=byId(id);if(!t)return;
+  forceId=id;
+  document.getElementById('fcTitle').textContent=t.title;
+  document.getElementById('fcWhy').value='';
+  var miss=ckPending(t).map(function(c){return c.label;});
+  document.getElementById('fcList').innerHTML='Не отмечено:<br>'+miss.map(function(m){return '• '+esc(m);}).join('<br>');
+  document.getElementById('sheetForce').classList.add('open');
+}
+function saveForceSkip(){
+  var t=byId(forceId);if(!t){closeAll();return;}
+  var why=(document.getElementById('fcWhy').value||'').trim();
+  if(!why){toast('Напиши, почему не получилось');return;}
+  t.state='skip';t.skipWhy='принудительно: '+why;t.doneAt=Date.now();t.day=todayKey();
+  t.startAt=null;t.accMs=0;t.ckDone=true;
+  addLog({k:'skip',id:t.id,title:t.title,why:t.skipWhy});
+  disarmSW('task-'+t.id);stopRing();closeTimerNotifs();
+  save();closeAll();render();toast('− закрыто принудительно');
+}
 function finishTask(id){
   var t=byId(id);if(!t)return;
+  var miss=ckPending(t);
+  if(miss.length){
+    toast('Сначала отметь все пункты ('+miss.length+' не хватает) — или закрой принудительно');
+    if(!t.ckOpen){t.ckOpen=true;save();render();}
+    return;
+  }
   disarmSW('task-'+t.id);stopRing();
   var ms=el(t);
   if(t.state==='run'||t.state==='pause'||ms>0){
@@ -3358,6 +3509,8 @@ function openTask(id,askFact){
   document.getElementById('tNote').value=t.note||'';
   buildReasonChips();
   syncWhy();
+  var _fr=document.getElementById('tForceRow');
+  if(_fr)_fr.style.display=(t.checklist&&t.checklist.length)?'block':'none';
   document.getElementById('sheetT').classList.add('open');
   if(askFact)setTimeout(function(){document.getElementById('tPlan').focus();},150);
 }
@@ -3614,17 +3767,21 @@ function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e)
 function ydUpload(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
   var name='DofaMin_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
-  var dir='disk:/МойАгент_бэкап/Приложения';
+  var dir='/МойАгент_бэкап/Приложения';
   var tok=ydToken();
   var H={Authorization:'OAuth '+tok};
+  function jerr(r,what){
+    return r.text().then(function(t){var m='';try{m=JSON.parse(t).message||'';}catch(e){m=t.slice(0,120);}throw new Error(what+' ['+r.status+'] '+(m||''));});
+  }
   return fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
+    .then(function(r){ if(r.status===409||r.ok) return null; return jerr(r,'папка'); })
     .then(function(){return fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?overwrite=true&path='+encodeURIComponent(dir+'/'+name),{headers:H});})
-    .then(function(r){return r.json();})
+    .then(function(r){ if(!r.ok) return jerr(r,'ссылка на загрузку'); return r.json(); })
     .then(function(j){
-      if(!j||!j.href) throw new Error((j&&j.message)||'нет ссылки на загрузку');
+      if(!j||!j.href) throw new Error('нет ссылки на загрузку');
       return fetch(j.href,{method:'PUT',body:JSON.stringify(S)});
     })
-    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return name; });
+    .then(function(r){ if(!r.ok) throw new Error('загрузка ['+r.status+']'); return name; });
 }
 function hdrBackupClick(){
   if(!ydToken()){ toast('Токена Диска нет в этом браузере — сохраняю файлом',8000); saveBackupFile(); return; }
@@ -4020,6 +4177,14 @@ document.addEventListener('click',function(ev){
   if(cz){calZoom=cz.getAttribute('data-czoom');calSel=canvasSel(calZoom);render();return;}
   var mm=target.closest?target.closest('[data-mmini]'):null;
   if(mm){var q=mm.getAttribute('data-mmini').split('-');calY=parseInt(q[0],10);calM=parseInt(q[1],10);calZoom='month';render();return;}
+  var ckh=target.closest?target.closest('[data-ckhead]'):null;
+  if(ckh){var ct=byId(ckh.getAttribute('data-ckhead'));if(ct){ct.ckOpen=!ct.ckOpen;save();render();}return;}
+  var cki=target.closest?target.closest('[data-ckitem]'):null;
+  if(cki){
+    var pv=cki.getAttribute('data-ckitem').split(':'),ct2=byId(pv[0]),idx=parseInt(pv[1],10);
+    if(ct2&&ct2.checklist&&ct2.checklist[idx]){ct2.checklist[idx].on=!ct2.checklist[idx].on;save();render();}
+    return;
+  }
   if(target.id==='addToday'){openAdd(null,todayKey());return;}
   if(target.id==='impBtn'){
     impMode=!impMode;save();render();
@@ -4142,6 +4307,7 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(target.id==='tSkip'){var _sk=editId;closeAll();openSkip(_sk);return;}
+  if(target.id==='tForce'){var _fk=editId;closeAll();openForceClose(_fk);return;}
   if(target.id==='skCancel'){closeAll();return;}
   if(target.id==='skSave'){saveSkip();return;}
   var skc=target.closest?target.closest('[data-sk]'):null;
@@ -4319,6 +4485,12 @@ document.addEventListener('click',function(ev){
   if(target.id==='tSave'){saveTask();return;}
   if(target.id==='tCancel'){closeAll();return;}
   if(target.id==='tDel'){var did=editId;closeAll();if(did)deleteTask(did);return;}
+  if(target.id==='exCancel'){closeAll();return;}
+  if(target.id==='exStop'){stopRepeat();return;}
+  var exb=target.closest?target.closest('[data-ex]'):null;
+  if(exb){extendRepeat(parseInt(exb.getAttribute('data-ex'),10));return;}
+  if(target.id==='fcCancel'){closeAll();return;}
+  if(target.id==='fcSave'){saveForceSkip();return;}
   if(target.id==='finSave'){saveFin(true);return;}
   if(target.id==='finSkip'){saveFin(false);return;}
   var sh=target.closest?target.closest('.sheet'):null;

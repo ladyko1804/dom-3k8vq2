@@ -561,7 +561,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v199</span></div>
+      <div class="brand">DofaMin <span class="ver">· v200</span></div>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -1193,6 +1193,12 @@ function load(){
     o.v=18;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
+  if(o.v<29){
+    (o.repeats||[]).forEach(function(r){if(r&&r.id==='rkopii'){r.sid='s1';r.pid=null;}});
+    (o.tasks||[]).forEach(function(t){if(t&&t.repeatId==='rkopii'){t.sid='s1';t.pid=null;}});
+    o.v=29;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
   if(o.v<28){
     (o.repeats||[]).forEach(function(r){
       if(r&&r.id==='rkopii')r.checklist=KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};});
@@ -1207,7 +1213,7 @@ function load(){
     if(Object.prototype.toString.call(o.repeats)!=='[object Array]')o.repeats=[];
     if(!o.repeats.some(function(r){return r.id==='rkopii';})){
       o.repeats.push({id:'rkopii',title:'Выгрузить копии из приложений и прислать в чат',
-        pid:null,sid:null,plan:0,every:'week',at:'13:00',since:'2026-12-27',next:'2026-12-27',
+        pid:null,sid:'s1',plan:0,every:'week',at:'13:00',since:'2026-12-27',next:'2026-12-27',
         until:'2027-06-27',on:true,dow:0,
         checklist:KOPII_APPS.map(function(a){return {id:a[0],label:a[1],on:false};})});
     }

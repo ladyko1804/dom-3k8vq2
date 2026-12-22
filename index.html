@@ -552,7 +552,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v195</span></div>
+      <div class="brand">DofaMin <span class="ver">· v196</span></div>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -3610,6 +3610,30 @@ function saveBackupFile(){
     toast('Копия сохранена в «Загрузки»: '+name);
   }catch(e){toast('Не удалось сохранить файл');}
 }
+function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
+function ydUpload(){
+  var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
+  var name='DofaMin_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
+  var dir='disk:/МойАгент_бэкап/Приложения';
+  var tok=ydToken();
+  var H={Authorization:'OAuth '+tok};
+  return fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
+    .then(function(){return fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?overwrite=true&path='+encodeURIComponent(dir+'/'+name),{headers:H});})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j||!j.href) throw new Error((j&&j.message)||'нет ссылки на загрузку');
+      return fetch(j.href,{method:'PUT',body:JSON.stringify(S)});
+    })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return name; });
+}
+function hdrBackupClick(){
+  if(!ydToken()){ saveBackupFile(); return; }
+  toast('Отправляю на Яндекс.Диск…');
+  try{
+    ydUpload().then(function(name){toast('На Яндекс.Диске: '+name);})
+      .catch(function(e){toast('Диск: '+((e&&e.message)||'ошибка')+' — сохраняю файлом'); saveBackupFile();});
+  }catch(e){ saveBackupFile(); }
+}
 function copyText(txt,okMsg){
   var done=function(){toast(okMsg||'Скопировано');};
   try{
@@ -4186,7 +4210,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
-  if(target.id==='hdrBackup'){saveBackupFile();return;}
+  if(target.id==='hdrBackup'){hdrBackupClick();return;}
   if(target.id==='pasteAll'){
     var s=null;
     try{s=window.prompt('Вставь копию или список дел (по строке на дело):');}catch(e){}

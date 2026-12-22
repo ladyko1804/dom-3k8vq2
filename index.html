@@ -273,7 +273,7 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .rtime.over{color:#b53856}
 .cplan{font-size:18px;font-weight:700;color:#2f7355;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
 .card.sub.done .cplan{color:#6f6a61}
-.card.sub.zdr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(180deg,#b9f3e7,#6fd9c9);border-radius:18px 0 0 18px}
+.card.sub.zdr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(180deg,#d6ff7a,#a6e820);border-radius:18px 0 0 18px}
 .card.sub.zdr{padding-left:17px}
 .card.sub.run .cplan .rtime{color:#3f8c94;font-size:20px}
 .card.sub.run .cplan .rtime.over{color:#b53856}
@@ -545,7 +545,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v173</span></div>
+      <div class="brand">DofaMin <span class="ver">· v174</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -2117,7 +2117,7 @@ function dayRow(t){
   var mark='',cls='';
   if(t.state==='done'){var d=(t.fact||0)-(t.plan||0),pm=(t.plan||0)>0&&d>5;mark='<span class="mk '+(pm?'mkmk':'mkp')+'">'+(pm?'±':'+')+'</span> ';cls=' done';}
   else if(t.state==='skip'){mark='<span class="mk mkm">−</span> ';cls=' skip';}
-  return '<div class="card sub'+cls+(t.pay?' pay':'')+'" data-id="'+t.id+'">'+
+  return '<div class="card sub'+cls+(t.pay?' pay':'')+(t.imp?' imp':'')+'" data-id="'+t.id+'">'+
     '<div class="cbody" data-act="open"><div class="ctitle">'+mark+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
     '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+'</div></div>'+
     ((t.plan||0)?'<div class="cplan" data-act="open">'+t.plan+' мин</div>':'')+'</div>';
@@ -2128,9 +2128,11 @@ function renderDayScreen(k){
   var lab=(k===todayKey())?'сегодня':(k===addDaysKey(todayKey(),1)?'завтра':(k===addDaysKey(todayKey(),-1)?'вчера':''));
   var h='<div class="today" style="display:flex;align-items:center;gap:8px">'+
     '<button class="sq rest" id="dayBack" aria-label="К календарю">‹</button>'+
-    '<b style="font-size:20px">'+dt.getDate()+' '+MONN[dt.getMonth()].slice(0,3)+' · '+wds[dt.getDay()]+'</b>'+
+    '<span class="tdnum"><b style="font-weight:800;font-size:38px">'+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'</b>'+
+    '<span class="tdwd" style="font-weight:300;font-size:18px;margin-left:4px">'+wds[dt.getDay()]+'</span></span>'+
     (lab?'<span class="daylab">'+lab+'</span>':'')+
-    '<button class="sq" id="dayAdd" style="margin-left:auto" aria-label="Добавить дело">+</button></div>';
+    '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" style="margin-left:auto" title="Важное дело" aria-label="Важное">!</button>'+
+    '<button class="sq" id="dayAdd" aria-label="Добавить дело">+</button></div>';
   var list=S.tasks.filter(function(t){return t.day===k;}).sort(function(a,b){
     if(a.state==='run'&&b.state!=='run')return -1;
     if(b.state==='run'&&a.state!=='run')return 1;

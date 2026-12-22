@@ -561,7 +561,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v201</span></div>
+      <div class="brand">DofaMin <span class="ver">· v202</span></div>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -3795,7 +3795,7 @@ function ydToken(){try{return localStorage.getItem('ya_disk_token')||''}catch(e)
 function ydUpload(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
   var name='DofaMin_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'.json';
-  var dir='/МойАгент_бэкап/Приложения';
+  var dir='/МойАгент_бэкап/Копии данных приложений';
   var tok=ydToken();
   var H={Authorization:'OAuth '+tok};
   function jerr(r,what){

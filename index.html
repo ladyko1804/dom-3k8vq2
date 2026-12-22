@@ -529,7 +529,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .appfreq{flex:0 0 auto;font-size:12px;color:var(--mut);white-space:nowrap}
 .apptime{flex:0 0 62px;text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
 .appsec{margin:8px 0 12px}
-.appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px}
+.appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+.appdot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1.5px solid rgba(0,0,0,.25)}
+.mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:1px solid rgba(0,0,0,.2)}
 .appcount{font-size:12px;font-weight:700;color:var(--mut);margin-left:6px}
 .appgroup{margin-left:22px;padding-left:12px;border-left:2px solid var(--line)}
 .appgroupname{font-size:15px;font-weight:800;color:var(--ink);margin:6px 0 2px}
@@ -545,7 +547,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v175</span></div>
+      <div class="brand">DofaMin <span class="ver">· v176</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>
@@ -897,6 +899,8 @@ var SPHERES=[
   {id:'s6',name:'Радость'},
   {id:'s7',name:'Отношения'}
 ];
+var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#8d6e63',s3:'#2a74ed',s4:'#f48b3a',s5:'#7ff2cf',s6:'#f0ce46',s7:'#7956fb'};
+function sphereColor(id){return SPHERE_COLORS[id]||'#b8b8b8';}
 function freshSpheres(){
   return [
     {id:'s1',name:'Порядок'},
@@ -1699,7 +1703,7 @@ function cardNew(t){
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2" data-act="open">'+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
+    '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
@@ -1791,6 +1795,11 @@ function renderProject(p){
   }
   h+='</div>';
   return h;
+}
+function sphereDotHtml(t){
+  var sp=sphereOfTask(t);
+  if(!sp)return '';
+  return '<span class="mdot" style="background:'+sphereColor(sp.id)+'"></span>';
 }
 function sphereNameOf(t){
   var sp=sphereOfTask(t);
@@ -2169,7 +2178,7 @@ function renderFilter(){
     head='Сфера';
     h+='<div class="wrads"><button type="button" class="wrad'+(!curSp?' on':'')+'" data-fpick="sphere" data-fval=""><span class="rd"></span>Все сферы</button>';
     (S.spheres||[]).forEach(function(sp){
-      h+='<button type="button" class="wrad'+(curSp===sp.id?' on':'')+'" data-fpick="sphere" data-fval="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+      h+='<button type="button" class="wrad'+(curSp===sp.id?' on':'')+'" data-fpick="sphere" data-fval="'+sp.id+'"><span class="rd" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</button>';
     });
     h+='</div>';
   }
@@ -2484,7 +2493,7 @@ function renderRepTree(){
     var total=own.length;
     subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
     h+='<div class="appsec">';
-    h+='<div class="appsecname">'+esc(sp.name)+(total?(' <span class="appcount">'+total+'</span>'):'')+'</div>';
+    h+='<div class="appsecname"><span class="appdot" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+(total?(' <span class="appcount">'+total+'</span>'):'')+'</div>';
     h+=table(own.map(rowR));
     subs.forEach(function(p){
       var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});
@@ -2685,10 +2694,10 @@ function repRenderDest(){
   var h='<div class="wrads">';
   if(repDestSid&&!repDestOpen){
     var sp0=sphereById(repDestSid);
-    h+='<button type="button" class="wrad on" data-rdest="sid:'+repDestSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
+    h+='<button type="button" class="wrad on" data-rdest="sid:'+repDestSid+'"><span class="rd" style="background:'+sphereColor(repDestSid)+'"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
   }else{
     (S.spheres||[]).forEach(function(sp){
-      h+='<button type="button" class="wrad'+(repDestSid===sp.id?' on':'')+'" data-rdest="sid:'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+      h+='<button type="button" class="wrad'+(repDestSid===sp.id?' on':'')+'" data-rdest="sid:'+sp.id+'"><span class="rd" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</button>';
     });
   }
   box.innerHTML=h+'</div>';
@@ -3392,11 +3401,11 @@ function renderAddPids(){
   var h='<div class="wrads">';
   if(addSid&&!addSidOpen){
     var sp0=sphereById(addSid);
-    h+='<button type="button" class="wrad on" data-apid="'+addSid+'"><span class="rd"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
+    h+='<button type="button" class="wrad on" data-apid="'+addSid+'"><span class="rd" style="background:'+sphereColor(addSid)+'"></span>'+esc(sp0?sp0.name:'')+'<span class="chev">▾</span></button>';
   }else{
     h+='<button type="button" class="wrad'+(!addSid?' on':'')+'" data-apid=""><span class="rd"></span>Без сферы</button>';
     (S.spheres||[]).forEach(function(sp){
-      h+='<button type="button" class="wrad'+(addSid===sp.id?' on':'')+'" data-apid="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
+      h+='<button type="button" class="wrad'+(addSid===sp.id?' on':'')+'" data-apid="'+sp.id+'"><span class="rd" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</button>';
     });
   }
   document.getElementById('aPids').innerHTML=h+'</div>';

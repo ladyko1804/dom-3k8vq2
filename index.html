@@ -203,7 +203,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .mmcell.today{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .wk{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .wkrow{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.wkrow.today{border-color:var(--acc)}
+.wkrow.today{background:#f7f28a}
+.wkrow{border-color:var(--acc)}
 .wkrow.sel{border-color:var(--amber)}
 .wkd{width:56px;flex:0 0 auto;font-size:11px;color:var(--mut);line-height:1.3}
 .wkd b{display:block;font-size:14px;color:var(--ink)}
@@ -340,7 +341,7 @@ nav button.on{color:var(--ink);background:var(--acc)}
 .chip.on{background:var(--acc);border-color:var(--ink);color:var(--ink)}
 .calcell{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
 .calcell.sel{background:var(--acc);color:var(--ink);border-color:var(--ink)}
-.calcell.today{outline:2.5px solid var(--red);outline-offset:-2px}
+.calcell.today,.calcell.has.today{background:#f7f28a!important;border-color:#c9c33f!important;outline:2.5px solid var(--red);outline-offset:-2px;color:var(--ink);font-weight:800}
 .calcell i{background:var(--red);color:#fff}
 .calcell.has{background:var(--acc);border-color:var(--ink);color:var(--ink)}
 input[type=text],input[type=number],input[type=date],textarea{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
@@ -549,7 +550,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v193</span></div>
+      <div class="brand">DofaMin <span class="ver">· v194</span></div>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>

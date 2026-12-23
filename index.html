@@ -627,6 +627,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .appsec{margin:8px 0 12px}
 .appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
 .appsecbtn{border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:left;width:100%}
+.appgrpbtn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%;display:flex;align-items:center;gap:6px}
 .appsgn2{font-size:13px;color:#3f8c94;width:12px;display:inline-block}
 .appdot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1.5px solid rgba(0,0,0,.25)}
 .placeic{display:inline-block;margin-left:4px;font-size:13px}
@@ -647,7 +648,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v233</span></div>
+      <div class="brand">DofaMin <span class="ver">· v234</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2837,14 +2838,15 @@ function renderRepTree(){
     var total=own.length;
     subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
     h+='<div class="appsec">';
-    var _sk='aps:'+sp.id,_so=repSecOpen[_sk];
+    var _sk='aps:'+sp.id,_so=(repSecOpen[_sk]!==false);
     h+='<button type="button" class="appsecname appsecbtn" data-apsec="'+sp.id+'"><span class="appsgn2">'+(_so?'▾':'▸')+'</span><span class="appdot" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</button>';
     if(_so){
     h+=table(own.map(rowR));
     subs.forEach(function(p){
       var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});
-      h+='<div class="appgroup"><div class="appgroupname">'+esc(p.name)+'</div>';
-      h+=table(kids.map(rowR));
+      var _gk='apg:'+p.id,_go=(repSecOpen[_gk]!==false);
+      h+='<div class="appgroup"><button type="button" class="appgroupname appgrpbtn" data-apgrp="'+p.id+'"><span class="appsgn2">'+(_go?'▾':'▸')+'</span>'+esc(p.name)+'</button>';
+      if(_go)h+=table(kids.map(rowR));
       h+='</div>';
     });
     }
@@ -2853,7 +2855,7 @@ function renderRepTree(){
   var noSid=(S.repeats||[]).filter(function(r){return !(r.sid||'');});
   if(noSid.length){
     h+='<div class="appsec">';
-    var _nso=repSecOpen['aps:none'];
+    var _nso=(repSecOpen['aps:none']!==false);
     h+='<button type="button" class="appsecname appsecbtn" data-apsec="none"><span class="appsgn2">'+(_nso?'▾':'▸')+'</span><span class="appdot" style="background:#9aa"></span>Без сферы</button>';
     if(_nso){h+=table(noSid.map(rowR));}
     h+='</div>';
@@ -4682,6 +4684,8 @@ document.addEventListener('click',function(ev){
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
   if(target.id==='appListHead'){appListToggle();return;}
+  var apg=target.closest?target.closest('[data-apgrp]'):null;
+  if(apg){var kg='apg:'+apg.getAttribute('data-apgrp');repSecOpen[kg]=!repSecOpen[kg];renderRepTree();return;}
   var aps=target.closest?target.closest('[data-apsec]'):null;
   if(aps){var k='aps:'+aps.getAttribute('data-apsec');repSecOpen[k]=!repSecOpen[k];renderRepTree();return;}
   if(target.id==='appAddHead'){appAddToggle();return;}

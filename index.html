@@ -676,7 +676,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v248</span></div>
+      <div class="brand">DofaMin <span class="ver">· v250</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3447,6 +3447,8 @@ function renderHist(){
   var trN=(Object.prototype.toString.call(S.trash)==='[object Array]')?S.trash.length:0;
   h+='<div class="tools">'+
     '<button class="btn" id="copyDay">Скопировать итоги дня</button>'+
+    '<button class="btn" id="repDay">📄 Отчёт за сегодня (.docx)</button>'+
+    '<button class="btn" id="repPeriod">📊 Отчёт за период (.docx)</button>'+
     '<button class="btn" id="copyAll">Копия данных</button>'+
     '<button class="btn" id="saveFile">Скачать копию (файл)</button>'+
     '<button class="btn" id="pasteAll">Вставить: копию или список</button>'+
@@ -4323,6 +4325,116 @@ function addQuick(isIdea){
 }
 
 /* ---------- копии ---------- */
+
+/* ---------- ОТЧЁТ: .docx-совместимый файл с графиками ---------- */
+function eisLabel(k){
+  return k==='q1'?'Срочно и важно':(k==='q2'?'Не срочно, важно':(k==='q3'?'Срочно, не важно':(k==='q4'?'Не важно и не срочно':'Без матрицы')));
+}
+function repSvgDataUrl(data,colors,total){
+  try{
+    var c=document.createElement('canvas'); c.width=440; c.height=440;
+    var g=c.getContext('2d'), cx=220, cy=220, R=150, W=56;
+    var a0=-Math.PI/2;
+    for(var i=0;i<data.length;i++){
+      if(!data[i])continue;
+      var ang=data[i]/total*Math.PI*2;
+      g.beginPath();
+      g.arc(cx,cy,R-W/2,a0,a0+ang);
+      g.arc(cx,cy,R-W/2-W,a0+ang,a0,true);
+      g.closePath();
+      g.fillStyle=colors[i]||'#c9c3b6'; g.fill();
+      a0+=ang;
+    }
+    g.beginPath(); g.arc(cx,cy,R-W/2-W/2,0,Math.PI*2);
+    g.strokeStyle='#e9f1f2'; g.lineWidth=2; g.stroke();
+    return c.toDataURL('image/png');
+  }catch(e){return '';}
+}
+function repSvg(kind,data,labels,colors,total){
+  var C=2*Math.PI*40, off=0, svg='<svg width="220" height="220" viewBox="0 0 100 100">';
+  svg+='<circle cx="50" cy="50" r="40" fill="none" stroke="#eaf2f3" stroke-width="14"/>';
+  data.forEach(function(v,i){
+    if(!v)return;
+    var len=v/total*C;
+    svg+='<circle cx="50" cy="50" r="40" fill="none" stroke="'+colors[i]+'" stroke-width="14" '+
+      'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" '+
+      'transform="rotate(-90 50 50)"/>';
+    off+=len;
+  });
+  svg+='</svg>';
+  return svg;
+}
+function repHtml(gs){
+  var tk=todayKey();
+  var totals={n:0,plan:0,fact:0};
+  gs.forEach(function(g){totals.n+=g.items.length;totals.plan+=g.plan;totals.fact+=g.fact;});
+  var h='<html><head><meta charset="utf-8"><title>DofaMin — отчёт</title>'+
+  '<style>body{font-family:Calibri,Arial,sans-serif;color:#22201d;font-size:11pt}'+
+  'h1{color:#1c5b62;font-size:26pt;margin:0 0 2pt}'+
+  'h2{color:#1c5b62;font-size:15pt;margin:14pt 0 2pt}'+
+  '.sub{color:#6b7a80;font-size:9.5pt;margin:0 0 8pt}'+
+  'table{border-collapse:collapse;width:100%}'+
+  'th{background:#1c5b62;color:#fff;font-size:8.5pt;text-align:left;padding:4pt 6pt}'+
+  'td{border:1px solid #bcdcdf;padding:4pt 6pt;font-size:9.5pt}'+
+  '.kpi td{text-align:center;font-size:14pt;font-weight:bold;border:1px solid #bcdcdf}'+
+  '.kpi th{text-align:center}'+
+  '.charts td{text-align:center;border:0;vertical-align:top}'+
+  '.cap{color:#1c5b62;font-weight:bold;font-size:8.5pt}'+
+  '.lg{font-size:8pt;color:#43595c;text-align:left}'+
+  '</style></head><body>'+
+  '<h1>DofaMin <span style="font-size:12pt;color:#6b7a80;font-weight:normal">· отчёт</span></h1>'+
+  '<div class="sub">Период: '+esc(gs[0]?dateLabel(gs[0].key):'—')+(gs.length>1?(' — '+esc(dateLabel(gs[gs.length-1].key))):'')+'</div>'+
+  '<table class="kpi"><tr><th>Дел</th><th>План, мин</th><th>Факт, мин</th><th>Отклонение</th></tr>'+
+  '<tr><td>'+totals.n+'</td><td>'+totals.plan+'</td><td>'+totals.fact+'</td><td>'+
+  (totals.fact-totals.plan>0?'+'+ (totals.fact-totals.plan):(totals.fact-totals.plan))+ '</td></tr></table>';
+  gs.forEach(function(g){
+    h+='<h2>'+esc(dateLabel(g.key))+'</h2><div class="sub">'+g.items.length+' дел · план '+fmtMin(g.plan)+
+       ' · факт '+fmtMin(g.fact)+(g.fact>g.plan?(' · +'+fmtMin(g.fact-g.plan)):'')+'</div>';
+    // три круговые
+    var sph={}, eis={}, plc={};
+    g.items.forEach(function(t){
+      var sp=sphereOfTask(t), k=sp?sp.name:'Без сферы';
+      sph[k]=sph[k]||{v:0,c:sp?sphereColor(sp.id):'#c9c3b6'}; sph[k].v+=(t.fact||0);
+      var ek=(t.eis||''); eis[ek]=eis[ek]||{v:0,c:'#3f8c94'}; eis[ek].v+=(t.fact||0);
+      var pk=t.place||''; plc[pk]=plc[pk]||{v:0}; plc[pk].v+=(t.fact||0);
+    });
+    var totF=g.items.reduce(function(a,t){return a+(t.fact||0);},0)||1;
+    var kv=Object.keys(sph).map(function(k){return {l:k,v:sph[k].v,c:sph[k].c};});
+    var ke=Object.keys(eis).map(function(k){return {l:k,v:eis[k].v,c:eis[k].c};});
+    var kp=Object.keys(plc).map(function(k){return {l:k,v:plc[k].v,c:'#3f8c94'};});
+    var d1=repSvgDataUrl(kv.map(function(x){return x.v;}),kv.map(function(x){return x.c;}),totF);
+    var d2=repSvgDataUrl(ke.map(function(x){return x.v;}),ke.map(function(x){return x.c;}),totF);
+    var d3=repSvgDataUrl(kp.map(function(x){return x.v;}),kp.map(function(x){return x.c;}),totF);
+    h+='<table class="charts"><tr>'+
+       '<td><div class="cap">Сферы</div>'+ (d1?('<img src="'+d1+'" width="150" height="150">'):'') +
+         '<div class="lg">'+kv.map(function(x){return '<span style="color:'+x.c+'">■</span> '+esc(x.l)+' — '+pct(x.v,totF)+'%';}).join('<br>')+'</div></td>'+
+       '<td><div class="cap">Матрица</div>'+ (d2?('<img src="'+d2+'" width="150" height="150">'):'') +
+         '<div class="lg">'+ke.map(function(x){return '<span style="color:'+x.c+'">■</span> '+esc(eisLabel(x.l))+' — '+pct(x.v,totF)+'%';}).join('<br>')+'</div></td>'+
+       '<td><div class="cap">Где делать</div>'+ (d3?('<img src="'+d3+'" width="150" height="150">'):'') +
+         '<div class="lg">'+kp.map(function(x){return '<span style="color:#3f8c94">■</span> '+esc(x.l?placeName(x.l):'без места')+' — '+pct(x.v,totF)+'%';}).join('<br>')+'</div></td>'+
+       '</tr></table>';
+    h+='<table><tr><th>Дело</th><th>Сфера / группа</th><th>План</th><th>Факт</th></tr>';
+    g.items.forEach(function(t){
+      var sp=sphereOfTask(t), pr=projOf(t);
+      h+='<tr><td><b>'+esc(t.title)+'</b></td><td>'+(sp?esc(sp.name):'')+(pr?(' / '+esc(pr.name)):'')+
+         '</td><td>'+ (t.plan||0) +'</td><td>'+ (t.fact||0) +'</td></tr>';
+    });
+    h+='</table>';
+  });
+  h+='</body></html>';
+  return h;
+}
+function downloadDoc(html,name){
+  try{
+    var b=new Blob([html],{type:'application/msword'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+    toast('Отчёт сохранён: '+name);
+  }catch(e){toast('Не удалось сохранить отчёт');}
+}
+
 function saveBackupFile(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
   var name='DofaMin_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
@@ -5044,6 +5156,17 @@ document.addEventListener('click',function(ev){
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
+  if(target.id==='repDay'){
+    var g1=dayGroups().filter(function(g){return g.key===todayKey();});
+    if(!g1.length){toast('Сегодня ещё нет завершённых дел');return;}
+    downloadDoc(repHtml(g1),'DofaMin_отчёт_'+todayKey()+'.doc');return;
+  }
+  if(target.id==='repPeriod'){
+    var ds=dayGroups();
+    if(!ds.length){toast('Нет завершённых дел');return;}
+    var a=ds.map(function(g){return g.key;}).sort();
+    downloadDoc(repHtml(ds),'DofaMin_отчёт_'+a[0]+'_'+a[a.length-1]+'.doc');return;
+  }
   if(target.id==='hdrReload'){
     hardReload();
     return;

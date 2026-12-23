@@ -475,6 +475,27 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wkt .payitem{color:var(--red);font-weight:700}
 .icbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 2px}
 .icbar .sq.ic{width:100%;height:44px;min-width:0}
+.eishd{margin:0 0 8px}
+.eiswrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 10px}
+.eisgrid{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:30px 1fr 1fr;gap:3px;min-width:300px;height:200px}
+.eisrow{grid-column:1}
+.eisgrid>.er1{grid-column:1;grid-row:2}
+.eisgrid>.er2{grid-column:1;grid-row:3}
+.eisgrid>.eiscell.c1{grid-column:2;grid-row:2}
+.eisgrid>.eiscell.c2{grid-column:3;grid-row:2}
+.eisgrid>.eiscell.c3{grid-column:2;grid-row:3}
+.eisgrid>.eiscell.c4{grid-column:3;grid-row:3}
+.eisgrid>.ec1{grid-column:2;grid-row:1}
+.eisgrid>.ec2{grid-column:3;grid-row:1}
+.eiscol{grid-row:1;background:#3f8c94;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.3px;border-radius:6px;text-align:center;line-height:1.1}
+.eisrow{background:#3f8c94;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border-radius:6px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.3px}
+.eiscell{border:2px solid #bcdcdf;background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px 5px}
+.eiscell span{font-size:11px;font-weight:800;color:#0b3b40;line-height:1.1}
+.eiscell b{font-size:12px;font-weight:900;color:#1c5b62;letter-spacing:.2px}
+.eiscell.c2{background:#e9f8e4;border-color:#9fe08a}
+.eiscell.c2 b{color:#2c6b2f}
+.eiscell.c1{background:#fff0f0;border-color:#f2b4b0}
+.eiscell.c1 b{color:#b53856}
 .plrow{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .plsq{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .plsq.on{background:var(--acc);border-color:var(--ink);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
@@ -600,7 +621,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v217</span></div>
+      <div class="brand">DofaMin <span class="ver">· v218</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2256,6 +2277,7 @@ function renderInbox(){
     });
     h+='</div>';
   }
+  h+=eisHtml();
   var deals=inbox.filter(function(t){return t.kind!=='idea';});
   var ideas=inbox.filter(function(t){return t.kind==='idea';});
   if(!inbox.length&&!laterAll.length){
@@ -3859,6 +3881,22 @@ function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];
 function blkTotal(){var m=0;blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});return m;}
 function blkToggle(id){blkSel[id]=!blkSel[id];render();}
 function blkClear(){blkSel={};blkOpen=true;render();}
+var eisOpen=false;
+function eisHtml(){
+  var h='<div class="eishd"><button class="chip" id="eisBtn">🧭 Матрица Эйзенхауэра</button></div>';
+  if(eisOpen){
+    h+='<div class="eiswrap"><div class="eisgrid">'+
+      '<div class="eiscol ec1">СРОЧНО</div><div class="eiscol ec2">НЕ СРОЧНО</div>'+
+      '<div class="eisrow er1">ВАЖНО</div>'+
+      '<div class="eiscell c1"><span>КРИЗИСЫ</span><b>ДЕЛАЙ</b></div>'+
+      '<div class="eiscell c2"><span>ПЛАНИРОВАНИЕ</span><b>СОСТАВЬ ГРАФИК</b></div>'+
+      '<div class="eisrow er2">НЕ ВАЖНО</div>'+
+      '<div class="eiscell c3"><span>ПОМЕХИ</span><b>ДЕЛЕГИРУЙ</b></div>'+
+      '<div class="eiscell c4"><span>&nbsp;</span><b>ИСКЛЮЧАЙ</b></div>'+
+    '</div></div>';
+  }
+  return h;
+}
 function blkPanelHtml(){
   var on=blkOn();
   var running=blkIsOn();
@@ -4503,6 +4541,7 @@ document.addEventListener('click',function(ev){
     if(ct2&&ct2.checklist&&ct2.checklist[idx]){ct2.checklist[idx].on=!ct2.checklist[idx].on;save();render();}
     return;
   }
+  if(target.id==='eisBtn'){eisOpen=!eisOpen;render();return;}
   if(target.id==='addToday'){openAdd(null,todayKey());return;}
   if(target.id==='impBtn'){
     impMode=!impMode;save();render();

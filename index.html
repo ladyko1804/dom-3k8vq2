@@ -496,6 +496,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .eq.q2{background:#fffbe0;border-color:#f0e08a}
 .eq.q3{background:#eef6fd;border-color:#b6d6ef}
 .eq.q4{background:#f1f1f1;border-color:#d4d4d4}
+.eischeat{margin:8px 0 2px;padding:8px 10px;background:#f3f8f8;border:1.5px solid #cfe3e5;border-radius:12px}
+.ech{font-size:12px;line-height:1.45;color:#204a4f;margin-bottom:4px}
+.ech:last-child{margin-bottom:0}
 .eiscell{border:2px solid #bcdcdf;background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px 5px;font:inherit;cursor:pointer}
 .eiscell.on{box-shadow:0 0 0 3px #1c5b62 inset;border-color:#1c5b62}
 .card.sub.eis1{background:#ffe3ee!important;border-color:#f2a6c2!important}
@@ -3939,6 +3942,13 @@ function eisGridHtml(cur,attr){
   return h;
 }
 function eisHtml(){return '';}
+function eisCheatHtml(){
+  return '<div class="eischeat">'+
+    '<div class="ech">• Есть внешний срок или человек, который ждёт? Да → в срочное. Нет → не срочное, каким бы страшным ни казалось.</div>'+
+    '<div class="ech">• Если не сделать 3 недели, реально что-то сломается (здоровье, деньги, обещание, отношения)? Да → важно. Нет → «потом».</div>'+
+    '<div class="ech">• Это двигает к деньгам или к спокойствию — или просто «надо бы»?</div>'+
+  '</div>';
+}
 function blkPanelHtml(){
   var on=blkOn();
   var running=blkIsOn();
@@ -3996,11 +4006,11 @@ function blkPanelHtml(){
 
 function renderAddEis(){
   var box=document.getElementById('aEis');if(!box)return;
-  box.innerHTML=eisGridHtml(addEis,'data-aeis');
+  box.innerHTML=eisGridHtml(addEis,'data-aeis')+eisCheatHtml();
 }
 function renderEditEis(){
   var box=document.getElementById('tEis');if(!box)return;
-  box.innerHTML=eisGridHtml(editEis,'data-teis');
+  box.innerHTML=eisGridHtml(editEis,'data-teis')+eisCheatHtml();
 }
 function renderAddPlaces(){
   var box=document.getElementById('aPlaces');if(!box)return;

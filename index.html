@@ -317,6 +317,8 @@ header{background:transparent;padding:12px 14px 4px}
 .hrow .hbtn{flex:0 0 auto;align-self:center}
 .hbtns{display:flex;gap:6px;flex:0 0 auto;align-items:center}
 .hbtn{width:44px;height:44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.hbtn-ref{border:2px solid #e08aa4;border-radius:14px;color:#7a3a20}
+.hbtn-ref svg{width:30px;height:30px;display:block}
 .stats{color:var(--mut)}
 .stats b{color:var(--ink)}
 .stats .over{color:var(--red)}
@@ -580,9 +582,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v207</span></div>
+      <div class="brand">DofaMin <span class="ver">· v208</span></div>
       <span class="hbtns">
-        <button class="hbtn" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение">⟳</button>
+        <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
       </span>
     </div>

@@ -646,7 +646,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v227</span></div>
+      <div class="brand">DofaMin <span class="ver">· v228</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3086,7 +3086,7 @@ function repRenderPlan(){
       h+='<button type="button" class="wrad'+(v===m?' on':'')+'" data-rplan="'+m+'"><span class="rd"></span>'+m+' мин</button>';
     });
     h+='<button type="button" class="wrad'+(v>60?' on':'')+'" data-rplan="big"><span class="rd"></span>больше 1 часа</button>';
-    h+='<button type="button" class="wrad'+(v?'':' on')+'" data-rplan="0"><span class="rd"></span>без времени</button>';
+    h+='<button type="button" class="wrad" data-rplan="0"><span class="rd"></span>без времени</button>';
   }
   box.innerHTML=h+'</div>';
   var hm=document.getElementById('repHM');if(hm)hm.style.display=repPlanBig?'flex':'none';
@@ -3094,23 +3094,23 @@ function repRenderPlan(){
 var repEveryOpen=true;
 function renderRepEvery(){
   var box=document.getElementById('repEvery');if(!box)return;
-  var cur=(typeof repEvery==='string'&&repEvery)?repEvery:'week';
+  var cur=(typeof repEvery==='string')?repEvery:'';
   var h='<div class="wrads">';
   if(!repEveryOpen){
     h+='<button type="button" class="wrad on" data-every="'+cur+'"><span class="rd"></span>'+esc(repFreqLabel(cur))+'<span class="chev">▾</span></button>';
   }else{
     REP_FREQ.forEach(function(f){
-      h+='<button type="button" class="wrad'+(cur===f[0]?' on':'')+'" data-every="'+f[0]+'"><span class="rd"></span>'+esc(f[1])+'</button>';
+      h+='<button type="button" class="wrad'+(cur&&cur===f[0]?' on':'')+'" data-every="'+f[0]+'"><span class="rd"></span>'+esc(f[1])+'</button>';
     });
   }
   box.innerHTML=h+'</div>';
 }
-var repTimesSel=1;
+var repTimesSel=0;
 function renderRepTimes(){
   var box=document.getElementById('repTimes');if(!box)return;
   var h='<div class="wrads">';
   [1,2,3,4].forEach(function(n){
-    h+='<button type="button" class="wrad'+(repTimesSel===n?' on':'')+'" data-rtimes="'+n+'"><span class="rd"></span>'+n+' '+(n===1?'раз':(n<5?'раза':'раз'))+' в день</button>';
+    h+='<button type="button" class="wrad'+((repTimesSel&&repTimesSel===n)?' on':'')+'" data-rtimes="'+n+'"><span class="rd"></span>'+n+' '+(n===1?'раз':(n<5?'раза':'раз'))+' в день</button>';
   });
   box.innerHTML=h+'</div>';
 }
@@ -3141,6 +3141,7 @@ function openRep(){
   var box2=document.getElementById('appAddBox');if(box2)box2.style.display='none';
   var sg2=document.getElementById('appAddSign');if(sg2)sg2.textContent='+';
   repEveryOpen=true;repDestOpen=true;repDestSubOpen=true;repPlanOpen=true;repPlanBig=false;
+  repEvery='';repDestSid='';repDestPid='';repTimesSel=0;
   document.getElementById('repPlan').value='';
   document.getElementById('repH').value='';document.getElementById('repM').value='';
   document.getElementById('sheetRep').classList.add('open');
@@ -4722,10 +4723,22 @@ document.addEventListener('click',function(ev){
     S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:rt,
       pid:(repDestPid&&projById(repDestPid))?repDestPid:null,
       sid:repDestSid||null,plan:pln,times:(repTimesSel>1?repTimesSel:1),
-      every:(typeof repEvery==='string'?repEvery:'week'),since:todayKey(),next:todayKey(),
+      every:((typeof repEvery==='string'&&repEvery)?repEvery:'week'),since:todayKey(),next:todayKey(),
       until:addDaysKey(todayKey(),365),on:true});
     save();ri.value='';
     var _rp=document.getElementById('repPlan');if(_rp)_rp.value='';
+    if(typeof repDestPid!=='undefined')repDestPid='';
+    if(typeof repDestSid!=='undefined')repDestSid='';
+    if(typeof repTimesSel!=='undefined')repTimesSel=0;
+    if(typeof repEvery!=='undefined')repEvery='';
+    var _rh=document.getElementById('repH');if(_rh)_rh.value='';
+    var _rm=document.getElementById('repM');if(_rm)_rm.value='';
+    repEveryOpen=true;repDestOpen=true;repDestSubOpen=true;repPlanOpen=true;repPlanBig=false;
+    repRenderDest();
+    repTimesSel=0;repEvery='';
+    repRenderPlan();renderRepEvery();renderRepTimes();
+    // после перерисовки — свернуть списки, чтобы не оставалось старых on-чипов
+    repEveryOpen=true;
     rollRepeats();
     appListOpen=true;
     var _alb=document.getElementById('appListBox');if(_alb)_alb.style.display='block';

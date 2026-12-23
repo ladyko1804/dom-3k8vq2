@@ -662,13 +662,21 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dayhd b{font-size:17px;font-weight:800}
 .dchev{font-size:13px;color:#3f8c94;width:12px;display:inline-block}
 .daygrp.closed .dayhd b{font-weight:700}
+
+.pcirc{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.pdon{flex:0 0 84px;width:84px;height:84px}
+.pledg{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.plerow{display:flex;align-items:center;gap:6px;font-size:12px;color:#204a4f}
+.plerow .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.plename{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.plpct{flex:0 0 auto;font-weight:800;color:#2b6a72}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v247</span></div>
+      <div class="brand">DofaMin <span class="ver">· v248</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2638,6 +2646,31 @@ function topWhy(obj){
 var planOpenSec={};
 var dayOpen={};
 function pct(n,total){return total?Math.round(n/total*100):0;}
+
+function pDonut(items,total){
+  var r=26,C=2*Math.PI*r,off=0,svg='<svg class="pdon" viewBox="0 0 70 70">';
+  svg+='<circle cx="35" cy="35" r="'+r+'" fill="none" stroke="#eaf2f3" stroke-width="10"/>';
+  items.forEach(function(it){
+    if(!it.val)return;
+    var len=it.val/total*C;
+    svg+='<circle cx="35" cy="35" r="'+r+'" fill="none" stroke="'+it.color+'" stroke-width="10" '+
+      'stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" '+
+      'transform="rotate(-90 35 35)"/>';
+    off+=len;
+  });
+  svg+='</svg>';
+  return svg;
+}
+function pLegend(items,total){
+  var h='<div class="pledg">';
+  items.forEach(function(it){
+    h+='<div class="plerow"><span class="dot" style="background:'+it.color+'"></span>'+
+       '<span class="plename">'+(it.ic||'')+(it.ic?' ':'')+esc(it.name)+'</span>'+
+       '<span class="plpct">'+pct(it.val,total)+'%</span></div>';
+  });
+  return h+'</div>';
+}
+
 function todayPlanHtml(){
   var tk=todayKey();
   var all=S.tasks.filter(function(t){return t.day===tk&&(t.state||'new')!=='skip';});
@@ -2654,15 +2687,9 @@ function todayPlanHtml(){
   });
   var sl=Object.keys(sp).map(function(k){return sp[k];}).filter(function(x){return x.min>0;}).sort(function(a,b){return b.min-a.min;});
   if(sl.length){
-    h+='<div class="psec"><div class="psec2t">Время по сферам</div><div class="pbars">';
-    sl.forEach(function(x){
-      var pc=pct(x.min,pt);
-      h+='<div class="pbrow"><span class="dot" style="background:'+x.color+'"></span>'+
-         '<span class="pbname">'+esc(x.name)+'</span>'+
-         '<span class="pbbar"><i style="width:'+pc+'%;background:'+x.color+'"></i></span>'+
-         '<span class="pbval" title="'+fmtMin(x.min)+'">'+pc+'%</span></div>';
-    });
-    h+='</div></div>';
+    h+='<div class="psec"><div class="psec2t">Время по сферам</div>'+
+       '<div class="pcirc">'+pDonut(sl.map(function(x){return {val:x.min,color:x.color};}),pt)+
+       pLegend(sl.map(function(x){return {val:x.min,color:x.color,name:x.name};}),pt)+'</div></div>';
   }
   // 2) матрица — и по времени, и по числу дел
   var EISL=[['q1','срочно и важно'],['q2','не срочно, важно'],['q3','срочно, не важно'],['q4','не важно и не срочно'],['','без матрицы']];
@@ -2673,16 +2700,14 @@ function todayPlanHtml(){
     eis[k].min+=(t.plan||0);eis[k].n++;
   });
   var el=EISL.map(function(e){return {k:e[0],name:e[1],min:(eis[e[0]]||{}).min||0,n:(eis[e[0]]||{}).n||0};}).filter(function(x){return x.n>0;}).sort(function(a,b){return b.min-a.min;});
+  var ECOL={'q1':'#e58aa8','q2':'#e8cf5a','q3':'#7fb6e8','q4':'#c9c9c9','':'#dcd6c8'};
   if(el.length){
-    h+='<div class="psec"><div class="psec2t">Матрица Эйзенхауэра — время и число дел</div><div class="pbars">';
-    el.forEach(function(x){
-      var pc=pct(x.min,pt),pcN=pct(x.n,all.length);
-      h+='<div class="pbrow"><span class="eq '+x.k+'"></span>'+
-         '<span class="pbname">'+esc(x.name)+'</span>'+
-         '<span class="pbbar"><i style="width:'+pc+'%;background:#3f8c94"></i></span>'+
-         '<span class="pbval" title="'+fmtMin(x.min)+' · '+x.n+' дел">'+pc+'%</span></div>';
-    });
-    h+='</div>';
+    h+='<div class="psec"><div class="psec2t">Матрица Эйзенхауэра — время</div>'+
+       '<div class="pcirc">'+pDonut(el.map(function(x){return {val:x.min,color:ECOL[x.k]||'#c9c9c9'};}),pt)+
+       pLegend(el.map(function(x){return {val:x.min,color:ECOL[x.k]||'#c9c9c9',name:x.name};}),pt)+'</div>';
+    var eN=el.map(function(x){return {val:x.n,color:ECOL[x.k]||'#c9c9c9',name:x.name};});
+    h+='<div class="psec2t" style="margin-top:8px">Матрица — по числу дел</div>'+
+       '<div class="pcirc">'+pDonut(eN,all.length)+pLegend(eN,all.length)+'</div>';
     // правило 80/20
     var imp=all.filter(function(t){return t.eis==='q1'||t.eis==='q2';});
     var impM=imp.reduce(function(a,t){return a+(t.plan||0);},0);
@@ -2700,14 +2725,9 @@ function todayPlanHtml(){
     .filter(function(x){return x.n>0;}).sort(function(a,b){return b.min-a.min;});
   if(pl['']&&pl[''].n)pls.push({k:'',name:'без места',ic:'·',min:pl[''].min,n:pl[''].n});
   if(pls.length){
-    h+='<div class="psec"><div class="psec2t">Где делать</div><div class="pbars">';
-    pls.forEach(function(x){
-      var pc=pct(x.min,pt),pcN=pct(x.n,all.length);
-      h+='<div class="pbrow"><span class="pbname">'+x.ic+' '+esc(x.name)+'</span>'+
-         '<span class="pbbar"><i style="width:'+pc+'%;background:#3f8c94"></i></span>'+
-         '<span class="pbval">'+pc+'%</span></div>';
-    });
-    h+='</div></div>';
+    h+='<div class="psec"><div class="psec2t">Где делать</div>'+
+       '<div class="pcirc">'+pDonut(pls.map(function(x,i){return {val:x.min,color:DCOL[i%DCOL.length]};}),pt)+
+       pLegend(pls.map(function(x,i){return {val:x.min,color:DCOL[i%DCOL.length],name:x.name,ic:x.ic};}),pt)+'</div></div>';
   }
   h+='</div>';
   return h;

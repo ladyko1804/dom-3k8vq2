@@ -491,7 +491,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .eisgrid>.ec2{grid-column:3;grid-row:1}
 .eiscol{grid-row:1;background:#3f8c94;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.3px;border-radius:6px;text-align:center;line-height:1.1}
 .eisrow{background:#3f8c94;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border-radius:6px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.3px}
-.eiscell{border:2px solid #bcdcdf;background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px 5px}
+.eiscell{border:2px solid #bcdcdf;background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px 5px;font:inherit;cursor:pointer}
+.eiscell.on{box-shadow:0 0 0 3px #1c5b62 inset;border-color:#1c5b62}
+.card.sub.eis1{background:#fff0f4!important;border-color:#f2b8cc!important}
+.card.sub.eis2{background:#fffbe0!important;border-color:#f0e08a!important}
+.card.sub.eis3{background:#eef6fd!important;border-color:#b6d6ef!important}
+.card.sub.eis4{background:#f1f1f1!important;border-color:#d4d4d4!important}
 .eiscell span{font-size:11px;font-weight:800;color:#0b3b40;line-height:1.1}
 .eiscell b{font-size:12px;font-weight:900;color:#1c5b62;letter-spacing:.2px}
 .eiscell.c1{background:#fff0f4;border-color:#f2b8cc}
@@ -627,7 +632,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v220</span></div>
+      <div class="brand">DofaMin <span class="ver">· v221</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -667,6 +672,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <input type="hidden" id="aPlan" value="">
     <label>Где делать</label>
     <div id="aPlaces"></div>
+    <label>Матрица Эйзенхауэра</label>
+    <div id="aEis"></div>
     <label>Повтор</label>
     <div id="aRepChips"></div>
     <div id="aRepDaysBox" style="display:none">
@@ -789,6 +796,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <textarea id="tNote" placeholder="необязательно"></textarea>
     <label>Где делать</label>
     <div id="tPlaces"></div>
+    <label>Матрица Эйзенхауэра</label>
+    <div id="tEis"></div>
     <div class="chips" id="tFlags">
       <button class="chip" id="tImp" data-impt="1">⭐ Важное</button>
       <button class="chip" id="tDice" data-dicet="1">🎲 В кубик</button>
@@ -1010,7 +1019,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
+var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
 var inboxFilter='';
 var FS_TIME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V7"/><path d="M12 12l4.6 2.8"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6"/></svg>';
 var FS_SPHERE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 12V3.2a8.8 8.8 0 1 1-7.6 13.2z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.8"/><path d="M12 12V3.2M12 12l-7.6 4.4"/></svg>';
@@ -1933,7 +1942,7 @@ function cardNew(t){
   var spz=sphereOfTask(t);
   var isZ=!!spz;
   var isB=!!blkSel[t.id];
-  var h='<div class="card sub new'+(isZ?' spcol':'')+(isB?' blksel':'')+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+'"'+(isZ?' style="--spcol:'+sphereColor(spz.id)+'"':'')+' data-id="'+t.id+'"'+(blkMode?' data-blk="'+t.id+'"':'')+'>'+
+  var h='<div class="card sub new'+(isZ?' spcol':'')+(isB?' blksel':'')+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+(t.eis?' eis'+t.eis.slice(1):'')+'"'+(isZ?' style="--spcol:'+sphereColor(spz.id)+'"':'')+' data-id="'+t.id+'"'+(blkMode?' data-blk="'+t.id+'"':'')+'>'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
@@ -2283,7 +2292,6 @@ function renderInbox(){
     });
     h+='</div>';
   }
-  h+=eisHtml();
   var deals=inbox.filter(function(t){return t.kind!=='idea';});
   var ideas=inbox.filter(function(t){return t.kind==='idea';});
   if(!inbox.length&&!laterAll.length){
@@ -3681,7 +3689,8 @@ function openTask(id,askFact){
   editImp=!!t.imp;
   editDice=!!t.dice;
   editPlace=t.place||'';
-  renderEditPlaces();
+  editEis=t.eis||'';
+  renderEditPlaces();renderEditEis();
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
   var dcEl=document.getElementById('tDice');if(dcEl)dcEl.className='chip'+(editDice?' on':'');
   renderPidChips();
@@ -3737,6 +3746,7 @@ function saveTask(){
   t.imp=!!editImp;
   t.dice=!!editDice;
   t.place=editPlace||null;
+  t.eis=editEis||null;
   t.reason=reason;t.note=note;
   if(fact&&fact>0){
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
@@ -3836,7 +3846,7 @@ function renderAddPlan(){
   if(hm)hm.style.display=addPlanBig?'flex':'none';
 }
 var addEvery='',addRepOpen=true;
-var addPlace='',addImp=false;
+var addPlace='',addImp=false,addEis='';
 var blkMode=false, blkSel={}, blkOpen=false;
 var blkRun=null;   // {startAt, ids:{id:true}, done:{id:true}} — идёт блок
 function blkIsOn(){return !!(blkRun&&blkRun.startAt);}
@@ -3888,21 +3898,26 @@ function blkTotal(){var m=0;blkOn().forEach(function(id){var t=byId(id);if(t)m+=
 function blkToggle(id){blkSel[id]=!blkSel[id];render();}
 function blkClear(){blkSel={};blkOpen=true;render();}
 var eisOpen=false;
-function eisHtml(){
-  var h='<div class="eishd"><button class="chip eisbtn" id="eisBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg> Матрица Эйзенхауэра</button></div>';
-  if(eisOpen){
-    h+='<div class="eiswrap"><div class="eisgrid">'+
-      '<div class="eiscol ec1">СРОЧНО</div><div class="eiscol ec2">НЕ СРОЧНО</div>'+
-      '<div class="eisrow er1">ВАЖНО</div>'+
-      '<div class="eiscell c1"><span>КРИЗИСЫ</span><b>ДЕЛАЙ</b></div>'+
-      '<div class="eiscell c2"><span>ПЛАНИРОВАНИЕ</span><b>СОСТАВЬ ГРАФИК</b></div>'+
-      '<div class="eisrow er2">НЕ ВАЖНО</div>'+
-      '<div class="eiscell c3"><span>ПОМЕХИ</span><b>ДЕЛЕГИРУЙ</b></div>'+
-      '<div class="eiscell c4"><span>&nbsp;</span><b>ИСКЛЮЧАЙ</b></div>'+
-    '</div></div>';
-  }
+var EIS_CELLS=[
+  ['q1','СРОЧНО / ВАЖНО','ДЕЛАЙ'],
+  ['q2','НЕ СРОЧНО / ВАЖНО','ГРАФИК'],
+  ['q3','СРОЧНО / НЕ ВАЖНО','ДЕЛЕГИРУЙ'],
+  ['q4','НЕ ВАЖНО / НЕ СРОЧНО','ИСКЛЮЧАЙ']
+];
+function eisQuadOf(t){return (t&&t.eis)||'';}
+function eisGridHtml(cur,attr){
+  var h='<div class="eiswrap"><div class="eisgrid">'+
+    '<div class="eiscol ec1">СРОЧНО</div><div class="eiscol ec2">НЕ СРОЧНО</div>'+
+    '<div class="eisrow er1">ВАЖНО</div>'+
+    '<button type="button" class="eiscell c1'+(cur==='q1'?' on':'')+'" '+attr+'="q1" title="Срочно и важно"><span>КРИЗИСЫ</span><b>ДЕЛАЙ</b></button>'+
+    '<button type="button" class="eiscell c2'+(cur==='q2'?' on':'')+'" '+attr+'="q2" title="Не срочно, но важно"><span>ПЛАНИРОВАНИЕ</span><b>СОСТАВЬ ГРАФИК</b></button>'+
+    '<div class="eisrow er2">НЕ ВАЖНО</div>'+
+    '<button type="button" class="eiscell c3'+(cur==='q3'?' on':'')+'" '+attr+'="q3" title="Срочно, но не важно"><span>ПОМЕХИ</span><b>ДЕЛЕГИРУЙ</b></button>'+
+    '<button type="button" class="eiscell c4'+(cur==='q4'?' on':'')+'" '+attr+'="q4" title="Не важно и не срочно"><span>&nbsp;</span><b>ИСКЛЮЧАЙ</b></button>'+
+  '</div></div>';
   return h;
 }
+function eisHtml(){return '';}
 function blkPanelHtml(){
   var on=blkOn();
   var running=blkIsOn();
@@ -3958,6 +3973,14 @@ function blkPanelHtml(){
   return h;
 }
 
+function renderAddEis(){
+  var box=document.getElementById('aEis');if(!box)return;
+  box.innerHTML=eisGridHtml(addEis,'data-aeis');
+}
+function renderEditEis(){
+  var box=document.getElementById('tEis');if(!box)return;
+  box.innerHTML=eisGridHtml(editEis,'data-teis');
+}
 function renderAddPlaces(){
   var box=document.getElementById('aPlaces');if(!box)return;
   box.innerHTML='<div class="plrow">'+PLACES.map(function(p){
@@ -3990,8 +4013,8 @@ function openAdd(pid,day){
   var _an=document.getElementById('aNote');if(_an)_an.value='';
   document.getElementById('aH').value='';
   document.getElementById('aM').value='';
-  addPlace='';addImp=false;
-  renderAddPids();renderAddPlan();renderAddRep();renderAddPlaces();
+  addPlace='';addImp=false;addEis='';
+  renderAddPids();renderAddPlan();renderAddRep();renderAddPlaces();renderAddEis();
   var _ai=document.getElementById('aImp');if(_ai)_ai.className='chip';
   var _rd=document.getElementById('aRepDays');if(_rd)_rd.value='';
   document.getElementById('sheetAdd').classList.add('open');
@@ -4004,7 +4027,7 @@ function addTask(){
   if(!plan||plan<1)plan=0;
   var day=addDay||todayKey();
   S.tasks.push({
-    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:addPlace||null,imp:!!addImp,title:title,plan:plan,day:day,created:Date.now(),
+    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:addPlace||null,eis:addEis||null,imp:!!addImp,title:title,plan:plan,day:day,created:Date.now(),
     state:'new',startAt:null,accMs:0,fact:null,reason:'',
     note:((document.getElementById('aNote')&&document.getElementById('aNote').value)||'').trim(),
     alarmed:false
@@ -4849,6 +4872,10 @@ document.addEventListener('click',function(ev){
     if(_av===addEvery&&!addRepOpen){addRepOpen=true;renderAddRep();return;}
     addEvery=_av;addRepOpen=false;renderAddRep();return;}
   if(target.id==='aImp'){addImp=!addImp;target.className='chip'+(addImp?' on':'');return;}
+  var aeis=target.closest?target.closest('[data-aeis]'):null;
+  if(aeis){var qv=aeis.getAttribute('data-aeis');addEis=(addEis===qv?'':qv);renderAddEis();return;}
+  var teis=target.closest?target.closest('[data-teis]'):null;
+  if(teis){var qv2=teis.getAttribute('data-teis');editEis=(editEis===qv2?'':qv2);renderEditEis();return;}
   var apl=target.closest?target.closest('[data-aplace]'):null;
   if(apl){var pv=apl.getAttribute('data-aplace');addPlace=(addPlace===pv?'':pv);renderAddPlaces();return;}
   if(target.id==='aCancel'){closeAll();return;}

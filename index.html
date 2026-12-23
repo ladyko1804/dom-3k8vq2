@@ -648,7 +648,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v234</span></div>
+      <div class="brand">DofaMin <span class="ver">· v235</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3329,6 +3329,26 @@ function render(){
   if(b)b.textContent=S.sound?'🔊':'🔇';
 }
 
+/* ---------- принудительное обновление ---------- */
+function hardReload(){
+  toast('Обновляю…');
+  var go=function(){
+    try{location.replace(location.pathname+'?'+Date.now());}catch(e){location.reload();}
+  };
+  var done=false;
+  var fin=function(){ if(done)return; done=true; go(); };
+  setTimeout(fin,2500);                       // страховка: если что-то зависло
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations().then(function(regs){
+        return Promise.all(regs.map(function(r){return r.update().catch(function(){});}));
+      }).catch(function(){});
+    }
+    if(window.caches&&caches.keys){
+      caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){return caches.delete(k);})); }).then(fin).catch(fin);
+    }else fin();
+  }catch(e){ fin(); }
+}
 /* ---------- свайп вкладок ---------- */
 var TABS_ORDER=['inbox','today','cal','hist'];
 function swipeGo(dir){
@@ -4875,8 +4895,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
   if(target.id==='hdrReload'){
-    if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();});}
-    setTimeout(function(){location.replace(location.pathname+(location.search.indexOf('u=')>=0?'':'?u='+Date.now()));},250);
+    hardReload();
     return;
   }
   if(target.id==='hdrBackup'){hdrBackupClick();return;}

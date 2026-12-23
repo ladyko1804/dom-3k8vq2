@@ -315,6 +315,8 @@ header{background:transparent;padding:12px 14px 4px}
 .hbtn{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
 .hrow{align-items:center}
 .hrow .hbtn{flex:0 0 auto;align-self:center}
+.hbtns{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+.hbtn{width:44px;height:44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
 .stats{color:var(--mut)}
 .stats b{color:var(--ink)}
 .stats .over{color:var(--red)}
@@ -578,9 +580,11 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v205</span></div>
-      <button class="hbtn" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение">⟳</button>
-      <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
+      <div class="brand">DofaMin <span class="ver">· v206</span></div>
+      <span class="hbtns">
+        <button class="hbtn" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение">⟳</button>
+        <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
+      </span>
     </div>
     <div class="stats" id="stats">—</div>
     <div class="herobar"><i id="herobar"></i></div>

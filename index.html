@@ -649,7 +649,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v243</span></div>
+      <div class="brand">DofaMin <span class="ver">· v244</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -1083,6 +1083,7 @@ var PLACES=[
 function placeById(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===id)return PLACES[i];return null;}
 function placeIcon(id){var p=placeById(id);return p?p[2]:'';}
 function placeName(id){var p=placeById(id);return p?p[1]:'';}
+function projPlace(pid){var p=projById(pid);if(!p)return '';var nm=(p.name||'').trim().toLowerCase();if(nm==='дом'||nm.indexOf('дом ')===0||nm.indexOf('дом(')===0)return 'home';return '';}
 var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#9aa3a0',s3:'#2a74ed',s4:'#f48b3a',s5:'#a6e820',s6:'#e8e63c',s7:'#b57cff'};
 function sphereColor(id){return SPHERE_COLORS[id]||'#b8b8b8';}
 function freshSpheres(){
@@ -1313,6 +1314,23 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<31){
+    // группа «Дом» → место «Дом»: всем её делам и повторам, у кого место не задано
+    try{
+      var _homeP=null;
+      (o.projects||[]).forEach(function(p){if(p&&/^(дом|дом\b|дом\s*\()/i.test((p.name||'').trim())) _homeP=p;});
+      if(_homeP&&_homeP.id){
+        (o.tasks||[]).forEach(function(t){
+          if(t&&t.pid===_homeP.id&&!t.place)t.place='home';
+        });
+        (o.repeats||[]).forEach(function(r){
+          if(r&&(r.pid===_homeP.id||(r.pid==null&&r.sid===_homeP.sid&&/дом/i.test(r.title||'')&&!r.place)))r.place='home';
+        });
+      }
+    }catch(e){}
+    o.v=31;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<30){
@@ -2788,7 +2806,7 @@ function rollRepeats(){
     if(openT){
       if(openT.day!==tk){openT.day=tk;openT.cnt=0;openT.times=(r.times||1);openT.alarmed=false;if(openT.state==='pause'){openT.state='new';openT.accMs=0;openT.startAt=null;}changed=true;}
     }else{
-      S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,eis:r.eis||null,imp:!!r.imp,place:r.place||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
+      S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,eis:r.eis||null,imp:!!r.imp,place:(r.place||projPlace(r.pid)||''),title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
         state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id,
         times:(r.times||1),cnt:0,
         at:r.at||'',pay:r.pay||false,
@@ -4126,7 +4144,7 @@ function addTask(){
   if(!plan||plan<1)plan=0;
   var day=addDay||todayKey();
   S.tasks.push({
-    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:addPlace||null,eis:addEis||null,imp:!!addImp,title:title,plan:plan,day:day,created:Date.now(),
+    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:(addPlace||((addPid&&projById(addPid))?projPlace(addPid):'')),eis:addEis||null,imp:!!addImp,title:title,plan:plan,day:day,created:Date.now(),
     state:'new',startAt:null,accMs:0,fact:null,reason:'',
     note:((document.getElementById('aNote')&&document.getElementById('aNote').value)||'').trim(),
     alarmed:false

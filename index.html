@@ -473,8 +473,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wsubs .wrad .rd{flex:0 0 20px;width:20px;height:20px}
 .card.sub.pay .ctitle,.card.sub.pay .cmeta2{color:var(--red)}
 .wkt .payitem{color:var(--red);font-weight:700}
-.icbar{display:flex;gap:6px;margin:8px 0 2px}
-.icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:44px}
+.icbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 2px}
+.icbar .sq.ic{width:100%;height:44px;min-width:0}
 .plrow{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .plsq{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .plsq.on{background:var(--acc);border-color:var(--ink);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
@@ -516,8 +516,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .pmt{font-family:'DofaDigits',Georgia,serif;font-weight:400}
 .pms{font-weight:300;font-size:12px;opacity:.8}
 .card.sub.imp .ctitle{color:#8a2a4a}
-.fbar{display:flex;gap:8px;margin:8px 0 12px}
-.fbtn{flex:1 1 0;width:auto;height:44px;min-width:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #2b6a72;background:#3f8c94;color:#fff;border-radius:13px;padding:0;font:inherit;cursor:pointer;box-shadow:none}
+.fbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 12px}
+.fbtn{width:100%;height:44px;min-width:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #2b6a72;background:#3f8c94;color:#fff;border-radius:13px;padding:0;font:inherit;cursor:pointer;box-shadow:none}
 .fbtn svg{width:24px;height:24px;display:block}
 .fbtn.on{background:#9be86b;border-color:#2c6b2f;color:#1d4d20}
 .fbtn.fe{background:#eef4f4;border-color:#c7dbdd;color:#b8cfd2;pointer-events:none}
@@ -600,7 +600,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v213</span></div>
+      <div class="brand">DofaMin <span class="ver">· v214</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2074,6 +2074,7 @@ function renderToday(){
      '<button class="fbtn'+(todayFilter?' on':'')+'" data-fopen="time" title="Время" aria-label="Время">'+FS_TIME+'</button>'+
      '<button class="fbtn'+(todaySphere?' on':'')+'" data-fopen="sphere" title="Сфера" aria-label="Сфера">'+FS_SPHERE+'</button>'+
      '<button class="fbtn'+(todayPlace?' on':'')+'" data-fopen="place" title="Где" aria-label="Где">'+FS_PLACE+'</button>'+
+     '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
      '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
      '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
      '<button class="fbtn freset" data-fopen="all" title="Сброс" aria-label="Сброс">'+FS_RESET+'</button></div>';

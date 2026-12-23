@@ -649,7 +649,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v240</span></div>
+      <div class="brand">DofaMin <span class="ver">· v241</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2810,7 +2810,7 @@ function repNodeSid(r){return r.sid||'';}
 function repNodePid(r){return r.pid||'';}
 
 function repFreqShort(e){
-  var m={day:'ежедневно',every2:'день через день',w3:'3 р/нед',w2:'2 р/нед',week:'1 р/нед',
+  var m={day:'ежедн.',every2:'день через день',w3:'3 р/нед',w2:'2 р/нед',week:'1 р/нед',
     m2:'2 р/мес',month:'1 р/мес',q:'1 р/квартал',y2:'2 р/год',year:'1 р/год'};
   return m[e]||repEveryLabel(e);
 }

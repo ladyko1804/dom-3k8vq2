@@ -476,6 +476,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 2px}
 .icbar .sq.ic{width:100%;height:44px;min-width:0}
 .eishd{margin:0 0 8px}
+.chip.eisbtn{display:inline-flex;align-items:center;gap:6px}
+.chip.eisbtn svg{flex:0 0 18px}
 .eiswrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 10px}
 .eisgrid{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:30px 1fr 1fr;gap:3px;min-width:300px;height:200px}
 .eisrow{grid-column:1}
@@ -625,7 +627,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v219</span></div>
+      <div class="brand">DofaMin <span class="ver">· v220</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3887,7 +3889,7 @@ function blkToggle(id){blkSel[id]=!blkSel[id];render();}
 function blkClear(){blkSel={};blkOpen=true;render();}
 var eisOpen=false;
 function eisHtml(){
-  var h='<div class="eishd"><button class="chip" id="eisBtn">🧭 Матрица Эйзенхауэра</button></div>';
+  var h='<div class="eishd"><button class="chip eisbtn" id="eisBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg> Матрица Эйзенхауэра</button></div>';
   if(eisOpen){
     h+='<div class="eiswrap"><div class="eisgrid">'+
       '<div class="eiscol ec1">СРОЧНО</div><div class="eiscol ec2">НЕ СРОЧНО</div>'+

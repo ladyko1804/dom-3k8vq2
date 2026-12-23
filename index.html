@@ -649,7 +649,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v241</span></div>
+      <div class="brand">DofaMin <span class="ver">· v242</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2788,7 +2788,7 @@ function rollRepeats(){
     if(openT){
       if(openT.day!==tk){openT.day=tk;openT.cnt=0;openT.times=(r.times||1);openT.alarmed=false;if(openT.state==='pause'){openT.state='new';openT.accMs=0;openT.startAt=null;}changed=true;}
     }else{
-      S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
+      S.tasks.push({id:uid(),pid:r.pid||null,sid:r.sid||null,eis:r.eis||null,imp:!!r.imp,place:r.place||null,title:r.title,plan:r.plan||0,day:tk,created:Date.now(),
         state:'new',startAt:null,accMs:0,fact:null,reason:'',note:'',alarmed:false,kind:'',repeatId:r.id,
         times:(r.times||1),cnt:0,
         at:r.at||'',pay:r.pay||false,
@@ -4137,7 +4137,7 @@ function addTask(){
     if(dnum>0)until=dayKeyOfAdd(day,dnum);
     if(Object.prototype.toString.call(S.repeats)!=='[object Array]')S.repeats=[];
     if(!S.repeats.some(function(r){return (r.title||'').toLowerCase()===title.toLowerCase()&&(r.sid||'')===(addSid||'');})){
-      S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:title,pid:(addPid&&projById(addPid))?addPid:null,
+      S.repeats.push({id:'rp'+Math.random().toString(36).slice(2,8),title:title,eis:addEis||null,imp:!!addImp,place:addPlace||null,pid:(addPid&&projById(addPid))?addPid:null,
         sid:addSid||null,plan:plan,every:addEvery,at:'',since:day,next:day,until:until,on:true});
     }
   }

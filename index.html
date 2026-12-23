@@ -471,6 +471,19 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wkt .payitem{color:var(--red);font-weight:700}
 .icbar{display:flex;gap:6px;margin:8px 0 2px}
 .icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:40px}
+.blkbar{display:flex;align-items:center;gap:6px;margin:8px 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #3f8c94;border-radius:14px;flex-wrap:nowrap}
+.blkl{flex:0 0 auto;font-size:12px;line-height:1.2;color:#0b3b40;white-space:nowrap}
+.blkl b{font-size:14px;display:block}
+.blkbar .chip{flex:0 0 auto;font-size:12px;padding:5px 9px}
+.blklist{margin:0 0 8px;border:1.5px solid #3f8c94;border-radius:14px;background:#fff;overflow:hidden}
+.blkrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.blkrow:last-child{border-bottom:0}
+.blkid{flex:0 0 22px;height:22px;border-radius:50%;background:#3f8c94;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.blkt{flex:1 1 auto;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blkin{flex:0 0 64px;width:64px;border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;font-size:14px;text-align:center}
+.blkm{flex:0 0 auto;font-size:12px;color:var(--mut)}
+.card.sub.blksel{box-shadow:0 0 0 2.5px #3f8c94;background:#e9f6f7}
+.sq.blkon{background:#3f8c94;color:#fff;border-color:#1c5b62}
 .icbar .sq.icempty{background:transparent;border:1.5px dashed var(--line);opacity:.65}
 .card.sub .sq.clk{flex:0 0 32px;width:32px;height:32px;font-size:15px;padding:0;border:1.5px solid var(--line);background:#fff;color:#3f8c94;border-radius:10px;margin-left:6px}
 .icbar .sq.icadd{background:var(--acc);color:var(--ink);border:1.5px solid var(--ink);font-size:24px;font-weight:700}
@@ -562,7 +575,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v202</span></div>
+      <div class="brand">DofaMin <span class="ver">· v204</span></div>
+      <button class="hbtn" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение">⟳</button>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
     <div class="stats" id="stats">—</div>
@@ -1855,7 +1869,8 @@ function chkHtml(t){
 function cardNew(t){
   var spz=sphereOfTask(t);
   var isZ=!!spz;
-  var h='<div class="card sub new'+(isZ?' spcol':'')+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+'"'+(isZ?' style="--spcol:'+sphereColor(spz.id)+'"':'')+' data-id="'+t.id+'">'+
+  var isB=!!blkSel[t.id];
+  var h='<div class="card sub new'+(isZ?' spcol':'')+(isB?' blksel':'')+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+'"'+(isZ?' style="--spcol:'+sphereColor(spz.id)+'"':'')+' data-id="'+t.id+'"'+(blkMode?' data-blk="'+t.id+'"':'')+'>'+
     '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
@@ -2016,7 +2031,7 @@ function renderToday(){
      '<button class="sq rest ic" id="restBtn" title="Отдых '+(S.restDefault||5)+' мин (держи — выбрать)" aria-label="Отдых">☕</button>'+
      '<button class="sq rest ic" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
      '<button class="sq rest ic" id="sndBtn" title="Звук" aria-label="Звук">'+(S.sound?'🔊':'🔇')+'</button>'+
-     '<button class="sq rest ic icempty" aria-label="Пусто" tabindex="-1"></button>'+
+     '<button class="sq rest ic'+(blkMode?' blkon':'')+'" id="blkBtn" title="Собрать блок дел" aria-label="Собрать блок">🧩</button>'+
      '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" title="Важное дело" aria-label="Важное">!</button>'+
      '<button class="sq ic icadd" id="addToday" title="Добавить дело" aria-label="Добавить">+</button></div>';
   h+='<div class="fbar" id="tdFilters">'+
@@ -2024,6 +2039,7 @@ function renderToday(){
      '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+
      '<button class="fbtn" data-fopen="place">'+FILTER_SVG+'Где</button>'+
      '<button class="fbtn" data-fopen="all">'+FILTER_SVG+'Сброс</button></div>';
+  h+=blkPanelHtml();
   var allDay=todayTasks();
   var list=allDay.filter(function(t){
     if(t.state==='done'||t.state==='skip')return false;
@@ -3715,6 +3731,36 @@ function renderAddPlan(){
 }
 var addEvery='',addRepOpen=true;
 var addPlace='';
+var blkMode=false, blkSel={}, blkOpen=false;
+function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];});}
+function blkTotal(){var m=0;blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});return m;}
+function blkToggle(id){blkSel[id]=!blkSel[id];render();}
+function blkClear(){blkSel={};blkOpen=true;render();}
+function blkPanelHtml(){
+  var on=blkOn();
+  if(!blkMode&&!on.length)return '';
+  var mins=blkTotal();
+  var h='<div class="blkbar" id="blkBar">'+
+    '<div class="blkl"><b>'+on.length+' '+plural(on.length,'дело','дела','дел')+'</b> · '+fmtMin(mins)+'</div>';
+  if(on.length){
+    h+='<button class="chip'+(blkOpen?' on':'')+'" id="blkOpen">'+(blkOpen?'▾':'▸')+' развернуть</button>';
+    h+='<button class="chip" id="blkClear">очистить</button>';
+  }
+  h+='<button class="chip" id="blkDone">'+(blkMode?'готово':'закрыть')+'</button></div>';
+  if(blkOpen&&on.length){
+    h+='<div class="blklist">';
+    on.forEach(function(id,i){
+      var t=byId(id);if(!t)return;
+      h+='<div class="blkrow"><span class="blkid">'+(i+1)+'</span>'+
+         '<span class="blkt">'+esc(t.title)+'</span>'+
+         '<input class="blkin" type="number" inputmode="numeric" min="0" max="600" value="'+(t.plan||0)+'" data-blkmin="'+id+'" title="минут">'+
+         '<span class="blkm">мин</span></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+
 function renderAddPlaces(){
   var box=document.getElementById('aPlaces');if(!box)return;
   box.innerHTML='<div class="chips">'+PLACES.map(function(p){
@@ -4004,6 +4050,29 @@ document.addEventListener('touchcancel',function(){
   swp=null;
 });
 
+document.addEventListener('click',function(ev){
+  var tb=ev.target;
+  if(tb&&tb.closest&&tb.closest('#blkBtn')){
+    ev.preventDefault();ev.stopPropagation();
+    blkMode=!blkMode;if(!blkMode){blkSel={};blkOpen=false;}render();
+    toast(blkMode?'Отмечай дела для блока':'Режим блока выкл');
+    return;
+  }
+  if(tb&&tb.closest&&tb.closest('#blkDone')){ev.preventDefault();ev.stopPropagation();blkMode=false;blkOpen=false;blkSel={};render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkClear')){ev.preventDefault();ev.stopPropagation();blkSel={};blkOpen=false;render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkOpen')){ev.preventDefault();ev.stopPropagation();blkOpen=!blkOpen;render();return;}
+  if(blkMode&&tb&&tb.closest){
+    var bc=tb.closest('.card.sub[data-id]');
+    if(bc&&!tb.closest('a')){ev.preventDefault();ev.stopPropagation();blkToggle(bc.getAttribute('data-id'));return;}
+  }
+},true);
+document.addEventListener('change',function(ev){
+  var inp=ev.target;
+  if(inp&&inp.getAttribute&&inp.getAttribute('data-blkmin')){
+    var t=byId(inp.getAttribute('data-blkmin'));
+    if(t){t.plan=Math.max(0,parseInt(inp.value,10)||0);save();render();}
+  }
+},true);
 document.addEventListener('click',function(ev){
   var tck=ev.target&&ev.target.closest?ev.target.closest('[data-ckhead],[data-ckitem]'):null;
   if(tck){
@@ -4467,6 +4536,11 @@ document.addEventListener('click',function(ev){
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
+  if(target.id==='hdrReload'){
+    if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();});}
+    setTimeout(function(){location.replace(location.pathname+(location.search.indexOf('u=')>=0?'':'?u='+Date.now()));},250);
+    return;
+  }
   if(target.id==='hdrBackup'){hdrBackupClick();return;}
   if(target.id==='pasteAll'){
     var s=null;

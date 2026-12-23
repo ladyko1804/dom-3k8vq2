@@ -625,6 +625,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .apptime{flex:0 0 62px;text-align:right;font-size:12px;color:var(--mut);white-space:nowrap}
 .appsec{margin:8px 0 12px}
 .appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+.appsecbtn{border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:left;width:100%}
+.appsgn2{font-size:13px;color:#3f8c94;width:12px;display:inline-block}
 .appdot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1.5px solid rgba(0,0,0,.25)}
 .placeic{display:inline-block;margin-left:4px;font-size:13px}
 .mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:1px solid rgba(0,0,0,.2)}
@@ -644,7 +646,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v226</span></div>
+      <div class="brand">DofaMin <span class="ver">· v227</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2812,6 +2814,7 @@ function repFreqShort(e){
 function repCleanTitle(t){
   return String(t||'').replace(/\s*·\s*[\d\s\u00a0]+₽/g,'').trim();
 }
+var repSecOpen={};
 function renderRepTree(){
   var box=document.getElementById('repSph');if(!box)return;
   var boxI=document.getElementById('repItems');if(boxI)boxI.style.display='none';
@@ -2833,7 +2836,9 @@ function renderRepTree(){
     var total=own.length;
     subs.forEach(function(p){total+=(S.repeats||[]).filter(function(r){return r.pid===p.id;}).length;});
     h+='<div class="appsec">';
-    h+='<div class="appsecname"><span class="appdot" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</div>';
+    var _sk='aps:'+sp.id,_so=repSecOpen[_sk];
+    h+='<button type="button" class="appsecname appsecbtn" data-apsec="'+sp.id+'"><span class="appsgn2">'+(_so?'▾':'▸')+'</span><span class="appdot" style="background:'+sphereColor(sp.id)+'"></span>'+esc(sp.name)+'</button>';
+    if(_so){
     h+=table(own.map(rowR));
     subs.forEach(function(p){
       var kids=(S.repeats||[]).filter(function(r){return r.pid===p.id;});
@@ -2841,13 +2846,15 @@ function renderRepTree(){
       h+=table(kids.map(rowR));
       h+='</div>';
     });
+    }
     h+='</div>';
   });
   var noSid=(S.repeats||[]).filter(function(r){return !(r.sid||'');});
   if(noSid.length){
     h+='<div class="appsec">';
-    h+='<div class="appsecname"><span class="appdot" style="background:#9aa"></span>Без сферы</div>';
-    h+=table(noSid.map(rowR));
+    var _nso=repSecOpen['aps:none'];
+    h+='<button type="button" class="appsecname appsecbtn" data-apsec="none"><span class="appsgn2">'+(_nso?'▾':'▸')+'</span><span class="appdot" style="background:#9aa"></span>Без сферы</button>';
+    if(_nso){h+=table(noSid.map(rowR));}
     h+='</div>';
   }
   box.innerHTML=h;
@@ -4673,6 +4680,8 @@ document.addEventListener('click',function(ev){
   if(target.id==='repBtn'){openRep();return;}
   if(target.id==='repClose'){closeAll();return;}
   if(target.id==='appListHead'){appListToggle();return;}
+  var aps=target.closest?target.closest('[data-apsec]'):null;
+  if(aps){var k='aps:'+aps.getAttribute('data-apsec');repSecOpen[k]=!repSecOpen[k];renderRepTree();return;}
   if(target.id==='appAddHead'){appAddToggle();return;}
   if(target.id==='repNewNode'){openNodeSheet();return;}
   if(target.id==='nodeCancel'){closeAll();return;}

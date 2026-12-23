@@ -491,6 +491,11 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .eisgrid>.ec2{grid-column:3;grid-row:1}
 .eiscol{grid-row:1;background:#3f8c94;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:.3px;border-radius:6px;text-align:center;line-height:1.1}
 .eisrow{background:#3f8c94;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border-radius:6px;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.3px}
+.eq{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;border:1px solid #b9c9c9}
+.eq.q1{background:#fff0f4;border-color:#f2b8cc}
+.eq.q2{background:#fffbe0;border-color:#f0e08a}
+.eq.q3{background:#eef6fd;border-color:#b6d6ef}
+.eq.q4{background:#f1f1f1;border-color:#d4d4d4}
 .eiscell{border:2px solid #bcdcdf;background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px 5px;font:inherit;cursor:pointer}
 .eiscell.on{box-shadow:0 0 0 3px #1c5b62 inset;border-color:#1c5b62}
 .card.sub.eis1{background:#fff0f4!important;border-color:#f2b8cc!important}
@@ -632,7 +637,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v221</span></div>
+      <div class="brand">DofaMin <span class="ver">· v222</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -1019,7 +1024,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
+var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',eisFilter='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
 var inboxFilter='';
 var FS_TIME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V7"/><path d="M12 12l4.6 2.8"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6"/></svg>';
 var FS_SPHERE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 12V3.2a8.8 8.8 0 1 1-7.6 13.2z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.8"/><path d="M12 12V3.2M12 12l-7.6 4.4"/></svg>';
@@ -2110,7 +2115,7 @@ function renderToday(){
      '<button class="fbtn'+(todayFilter?' on':'')+'" data-fopen="time" title="Время" aria-label="Время">'+FS_TIME+'</button>'+
      '<button class="fbtn'+(todaySphere?' on':'')+'" data-fopen="sphere" title="Сфера" aria-label="Сфера">'+FS_SPHERE+'</button>'+
      '<button class="fbtn'+(todayPlace?' on':'')+'" data-fopen="place" title="Где" aria-label="Где">'+FS_PLACE+'</button>'+
-     '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
+     '<button class="fbtn'+(eisFilter?' on':'')+'" data-fopen="eis" title="Матрица" aria-label="Матрица">🎯</button>'+
      '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
      '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
      '<button class="fbtn freset" data-fopen="all" title="Сброс" aria-label="Сброс">'+FS_RESET+'</button></div>';
@@ -2124,6 +2129,10 @@ function renderToday(){
       if(todayFilter==='big'){ if(!((t.plan||0)>60))return false; }
       else if(todayFilter==='none'){ if((t.plan||0)!==0)return false; }
       else { if((t.plan||0)!==parseInt(todayFilter,10))return false; }
+    }
+    if(eisFilter){
+      if(eisFilter==='none'){ if(t.eis)return false; }
+      else if((t.eis||'')!==eisFilter)return false;
     }
     if(todayPlace){
       if(todayPlace==='none'){ if(t.place)return false; }
@@ -2427,6 +2436,16 @@ function renderFilter(){
   if(filterOpen==='all'){
     head='Все';
     h+='<div class="wrads"><button type="button" class="wrad on" data-fpick="all" data-fval=""><span class="rd"></span>Показать все дела</button></div>';
+  }else if(filterOpen==='eis'){
+    head='Матрица';
+    var curE=eisFilter;
+    h+='<div class="wrads">'+
+      '<button type="button" class="wrad'+(curE==='q1'?' on':'')+'" data-fpick="eis" data-fval="q1"><span class="rd"></span><i class="eq q1"></i> срочно и важно</button>'+
+      '<button type="button" class="wrad'+(curE==='q2'?' on':'')+'" data-fpick="eis" data-fval="q2"><span class="rd"></span><i class="eq q2"></i> не срочно, важно</button>'+
+      '<button type="button" class="wrad'+(curE==='q3'?' on':'')+'" data-fpick="eis" data-fval="q3"><span class="rd"></span><i class="eq q3"></i> срочно, не важно</button>'+
+      '<button type="button" class="wrad'+(curE==='q4'?' on':'')+'" data-fpick="eis" data-fval="q4"><span class="rd"></span><i class="eq q4"></i> не важно, не срочно</button>'+
+      '<button type="button" class="wrad'+(curE==='none'?' on':'')+'" data-fpick="eis" data-fval="none"><span class="rd"></span>— без матрицы</button>'+
+      '<button type="button" class="wrad'+(curE===''?' on':'')+'" data-fpick="eis" data-fval=""><span class="rd"></span>Всё</button></div>';
   }else if(filterOpen==='place'){
     head='Где';
     var curPl=todayPlace;
@@ -4521,7 +4540,7 @@ document.addEventListener('click',function(ev){
   var fopen=target.closest?target.closest('[data-fopen]'):null;
   if(fopen){
     var fk0=fopen.getAttribute('data-fopen');
-    if(fk0==='all'){todayFilter='';todaySphere='';todayPlace='';inboxFilter='';closeAll();render();toast('Фильтры сброшены');return;}
+    if(fk0==='all'){todayFilter='';todaySphere='';todayPlace='';eisFilter='';inboxFilter='';closeAll();render();toast('Фильтры сброшены');return;}
     filterOpen=fk0;renderFilter();document.getElementById('sheetFilter').classList.add('open');return;
   }
   if(target.id==='fClose'){closeAll();return;}
@@ -4547,7 +4566,7 @@ document.addEventListener('click',function(ev){
   if(fpick){
     var fk=fpick.getAttribute('data-fpick'),fv=fpick.getAttribute('data-fval')||'';
     if(tab==='inbox'){ if(fk==='sphere')inboxFilter=fv; }
-    else { if(fk==='time')todayFilter=fv; else if(fk==='place')todayPlace=fv; else if(fk==='sphere')todaySphere=fv; else {todayFilter='';todaySphere='';todayPlace='';inboxFilter='';} }
+    else { if(fk==='time')todayFilter=fv; else if(fk==='place')todayPlace=fv; else if(fk==='sphere')todaySphere=fv; else if(fk==='eis')eisFilter=fv; else {todayFilter='';todaySphere='';todayPlace='';eisFilter='';inboxFilter='';} }
     closeAll();render();return;
   }
   var lgd=target.closest?target.closest('[data-logday]'):null;

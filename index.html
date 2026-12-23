@@ -478,6 +478,19 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .plrow{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .plsq{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .plsq.on{background:var(--acc);border-color:var(--ink);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+.blkrun{margin:8px 0 6px;padding:10px 12px;background:#fff;border:2px solid #3f8c94;border-radius:16px}
+.blkrun.pz{opacity:.85}
+.blkrt{font-size:13px;font-weight:800;color:#0b3b40}
+.blktime{font-size:30px;font-weight:800;color:#3f8c94;line-height:1.1;margin:2px 0 6px}
+.blkof{font-size:13px;font-weight:600;color:var(--mut)}
+.blkbarwrap{height:8px;background:#e6eef0;border-radius:99px;overflow:hidden}
+.blkbarwrap i{display:block;height:100%;background:#3f8c94;border-radius:99px}
+.blkacts{display:flex;gap:7px;margin-top:9px}
+.blkacts .chip{flex:0 0 auto;font-size:12px;padding:6px 10px}
+.blkrow.dn .blkt{text-decoration:line-through;color:var(--mut)}
+.blkck{flex:0 0 34px;width:34px;height:34px;border-radius:10px;border:2px solid #3f8c94;background:#fff;font-size:18px;line-height:1;padding:0;color:#1c5b62;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.blkck.on{background:#9be86b;border-color:#2c6b2f}
+.chip.blkgo{background:#3f8c94;color:#fff;border-color:#1c5b62}
 .blkbar{display:flex;align-items:center;gap:6px;margin:8px 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #3f8c94;border-radius:14px;flex-wrap:nowrap}
 .blkl{flex:0 0 auto;font-size:12px;line-height:1.2;color:#0b3b40;white-space:nowrap}
 .blkl b{font-size:14px;display:block}
@@ -582,7 +595,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v209</span></div>
+      <div class="brand">DofaMin <span class="ver">· v210</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2054,7 +2067,9 @@ function renderToday(){
      '<button class="fbtn" data-fopen="all">'+FILTER_SVG+'Сброс</button></div>';
   h+=blkPanelHtml();
   var allDay=todayTasks();
+  var _blkIds=blkRun?blkRunIds():[];
   var list=allDay.filter(function(t){
+    if(blkRun&&blkRun.ids[t.id])return false;
     if(t.state==='done'||t.state==='skip')return false;
     if(todayFilter){
       if(todayFilter==='big'){ if(!((t.plan||0)>60))return false; }
@@ -3226,6 +3241,15 @@ function svalkaReminderCheck(){
   }catch(e){}
 }
 setInterval(function(){
+  if(blkIsOn()){
+    var bt=document.querySelector('#blkRun .blktime');
+    if(bt){
+      var left=blkLeftMin(),total=blkTotal()||1;
+      bt.innerHTML=fmtClock(blkElapsed())+' <span class="blkof">из '+fmtMin(total)+'</span>';
+      var bar=document.querySelector('#blkRun .blkbarwrap i');
+      if(bar)bar.style.width=Math.max(0,Math.min(100,(1-left/total)*100)).toFixed(1)+'%';
+    }
+  }
   var t=runningTask();
   if(t){
     var e=el(t),total=t.plan*60000,rem=total-e;
@@ -3745,18 +3769,93 @@ function renderAddPlan(){
 var addEvery='',addRepOpen=true;
 var addPlace='',addImp=false;
 var blkMode=false, blkSel={}, blkOpen=false;
+var blkRun=null;   // {startAt, ids:{id:true}, done:{id:true}} — идёт блок
+function blkIsOn(){return !!(blkRun&&blkRun.startAt);}
+function blkElapsed(){return blkRun&&blkRun.startAt?(Date.now()-blkRun.startAt):0;}
+function blkLeftMin(){
+  var on=blkOn();var pl=blkTotal();
+  var used=Math.round(blkElapsed()/60000);
+  return Math.max(0,pl-used);
+}
+function blkRunIds(){return blkRun?Object.keys(blkRun.ids||{}):blkOn();}
+function blkRunDone(){return blkRun?Object.keys(blkRun.done||{}):[];}
+function blkStart(){
+  var on=blkOn();if(!on.length)return;
+  if(blkRun&&blkRun.startAt){toast('Блок уже идёт');return;}
+  blkRun={startAt:Date.now(),ids:{},done:{}};
+  on.forEach(function(id){blkRun.ids[id]=true;});
+  blkMode=false;blkOpen=true;
+  save();render();toast('Блок пошёл: '+fmtMin(blkTotal()));
+}
+function blkStop(){
+  if(!blkRun)return;
+  blkRun.startAt=0;save();render();toast('Блок на паузе');
+}
+function blkCloseAll(){
+  if(!blkRun)return;
+  blkRun=null;render();
+}
+function blkDoneItem(id){
+  if(!blkRun||!blkRun.ids[id])return;
+  if(blkRun.done[id]){delete blkRun.done[id];save();render();return;}
+  var t=byId(id);if(!t)return;
+  // закрываем дело: факт = его план (или 1 мин минимум)
+  var wasAlarmed=!!t.alarmed;
+  t.state='done';t.fact=Math.max(1,Math.round(t.plan||1));t.accMs=t.fact*60000;t.startAt=null;
+  t.doneAt=Date.now();t.day=todayKey();t.alarmed=false;t.carried=false;
+  blkRun.done[id]=true;
+  addLog({k:'done',id:t.id,title:t.title,plan:t.plan||0,fact:t.fact,blk:true});
+  disarmSW('task-'+t.id);
+  coinSound();
+  // если всё в блоке отмечено — блок завершён
+  var allIds=Object.keys(blkRun.ids||{});
+  var doneCnt=allIds.filter(function(k){return blkRun.done[k];}).length;
+  save();render();
+  if(doneCnt>=allIds.length){toast('🎉 Блок выполнен!');coins();}
+  else toast('✓ '+t.title+' · '+fmtMin(t.fact));
+}
 function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];});}
 function blkTotal(){var m=0;blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});return m;}
 function blkToggle(id){blkSel[id]=!blkSel[id];render();}
 function blkClear(){blkSel={};blkOpen=true;render();}
 function blkPanelHtml(){
   var on=blkOn();
-  if(!blkMode&&!on.length)return '';
-  var mins=blkTotal();
-  var h='<div class="blkbar" id="blkBar">'+
+  var running=blkIsOn();
+  if(!blkMode&&!on.length&&!blkRun)return '';
+  var ids=blkRun?blkRunIds():on;
+  var mins=blkRun?blkTotal():blkTotal();
+  var h='';
+  if(blkRun){
+    var left=blkLeftMin();
+    var total=blkTotal()||1;
+    var pc=Math.max(0,Math.min(100,(1-left/total)*100));
+    var doneIds=blkRunDone();
+    h+='<div class="blkrun'+(running?'':' pz')+'" id="blkRun">'+
+       '<div class="blkrt">'+(running?'🧩 Идёт блок':'🧩 Блок на паузе')+'</div>'+
+       '<div class="blktime">'+fmtClock(blkElapsed())+' <span class="blkof">из '+fmtMin(total)+'</span></div>'+
+       '<div class="blkbarwrap"><i style="width:'+pc+'%"></i></div>'+
+       '<div class="blkacts">'+
+         (running?'<button class="chip" id="blkPause">⏸ пауза</button>':'<button class="chip" id="blkResume">▶ продолжить</button>')+
+         '<button class="chip" id="blkClose">закрыть блок</button>'+
+       '</div></div>';
+    h+='<div class="blklist">';
+    ids.forEach(function(id,i){
+      var t=byId(id);if(!t)return;
+      var d=!!blkRun.done[id];
+      h+='<div class="blkrow'+(d?' dn':'')+'">'+
+         '<button class="blkck'+(d?' on':'')+'" data-blkdone="'+id+'" aria-label="Сделано">'+(d?'✓':'')+'</button>'+
+         '<span class="blkid">'+(i+1)+'</span>'+
+         '<span class="blkt">'+esc(t.title)+'</span>'+
+         '<span class="blkm">'+fmtMinShort(t.plan||0)+'</span></div>';
+    });
+    h+='</div>';
+    return h;
+  }
+  h='<div class="blkbar" id="blkBar">'+
     '<div class="blkl"><b>'+on.length+' '+plural(on.length,'дело','дела','дел')+'</b> · '+fmtMin(mins)+'</div>';
   if(on.length){
-    h+='<button class="chip'+(blkOpen?' on':'')+'" id="blkOpen">'+(blkOpen?'▾':'▸')+' развернуть</button>';
+    h+='<button class="chip blkgo" id="blkGo">▶ начать</button>';
+    h+='<button class="chip'+(blkOpen?' on':'')+'" id="blkOpen">'+(blkOpen?'▾':'▸')+'</button>';
     h+='<button class="chip" id="blkClear">очистить</button>';
   }
   h+='<button class="chip" id="blkDone">'+(blkMode?'готово':'закрыть')+'</button></div>';
@@ -4073,6 +4172,11 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(tb&&tb.closest&&tb.closest('#blkDone')){ev.preventDefault();ev.stopPropagation();blkMode=false;blkOpen=false;blkSel={};render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkGo')){ev.preventDefault();ev.stopPropagation();blkStart();return;}
+  if(tb&&tb.closest&&tb.closest('#blkPause')){ev.preventDefault();ev.stopPropagation();blkStop();return;}
+  if(tb&&tb.closest&&tb.closest('#blkResume')){ev.preventDefault();ev.stopPropagation();blkRun.startAt=Date.now();save();render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkClose')){ev.preventDefault();ev.stopPropagation();blkCloseAll();return;}
+  if(tb&&tb.closest&&tb.closest('[data-blkdone]')){ev.preventDefault();ev.stopPropagation();blkDoneItem(tb.closest('[data-blkdone]').getAttribute('data-blkdone'));return;}
   if(tb&&tb.closest&&tb.closest('#blkClear')){ev.preventDefault();ev.stopPropagation();blkSel={};blkOpen=false;render();return;}
   if(tb&&tb.closest&&tb.closest('#blkOpen')){ev.preventDefault();ev.stopPropagation();blkOpen=!blkOpen;render();return;}
   if(blkMode&&tb&&tb.closest){

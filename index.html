@@ -616,16 +616,17 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .applisthead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:#3f8c94;border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;font-weight:800;color:#fff;cursor:pointer;margin:8px 0}
 .appsgn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#3f8c94;font-size:17px;font-weight:800;flex:0 0 24px}
 .apptable{width:100%;margin:2px 0 8px}
-.approw{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;align-items:center;gap:6px;padding:6px 0;border:0;border-bottom:1px solid rgba(14,142,151,.18);cursor:pointer}
+.approw{display:grid;grid-template-columns:minmax(0,1fr) 74px 40px 54px;align-items:center;gap:6px;padding:6px 0;border:0;border-bottom:1px solid rgba(14,142,151,.18);cursor:pointer}
 .approw:last-child{border-bottom:0}
 .approw.off{opacity:.45}
 .appcell{font-size:14px;color:var(--ink)}
-.appname{min-width:0;font-weight:700}
+.appname{min-width:0;font-weight:500}
 .appfreq{font-size:13px;font-weight:700;color:#204a4f;white-space:nowrap;text-align:left}
 .apptime{font-size:12px;font-weight:700;color:#204a4f;white-space:nowrap;text-align:right;overflow:visible}
 .appname{font-size:16px}
 .appsec{margin:8px 0 12px}
-.appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
+.appsecname{font-size:17px;font-weight:900;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px;letter-spacing:.4px;text-transform:uppercase}
+.apphead{display:grid;grid-template-columns:minmax(0,1fr) 74px 40px 54px;gap:6px;font-size:11px;color:#5a7d80;margin:2px 0 4px;padding:0 2px}
 .appsecbtn{border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:left;width:100%}
 .appgrpbtn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;width:100%;display:flex;align-items:center;gap:6px}
 .appsgn2{font-size:13px;color:#3f8c94;width:12px;display:inline-block}
@@ -635,7 +636,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .spdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline;opacity:.7;border:1px solid rgba(0,0,0,.15)}
 .appcount{font-size:12px;font-weight:700;color:var(--mut);margin-left:6px}
 .appgroup{margin-left:22px;padding-left:12px;border-left:2px solid var(--line)}
-.appgroupname{font-size:15px;font-weight:800;color:var(--ink);margin:6px 0 2px}
+.appgroupname{font-size:15px;font-weight:700;color:var(--ink);margin:6px 0 2px}
 .dinline{flex:1 1 auto;min-width:0;border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:2px 0;outline:0}
 .daddline{display:block;width:100%;text-align:left;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:6px 0 2px;cursor:pointer}
 .dmove{display:inline-flex;gap:4px;margin-left:auto}
@@ -648,7 +649,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v235</span></div>
+      <div class="brand">DofaMin <span class="ver">· v237</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -926,7 +927,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
     <h2>🔁 Регулярные дела</h2>
     <button type="button" class="applisthead" id="appListHead"><span class="appsgn" id="appListSign">+</span> Утвержденный список</button>
     <div id="appListBox" style="display:none">
-      <div class="sub-title" style="margin:4px 0 8px">Дело · периодичность · время</div>
+      <div class="apphead"><span>Дело</span><span>периодичность</span><span>×N</span><span>время</span></div>
       <div id="repSph"></div>
     </div>
     <button type="button" class="applisthead" id="appAddHead"><span class="appsgn" id="appAddSign">+</span> Добавить регулярное дело</button>
@@ -2828,7 +2829,7 @@ function renderRepTree(){
       '<span class="appcell appname">'+esc(repCleanTitle(r.title))+'</span>'+
       '<span class="appcell appfreq">'+esc(repFreqShort(r.every))+'</span>'+
       '<span class="appcell appcnt"><button type="button" class="repN'+(n>1?' on':'')+'" data-repcount="'+r.id+'" title="Сколько раз в день" aria-label="Сколько раз в день">×'+n+'</button></span>'+
-      '</div>';
+      '<span class="appcell apptime">'+esc(tm)+'</span></div>';
   }
   function table(rows){return rows.length?('<div class="apptable">'+rows.join('')+'</div>'):'';}
   var h='';

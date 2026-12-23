@@ -517,7 +517,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .pms{font-weight:300;font-size:12px;opacity:.8}
 .card.sub.imp .ctitle{color:#8a2a4a}
 .fbar{display:flex;gap:8px;margin:8px 0 12px}
-.fbtn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:#3f8c94;color:#fff;border-radius:99px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:none;white-space:nowrap;height:38px}
+.fbtn{flex:0 0 44px;width:44px;height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #2b6a72;background:#3f8c94;color:#fff;border-radius:13px;padding:0;font:inherit;cursor:pointer;box-shadow:none}
+.fbtn svg{width:24px;height:24px;display:block}
+.fbtn.on{background:#9be86b;border-color:#2c6b2f;color:#1d4d20}
+.fbtn.fe{background:#eef4f4;border-color:#c7dbdd;color:#b8cfd2;pointer-events:none}
+.fbtn.freset{background:#fff;border-color:#e0a5a0}
+.fbwrap{display:flex;gap:7px;align-items:center}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
 .noteic{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;padding:2px 4px;cursor:pointer;vertical-align:-3px}
 .noteic img{width:20px;height:20px;display:block}
@@ -595,7 +600,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v210</span></div>
+      <div class="brand">DofaMin <span class="ver">· v211</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -980,7 +985,12 @@ var calY=null,calM=null,calSel=null;
 var finId=null;
 var editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
 var inboxFilter='';
-var FILTER_SVG='<svg class="fic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';
+var FS_TIME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+var FS_SPHERE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12"/><path d="M12 12l7.4 4.2"/></svg>';
+var FS_PLACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+var FS_RESET='<svg viewBox="0 0 24 24" fill="none" stroke="#e0392f" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+var FS_EMPTY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"><circle cx="12" cy="12" r="8"/></svg>';
+var FILTER_SVG='';
 
 function projExists(o,id){
   return (o.projects||[]).some(function(p){return p.id===id;});
@@ -2061,10 +2071,12 @@ function renderToday(){
      '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" title="Важное дело" aria-label="Важное">!</button>'+
      '<button class="sq ic icadd" id="addToday" title="Добавить дело" aria-label="Добавить">+</button></div>';
   h+='<div class="fbar" id="tdFilters">'+
-     '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
-     '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+
-     '<button class="fbtn" data-fopen="place">'+FILTER_SVG+'Где</button>'+
-     '<button class="fbtn" data-fopen="all">'+FILTER_SVG+'Сброс</button></div>';
+     '<button class="fbtn'+(todayFilter?' on':'')+'" data-fopen="time" title="Время" aria-label="Время">'+FS_TIME+'</button>'+
+     '<button class="fbtn'+(todaySphere?' on':'')+'" data-fopen="sphere" title="Сфера" aria-label="Сфера">'+FS_SPHERE+'</button>'+
+     '<button class="fbtn'+(todayPlace?' on':'')+'" data-fopen="place" title="Где" aria-label="Где">'+FS_PLACE+'</button>'+
+     '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
+     '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
+     '<button class="fbtn freset" data-fopen="all" title="Сброс" aria-label="Сброс">'+FS_RESET+'</button></div>';
   h+=blkPanelHtml();
   var allDay=todayTasks();
   var _blkIds=blkRun?blkRunIds():[];

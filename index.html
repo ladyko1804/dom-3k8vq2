@@ -544,6 +544,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .appsec{margin:8px 0 12px}
 .appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
 .appdot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1.5px solid rgba(0,0,0,.25)}
+.placeic{display:inline-block;margin-left:4px;font-size:13px}
 .mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:1px solid rgba(0,0,0,.2)}
 .spdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline;opacity:.7;border:1px solid rgba(0,0,0,.15)}
 .appcount{font-size:12px;font-weight:700;color:var(--mut);margin-left:6px}
@@ -594,6 +595,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <div style="flex:1"><label>Минуты</label><input type="number" id="aM" inputmode="numeric" min="0" max="59" placeholder="0"></div>
     </div>
     <input type="hidden" id="aPlan" value="">
+    <label>Где делать</label>
+    <div id="aPlaces"></div>
     <label>Повтор</label>
     <div id="aRepChips"></div>
     <div id="aRepDaysBox" style="display:none">
@@ -713,6 +716,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
     </div>
     <label>Комментарий</label>
     <textarea id="tNote" placeholder="необязательно"></textarea>
+    <label>Где делать</label>
+    <div id="tPlaces"></div>
     <div class="chips" id="tFlags">
       <button class="chip" id="tImp" data-impt="1">⭐ Важное</button>
       <button class="chip" id="tDice" data-dicet="1">🎲 В кубик</button>
@@ -934,7 +939,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
+var editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
 var inboxFilter='';
 var FILTER_SVG='<svg class="fic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';
 
@@ -961,6 +966,17 @@ var SPHERES=[
   {id:'s7',name:'Отношения'}
 ];
 
+var PLACES=[
+  ['home','Дом','🏠'],
+  ['trip','Поехать','🚗'],
+  ['pc','За компьютером','💻'],
+  ['phone','Позвонить','📞'],
+  ['write','Написать','✍️'],
+  ['think','Подумать','🧠']
+];
+function placeById(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i][0]===id)return PLACES[i];return null;}
+function placeIcon(id){var p=placeById(id);return p?p[2]:'';}
+function placeName(id){var p=placeById(id);return p?p[1]:'';}
 var SPHERE_COLORS={s1:'#1b1b1b',s2:'#ed493d',s8:'#9aa3a0',s3:'#2a74ed',s4:'#f48b3a',s5:'#a6e820',s6:'#e8e63c',s7:'#b57cff'};
 function sphereColor(id){return SPHERE_COLORS[id]||'#b8b8b8';}
 function freshSpheres(){
@@ -1844,7 +1860,7 @@ function cardNew(t){
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
+    '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.place?(' <span class="placeic" title="'+esc(placeName(t.place))+'">'+placeIcon(t.place)+'</span>'):'')+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     chkHtml(t)+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
@@ -1860,7 +1876,7 @@ function cardPause(t){
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+' · пауза</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.place?(' <span class="placeic">'+placeIcon(t.place)+'</span>'):'')+' · пауза</div>'+
     '</div>'+
     '<div class="cplan"><span class="ptime2">'+fmtMinShort(e/60000)+'</span></div>'+
     '</div>';
@@ -1874,7 +1890,7 @@ function cardRun(t){
     '<button class="rd pz" data-act="pause" aria-label="Пауза" title="Пауза"><span style="font-size:14px;line-height:1;letter-spacing:-1px">❚❚</span></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">'+(t.imp?'⭐ ':'')+esc(t.title)+'</div>'+
-    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
+    '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.place?(' <span class="placeic">'+placeIcon(t.place)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     chkHtml(t)+
     '</div>'+
     '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
@@ -2006,6 +2022,7 @@ function renderToday(){
   h+='<div class="fbar" id="tdFilters">'+
      '<button class="fbtn" data-fopen="time">'+FILTER_SVG+'Время</button>'+
      '<button class="fbtn" data-fopen="sphere">'+FILTER_SVG+'Сфера</button>'+
+     '<button class="fbtn" data-fopen="place">'+FILTER_SVG+'Где</button>'+
      '<button class="fbtn" data-fopen="all">'+FILTER_SVG+'Сброс</button></div>';
   var allDay=todayTasks();
   var list=allDay.filter(function(t){
@@ -2014,6 +2031,10 @@ function renderToday(){
       if(todayFilter==='big'){ if(!((t.plan||0)>60))return false; }
       else if(todayFilter==='none'){ if((t.plan||0)!==0)return false; }
       else { if((t.plan||0)!==parseInt(todayFilter,10))return false; }
+    }
+    if(todayPlace){
+      if(todayPlace==='none'){ if(t.place)return false; }
+      else if((t.place||'')!==todayPlace)return false;
     }
     if(todaySphere){
       var _s=sphereOfTask(t);
@@ -2313,6 +2334,14 @@ function renderFilter(){
   if(filterOpen==='all'){
     head='Все';
     h+='<div class="wrads"><button type="button" class="wrad on" data-fpick="all" data-fval=""><span class="rd"></span>Показать все дела</button></div>';
+  }else if(filterOpen==='place'){
+    head='Где';
+    var curPl=todayPlace;
+    h+='<div class="wrads">'+PLACES.map(function(pp){
+      return '<button type="button" class="wrad'+(curPl===pp[0]?' on':'')+'" data-fpick="place" data-fval="'+pp[0]+'"><span class="rd"></span>'+pp[2]+' '+pp[1]+'</button>';
+    }).join('')+
+      '<button type="button" class="wrad'+(curPl==='none'?' on':'')+'" data-fpick="place" data-fval="none"><span class="rd"></span>— Без места</button>'+
+      '<button type="button" class="wrad'+(curPl===''?' on':'')+'" data-fpick="place" data-fval=""><span class="rd"></span>Любое место</button></div>';
   }else if(filterOpen==='time'){
     head='Время';
     h+='<div class="wrads">'+timeOpts.map(function(o){
@@ -3529,6 +3558,8 @@ function openTask(id,askFact){
   var _di0=document.getElementById('tDate');if(_di0)_di0.style.display='none';
   editImp=!!t.imp;
   editDice=!!t.dice;
+  editPlace=t.place||'';
+  renderEditPlaces();
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
   var dcEl=document.getElementById('tDice');if(dcEl)dcEl.className='chip'+(editDice?' on':'');
   renderPidChips();
@@ -3541,6 +3572,12 @@ function openTask(id,askFact){
   if(_fr)_fr.style.display=(t.checklist&&t.checklist.length)?'block':'none';
   document.getElementById('sheetT').classList.add('open');
   if(askFact)setTimeout(function(){document.getElementById('tPlan').focus();},150);
+}
+function renderEditPlaces(){
+  var box=document.getElementById('tPlaces');if(!box)return;
+  box.innerHTML='<div class="chips">'+PLACES.map(function(p){
+    return '<button type="button" class="chip'+(editPlace===p[0]?' on':'')+'" data-eplace="'+p[0]+'">'+p[2]+' '+p[1]+'</button>';
+  }).join('')+'</div>';
 }
 function reasonChips(diff){
   if(diff<0)return ['сделала параллельно','оказалось проще','помогли','сделала часть раньше','неверно оценила объём'];
@@ -3577,6 +3614,7 @@ function saveTask(){
   t.day=editDay||null;
   t.imp=!!editImp;
   t.dice=!!editDice;
+  t.place=editPlace||null;
   t.reason=reason;t.note=note;
   if(fact&&fact>0){
     t.state='done';t.fact=fact;t.accMs=fact*60000;t.startAt=null;
@@ -3676,6 +3714,13 @@ function renderAddPlan(){
   if(hm)hm.style.display=addPlanBig?'flex':'none';
 }
 var addEvery='',addRepOpen=true;
+var addPlace='';
+function renderAddPlaces(){
+  var box=document.getElementById('aPlaces');if(!box)return;
+  box.innerHTML='<div class="chips">'+PLACES.map(function(p){
+    return '<button type="button" class="chip'+(addPlace===p[0]?' on':'')+'" data-aplace="'+p[0]+'">'+p[2]+' '+p[1]+'</button>';
+  }).join('')+'</div>';
+}
 function renderAddRep(){
   var box=document.getElementById('aRepChips');if(!box)return;
   var opts=[['','нет'],['day','каждый день'],['every2','через день'],['week','раз в неделю'],['w2','2 р/нед'],['month','раз в месяц']];
@@ -3702,7 +3747,8 @@ function openAdd(pid,day){
   var _an=document.getElementById('aNote');if(_an)_an.value='';
   document.getElementById('aH').value='';
   document.getElementById('aM').value='';
-  renderAddPids();renderAddPlan();renderAddRep();
+  addPlace='';
+  renderAddPids();renderAddPlan();renderAddRep();renderAddPlaces();
   var _rd=document.getElementById('aRepDays');if(_rd)_rd.value='';
   document.getElementById('sheetAdd').classList.add('open');
   setTimeout(function(){document.getElementById('aTitle').focus();},120);
@@ -3714,7 +3760,7 @@ function addTask(){
   if(!plan||plan<1)plan=0;
   var day=addDay||todayKey();
   S.tasks.push({
-    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,title:title,plan:plan,day:day,created:Date.now(),
+    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:addPlace||null,title:title,plan:plan,day:day,created:Date.now(),
     state:'new',startAt:null,accMs:0,fact:null,reason:'',
     note:((document.getElementById('aNote')&&document.getElementById('aNote').value)||'').trim(),
     alarmed:false
@@ -4180,7 +4226,7 @@ document.addEventListener('click',function(ev){
   var fopen=target.closest?target.closest('[data-fopen]'):null;
   if(fopen){
     var fk0=fopen.getAttribute('data-fopen');
-    if(fk0==='all'){todayFilter='';todaySphere='';inboxFilter='';closeAll();render();toast('Фильтры сброшены');return;}
+    if(fk0==='all'){todayFilter='';todaySphere='';todayPlace='';inboxFilter='';closeAll();render();toast('Фильтры сброшены');return;}
     filterOpen=fk0;renderFilter();document.getElementById('sheetFilter').classList.add('open');return;
   }
   if(target.id==='fClose'){closeAll();return;}
@@ -4206,11 +4252,13 @@ document.addEventListener('click',function(ev){
   if(fpick){
     var fk=fpick.getAttribute('data-fpick'),fv=fpick.getAttribute('data-fval')||'';
     if(tab==='inbox'){ if(fk==='sphere')inboxFilter=fv; }
-    else { if(fk==='time')todayFilter=fv; else if(fk==='sphere')todaySphere=fv; else {todayFilter='';todaySphere='';inboxFilter='';} }
+    else { if(fk==='time')todayFilter=fv; else if(fk==='place')todayPlace=fv; else if(fk==='sphere')todaySphere=fv; else {todayFilter='';todaySphere='';todayPlace='';inboxFilter='';} }
     closeAll();render();return;
   }
   var lgd=target.closest?target.closest('[data-logday]'):null;
   if(lgd){logDay=lgd.getAttribute('data-logday');render();return;}
+  var epl=target.closest?target.closest('[data-eplace]'):null;
+  if(epl){var pv2=epl.getAttribute('data-eplace');editPlace=(editPlace===pv2?'':pv2);renderEditPlaces();return;}
   var impb=target.closest?target.closest('[data-impt]'):null;
   if(impb){editImp=!editImp;impb.className='chip'+(editImp?' on':'');return;}
   var dcb=target.closest?target.closest('[data-dicet]'):null;
@@ -4521,6 +4569,8 @@ document.addEventListener('click',function(ev){
     if(_av==='~open'){addRepOpen=true;renderAddRep();return;}
     if(_av===addEvery&&!addRepOpen){addRepOpen=true;renderAddRep();return;}
     addEvery=_av;addRepOpen=false;renderAddRep();return;}
+  var apl=target.closest?target.closest('[data-aplace]'):null;
+  if(apl){var pv=apl.getAttribute('data-aplace');addPlace=(addPlace===pv?'':pv);renderAddPlaces();return;}
   if(target.id==='aCancel'){closeAll();return;}
   if(target.id==='prSave'){saveProj();return;}
   if(target.id==='prCancel'){closeAll();return;}

@@ -643,13 +643,32 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .dmove button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;width:26px;height:26px;font-size:15px;font-weight:800;line-height:1;padding:0;cursor:pointer}
 @font-face{font-family:'DofaDigits';src:url('./DofaDigits.ttf') format('truetype');font-weight:400;font-display:swap}
 .tdnum b{font-family:'DofaDigits',Georgia,serif!important;font-weight:400!important}
+
+/* --- Итоги: план дня + сворачиваемые дни --- */
+.planbox{background:#fff;border:1.5px solid #bcdcdf;border-radius:16px;padding:12px 12px 6px;margin:0 0 12px}
+.planbox .charttitle{margin-bottom:6px}
+.plann{font-size:13px;color:#5a7d80;font-weight:700}
+.psec{margin:10px 0 6px;border-top:1px solid #e6eef0;padding-top:8px}
+.psec2t{font-size:13px;font-weight:800;color:#204a4f;margin-bottom:6px}
+.pbars{display:flex;flex-direction:column;gap:6px}
+.pbrow{display:flex;align-items:center;gap:7px}
+.pbname{flex:0 0 132px;font-size:13px;font-weight:600;color:#204a4f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbbar{flex:1 1 auto;height:10px;background:#e9f1f2;border-radius:99px;overflow:hidden;min-width:40px}
+.pbbar i{display:block;height:100%;border-radius:99px}
+.pbval{flex:0 0 auto;font-size:10.5px;color:#5a7d80;font-weight:700;white-space:nowrap}
+.phint{font-size:12px;color:#2c6b2f;font-weight:700;background:#eef8ea;border-radius:10px;padding:6px 8px;margin-top:8px}
+.daygrp.closed .dsum{margin-bottom:2px}
+.dayhd{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0;margin:0 0 2px;font:inherit;color:var(--ink);cursor:pointer;width:100%;text-align:left}
+.dayhd b{font-size:17px;font-weight:800}
+.dchev{font-size:13px;color:#3f8c94;width:12px;display:inline-block}
+.daygrp.closed .dayhd b{font-weight:700}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v244</span></div>
+      <div class="brand">DofaMin <span class="ver">· v245</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2614,6 +2633,87 @@ function topWhy(obj){
   a.sort(function(x,y){return y[1]-x[1];});
   return a.slice(0,4);
 }
+
+/* ---------- ПЛАН ДНЯ В ПРОЦЕНТАХ (Итоги) ---------- */
+var planOpenSec={};
+var dayOpen={};
+function pct(n,total){return total?Math.round(n/total*100):0;}
+function todayPlanHtml(){
+  var tk=todayKey();
+  var all=S.tasks.filter(function(t){return t.day===tk&&(t.state||'new')!=='skip';});
+  var h='<div class="planbox"><div class="charttitle"><b>План на сегодня</b>'+
+        '<span class="plann">'+all.length+' '+plural(all.length,'дело','дела','дел')+' · '+fmtMin(all.reduce(function(a,t){return a+(t.plan||0);},0))+'</span></div>';
+  if(!all.length)return h+'<div class="pempty">На сегодня дел пока нет</div></div>';
+  var pt=all.reduce(function(a,t){return a+(t.plan||0);},0)||1;
+  // 1) по сферам — время
+  var sp={};
+  all.forEach(function(t){
+    var x=sphereOfTask(t),id=x?x.id:'none';
+    sp[id]=sp[id]||{min:0,n:0,name:x?x.name:'Без сферы',color:x?sphereColor(x.id):'#c9c3b6'};
+    sp[id].min+=(t.plan||0);sp[id].n++;
+  });
+  var sl=Object.keys(sp).map(function(k){return sp[k];}).filter(function(x){return x.min>0;}).sort(function(a,b){return b.min-a.min;});
+  if(sl.length){
+    h+='<div class="psec"><div class="psec2t">Время по сферам</div><div class="pbars">';
+    sl.forEach(function(x){
+      var pc=pct(x.min,pt);
+      h+='<div class="pbrow"><span class="dot" style="background:'+x.color+'"></span>'+
+         '<span class="pbname">'+esc(x.name)+'</span>'+
+         '<span class="pbbar"><i style="width:'+pc+'%;background:'+x.color+'"></i></span>'+
+         '<span class="pbval">'+pc+'% · '+fmtMin(x.min)+'</span></div>';
+    });
+    h+='</div></div>';
+  }
+  // 2) матрица — и по времени, и по числу дел
+  var EISL=[['q1','срочно и важно'],['q2','не срочно, важно'],['q3','срочно, не важно'],['q4','не важно и не срочно'],['','без матрицы']];
+  var eis={};
+  all.forEach(function(t){
+    var k=t.eis||'';
+    eis[k]=eis[k]||{min:0,n:0};
+    eis[k].min+=(t.plan||0);eis[k].n++;
+  });
+  var el=EISL.map(function(e){return {k:e[0],name:e[1],min:(eis[e[0]]||{}).min||0,n:(eis[e[0]]||{}).n||0};}).filter(function(x){return x.n>0;}).sort(function(a,b){return b.min-a.min;});
+  if(el.length){
+    h+='<div class="psec"><div class="psec2t">Матрица Эйзенхауэра — время и число дел</div><div class="pbars">';
+    el.forEach(function(x){
+      var pc=pct(x.min,pt),pcN=pct(x.n,all.length);
+      h+='<div class="pbrow"><span class="eq '+x.k+'"></span>'+
+         '<span class="pbname">'+esc(x.name)+'</span>'+
+         '<span class="pbbar"><i style="width:'+pc+'%;background:#3f8c94"></i></span>'+
+         '<span class="pbval">'+pc+'% · '+fmtMin(x.min)+' · '+pcN+'% дел ('+x.n+')</span></div>';
+    });
+    h+='</div>';
+    // правило 80/20
+    var imp=all.filter(function(t){return t.eis==='q1'||t.eis==='q2';});
+    var impM=imp.reduce(function(a,t){return a+(t.plan||0);},0);
+    if(imp.length)h+='<div class="phint">Важное и срочное + важное: '+pct(impM,pt)+'% времени ('+fmtMin(impM)+'), '+imp.length+' дел — начинать с этого.</div>';
+    h+='</div>';
+  }
+  // 3) по месту
+  var pl={};
+  all.forEach(function(t){
+    var k=t.place||'';
+    pl[k]=pl[k]||{min:0,n:0};
+    pl[k].min+=(t.plan||0);pl[k].n++;
+  });
+  var pls=PLACES.map(function(p){return {k:p[0],name:p[1],ic:p[2],min:(pl[p[0]]||{}).min||0,n:(pl[p[0]]||{}).n||0};})
+    .filter(function(x){return x.n>0;}).sort(function(a,b){return b.min-a.min;});
+  if(pl['']&&pl[''].n)pls.push({k:'',name:'без места',ic:'·',min:pl[''].min,n:pl[''].n});
+  if(pls.length){
+    h+='<div class="psec"><div class="psec2t">Где делать</div><div class="pbars">';
+    pls.forEach(function(x){
+      var pc=pct(x.min,pt),pcN=pct(x.n,all.length);
+      h+='<div class="pbrow"><span class="eq '+x.k+'"></span>'+
+         '<span class="pbname">'+x.ic+' '+esc(x.name)+'</span>'+
+         '<span class="pbbar"><i style="width:'+pc+'%;background:#3f8c94"></i></span>'+
+         '<span class="pbval">'+pc+'% · '+fmtMin(x.min)+' · '+x.n+' дел</span></div>';
+    });
+    h+='</div></div>';
+  }
+  h+='</div>';
+  return h;
+}
+
 function renderLob(days){
   var r=lobStats(days),h='';
   h+='<div class="charttitle"><b>Светофор: итог</b></div>';
@@ -3292,18 +3392,25 @@ function renderLog(){
 }
 function renderHist(){
   var gs=dayGroups(),h='';
+  h+=todayPlanHtml();
   h+=renderLob(hPeriod);
+  h+=renderLog();
+  h+=renderSummary();
   h+=renderLog();
   h+=renderSummary();
   if(!gs.length){
     h+='<div class="empty">Пока нет записанных дел.<br>Закрой первое дело — и здесь появятся дни, план и факт.</div>';
   }else{
+    var tk0=todayKey();
     gs.forEach(function(g){
       var over=g.fact-g.plan;
-      h+='<div class="daygrp"><h3>'+esc(dayLabel(g.key))+'</h3>'+
+      var isT=(g.key===tk0), op=(dayOpen[g.key]===true)||isT&&dayOpen[g.key]!==false;
+      h+='<div class="daygrp'+(op?'':' closed')+'">'+
+        '<button type="button" class="dayhd" data-dayopen="'+g.key+'"><span class="dchev">'+(op?'▾':'▸')+'</span><b>'+esc(dayLabel(g.key))+'</b></button>'+
         '<div class="dsum">'+g.items.length+' '+plural(g.items.length,'дело','дела','дел')+
         ' · план '+fmtMin(g.plan)+' · факт '+fmtMin(g.fact)+
         (over>0?' · <span style="color:#c1512f">+'+fmtMin(over)+'</span>':'')+'</div>';
+      if(!op){h+='</div>';return;}
       g.items.forEach(function(t){
         var d=(t.fact||0)-(t.plan||0);
         var p=projOf(t);
@@ -4454,6 +4561,8 @@ document.addEventListener('click',function(ev){
       return;
     }
   }
+  var dayhd=target.closest?target.closest('[data-dayopen]'):null;
+  if(dayhd){var dk=dayhd.getAttribute('data-dayopen');dayOpen[dk]=(dayOpen[dk]===true)?false:true;render();return;}
   var btn=target.closest?target.closest('[data-act]'):null;
   if(btn){
     var act=btn.getAttribute('data-act');

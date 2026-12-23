@@ -616,13 +616,13 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .applisthead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:#3f8c94;border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;font-weight:800;color:#fff;cursor:pointer;margin:8px 0}
 .appsgn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#3f8c94;font-size:17px;font-weight:800;flex:0 0 24px}
 .apptable{width:100%;margin:2px 0 8px}
-.approw{display:flex;align-items:baseline;gap:8px;padding:6px 0;border:0;border-bottom:1px solid rgba(14,142,151,.18);cursor:pointer}
+.approw{display:grid;grid-template-columns:minmax(0,1fr) 76px 38px 62px;align-items:center;gap:6px;padding:6px 0;border:0;border-bottom:1px solid rgba(14,142,151,.18);cursor:pointer}
 .approw:last-child{border-bottom:0}
 .approw.off{opacity:.45}
 .appcell{font-size:14px;color:var(--ink)}
-.appname{flex:1 1 auto;min-width:0;font-weight:700}
-.appfreq{flex:0 0 auto;font-size:14px;font-weight:700;color:#204a4f;white-space:nowrap}
-.apptime{flex:0 0 72px;text-align:right;font-size:14px;font-weight:700;color:#204a4f;white-space:nowrap}
+.appname{min-width:0;font-weight:700}
+.appfreq{font-size:13px;font-weight:700;color:#204a4f;white-space:nowrap;text-align:left}
+.apptime{font-size:12px;font-weight:700;color:#204a4f;white-space:nowrap;text-align:right;overflow:visible}
 .appname{font-size:16px}
 .appsec{margin:8px 0 12px}
 .appsecname{font-size:17px;font-weight:800;color:var(--ink);margin:6px 0 2px;display:flex;align-items:center;gap:8px}
@@ -647,7 +647,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v229</span></div>
+      <div class="brand">DofaMin <span class="ver">· v232</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2825,8 +2825,8 @@ function renderRepTree(){
     var n=(r.times||1);
     return '<div class="approw'+(r.on?'':' off')+'" data-radd="'+r.id+'">'+
       '<span class="appcell appname">'+esc(repCleanTitle(r.title))+'</span>'+
-      '<span class="appcell appfreq">'+esc(repFreqShort(r.every))+
-      '<button type="button" class="repN'+(n>1?' on':'')+'" data-repcount="'+r.id+'" title="Сколько раз в день" aria-label="Сколько раз в день">×'+n+'</button></span>'+
+      '<span class="appcell appfreq">'+esc(repFreqShort(r.every))+'</span>'+
+      '<span class="appcell appcnt"><button type="button" class="repN'+(n>1?' on':'')+'" data-repcount="'+r.id+'" title="Сколько раз в день" aria-label="Сколько раз в день">×'+n+'</button></span>'+
       '<span class="appcell apptime">'+esc(tm)+'</span></div>';
   }
   function table(rows){return rows.length?('<div class="apptable">'+rows.join('')+'</div>'):'';}

@@ -644,7 +644,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v225</span></div>
+      <div class="brand">DofaMin <span class="ver">· v226</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -925,7 +925,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
       <div class="sub-title" style="margin:4px 0 8px">Дело · периодичность · время</div>
       <div id="repSph"></div>
     </div>
-    <button type="button" class="applisthead" id="appAddHead"><span class="appsgn" id="appAddSign">+</span> Добавить дело</button>
+    <button type="button" class="applisthead" id="appAddHead"><span class="appsgn" id="appAddSign">+</span> Добавить регулярное дело</button>
     <div id="appAddBox" style="display:none">
     <input type="text" id="repTitle" placeholder="Название дела" autocomplete="off">
     <label>Сфера</label>
@@ -2843,6 +2843,13 @@ function renderRepTree(){
     });
     h+='</div>';
   });
+  var noSid=(S.repeats||[]).filter(function(r){return !(r.sid||'');});
+  if(noSid.length){
+    h+='<div class="appsec">';
+    h+='<div class="appsecname"><span class="appdot" style="background:#9aa"></span>Без сферы</div>';
+    h+=table(noSid.map(rowR));
+    h+='</div>';
+  }
   box.innerHTML=h;
   renderChosenReps();
 }
@@ -4708,7 +4715,17 @@ document.addEventListener('click',function(ev){
       sid:repDestSid||null,plan:pln,times:(repTimesSel>1?repTimesSel:1),
       every:(typeof repEvery==='string'?repEvery:'week'),since:todayKey(),next:todayKey(),
       until:addDaysKey(todayKey(),365),on:true});
-    save();ri.value='';rollRepeats();render();renderRepTree();toast('Регулярное дело добавлено');
+    save();ri.value='';
+    var _rp=document.getElementById('repPlan');if(_rp)_rp.value='';
+    rollRepeats();
+    appListOpen=true;
+    var _alb=document.getElementById('appListBox');if(_alb)_alb.style.display='block';
+    var _als=document.getElementById('appListSign');if(_als)_als.textContent='−';
+    appAddOpen=false;
+    var _abb=document.getElementById('appAddBox');if(_abb)_abb.style.display='none';
+    var _abs=document.getElementById('appAddSign');if(_abs)_abs.textContent='+';
+    render();renderRepTree();
+    toast('Регулярное дело добавлено');
     return;
   }
   var rd=target.closest?target.closest('[data-rdest]'):null;

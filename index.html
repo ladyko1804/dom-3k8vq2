@@ -580,7 +580,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v206</span></div>
+      <div class="brand">DofaMin <span class="ver">· v207</span></div>
       <span class="hbtns">
         <button class="hbtn" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение">⟳</button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4639,6 +4639,7 @@ document.addEventListener('click',function(ev){
     var cur=parseInt(document.getElementById('tPlan').value,10)||0;
     var v=parseInt(pmin.getAttribute('data-pmin'),10)||0;
     if(v===cur&&!editPlanOpen){editPlanOpen=true;renderPlanList();return;}
+    if(v===cur&&editPlanOpen){editPlanOpen=false;renderPlanList();return;}
     editPlanBig=false;
     document.getElementById('tPlan').value=v?v:'';
     editPlanOpen=false;

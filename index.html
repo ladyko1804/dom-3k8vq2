@@ -471,6 +471,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wkt .payitem{color:var(--red);font-weight:700}
 .icbar{display:flex;gap:6px;margin:8px 0 2px}
 .icbar .sq.ic{flex:1 1 0;min-width:0;width:auto;height:40px}
+.plrow{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.plsq{flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.plsq.on{background:var(--acc);border-color:var(--ink);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
 .blkbar{display:flex;align-items:center;gap:6px;margin:8px 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #3f8c94;border-radius:14px;flex-wrap:nowrap}
 .blkl{flex:0 0 auto;font-size:12px;line-height:1.2;color:#0b3b40;white-space:nowrap}
 .blkl b{font-size:14px;display:block}
@@ -575,7 +578,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v204</span></div>
+      <div class="brand">DofaMin <span class="ver">· v205</span></div>
       <button class="hbtn" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение">⟳</button>
       <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
     </div>
@@ -983,6 +986,7 @@ var SPHERES=[
 var PLACES=[
   ['home','Дом','🏠'],
   ['trip','Поехать','🚗'],
+  ['walk','Дойти','🚶'],
   ['pc','За компьютером','💻'],
   ['phone','Позвонить','📞'],
   ['write','Написать','✍️'],
@@ -3591,8 +3595,8 @@ function openTask(id,askFact){
 }
 function renderEditPlaces(){
   var box=document.getElementById('tPlaces');if(!box)return;
-  box.innerHTML='<div class="chips">'+PLACES.map(function(p){
-    return '<button type="button" class="chip'+(editPlace===p[0]?' on':'')+'" data-eplace="'+p[0]+'">'+p[2]+' '+p[1]+'</button>';
+  box.innerHTML='<div class="plrow">'+PLACES.map(function(p){
+    return '<button type="button" class="plsq'+(editPlace===p[0]?' on':'')+'" data-eplace="'+p[0]+'" title="'+esc(p[1])+'" aria-label="'+esc(p[1])+'">'+p[2]+'</button>';
   }).join('')+'</div>';
 }
 function reasonChips(diff){
@@ -3763,8 +3767,8 @@ function blkPanelHtml(){
 
 function renderAddPlaces(){
   var box=document.getElementById('aPlaces');if(!box)return;
-  box.innerHTML='<div class="chips">'+PLACES.map(function(p){
-    return '<button type="button" class="chip'+(addPlace===p[0]?' on':'')+'" data-aplace="'+p[0]+'">'+p[2]+' '+p[1]+'</button>';
+  box.innerHTML='<div class="plrow">'+PLACES.map(function(p){
+    return '<button type="button" class="plsq'+(addPlace===p[0]?' on':'')+'" data-aplace="'+p[0]+'" title="'+esc(p[1])+'" aria-label="'+esc(p[1])+'">'+p[2]+'</button>';
   }).join('')+'</div>';
 }
 function renderAddRep(){

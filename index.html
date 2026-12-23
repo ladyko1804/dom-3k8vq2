@@ -582,7 +582,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v208</span></div>
+      <div class="brand">DofaMin <span class="ver">· v209</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -628,6 +628,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
     </div>
     <label>Что с собой взять / комментарий</label>
     <input type="text" id="aNote" placeholder="необязательно" autocomplete="off">
+    <div class="chips" id="aFlags">
+      <button type="button" class="chip" id="aImp">⭐ Важное</button>
+    </div>
     <div class="sheet-actions">
       <button class="btn ghost" id="aCancel">Отмена</button>
       <button class="btn solid" id="aSave">Добавить</button>
@@ -3740,7 +3743,7 @@ function renderAddPlan(){
   if(hm)hm.style.display=addPlanBig?'flex':'none';
 }
 var addEvery='',addRepOpen=true;
-var addPlace='';
+var addPlace='',addImp=false;
 var blkMode=false, blkSel={}, blkOpen=false;
 function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];});}
 function blkTotal(){var m=0;blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});return m;}
@@ -3803,8 +3806,9 @@ function openAdd(pid,day){
   var _an=document.getElementById('aNote');if(_an)_an.value='';
   document.getElementById('aH').value='';
   document.getElementById('aM').value='';
-  addPlace='';
+  addPlace='';addImp=false;
   renderAddPids();renderAddPlan();renderAddRep();renderAddPlaces();
+  var _ai=document.getElementById('aImp');if(_ai)_ai.className='chip';
   var _rd=document.getElementById('aRepDays');if(_rd)_rd.value='';
   document.getElementById('sheetAdd').classList.add('open');
   setTimeout(function(){document.getElementById('aTitle').focus();},120);
@@ -3816,7 +3820,7 @@ function addTask(){
   if(!plan||plan<1)plan=0;
   var day=addDay||todayKey();
   S.tasks.push({
-    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:addPlace||null,title:title,plan:plan,day:day,created:Date.now(),
+    id:uid(),pid:(addPid&&projById(addPid))?addPid:null,sid:addSid||null,place:addPlace||null,imp:!!addImp,title:title,plan:plan,day:day,created:Date.now(),
     state:'new',startAt:null,accMs:0,fact:null,reason:'',
     note:((document.getElementById('aNote')&&document.getElementById('aNote').value)||'').trim(),
     alarmed:false
@@ -4654,6 +4658,7 @@ document.addEventListener('click',function(ev){
     if(_av==='~open'){addRepOpen=true;renderAddRep();return;}
     if(_av===addEvery&&!addRepOpen){addRepOpen=true;renderAddRep();return;}
     addEvery=_av;addRepOpen=false;renderAddRep();return;}
+  if(target.id==='aImp'){addImp=!addImp;target.className='chip'+(addImp?' on':'');return;}
   var apl=target.closest?target.closest('[data-aplace]'):null;
   if(apl){var pv=apl.getAttribute('data-aplace');addPlace=(addPlace===pv?'':pv);renderAddPlaces();return;}
   if(target.id==='aCancel'){closeAll();return;}

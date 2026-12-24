@@ -676,7 +676,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v250</span></div>
+      <div class="brand">DofaMin <span class="ver">· v251</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2699,7 +2699,8 @@ function todayPlanHtml(){
     eis[k]=eis[k]||{min:0,n:0};
     eis[k].min+=(t.plan||0);eis[k].n++;
   });
-  var el=EISL.map(function(e){return {k:e[0],name:e[1],min:(eis[e[0]]||{}).min||0,n:(eis[e[0]]||{}).n||0};}).filter(function(x){return x.n>0;}).sort(function(a,b){return b.min-a.min;});
+  var ORD={'q1':1,'q2':2,'q3':3,'q4':4,'':9};
+  var el=EISL.map(function(e){return {k:e[0],name:e[1],min:(eis[e[0]]||{}).min||0,n:(eis[e[0]]||{}).n||0};}).filter(function(x){return x.n>0;}).sort(function(a,b){return (ORD[a.k]||9)-(ORD[b.k]||9);});
   var ECOL={'q1':'#e58aa8','q2':'#e8cf5a','q3':'#7fb6e8','q4':'#c9c9c9','':'#dcd6c8'};
   if(el.length){
     h+='<div class="psec"><div class="psec2t">Матрица Эйзенхауэра — время</div>'+

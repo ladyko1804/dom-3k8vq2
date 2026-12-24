@@ -676,7 +676,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v252</span></div>
+      <div class="brand">DofaMin <span class="ver">· v253</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2341,6 +2341,38 @@ function renderSearch(){
   });
   box.innerHTML=h;
 }
+
+/* ---------- очередь из чата (агент пишет дела в queue.json) ---------- */
+var Q_SEEN_KEY='dom_q_seen';
+function qSeen(){try{return JSON.parse(localStorage.getItem(Q_SEEN_KEY)||'{}');}catch(e){return {};}}
+function qMark(ids){try{localStorage.setItem(Q_SEEN_KEY,JSON.stringify(ids));}catch(e){}}
+function pullQueue(){
+  if(!window.fetch)return;
+  fetch('queue.json?cb='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(j){
+      if(!j||!j.items||!j.items.length)return;
+      var seen=qSeen(),n=0;
+      j.items.forEach(function(it){
+        if(!it||!it.title||seen[it.qid])return;
+        // защита от дубля по названию в тот же день
+        var dup=S.tasks.some(function(t){return t.title===it.title&&(t.created||0)>Date.now()-86400000*2;});
+        if(dup){seen[it.qid]=true;return;}
+        S.tasks.push({
+          id:uid(),pid:null,sid:it.sid||null,
+          place:it.place||null,eis:it.eis||null,imp:!!it.imp,
+          title:it.title,plan:it.plan||0,day:it.day||null,
+          created:Date.now(),state:'new',startAt:null,accMs:0,fact:null,
+          reason:'',note:it.note||'',alarmed:false,ord:0,kind:'',at:it.at||''
+        });
+        seen[it.qid]=true;n++;
+      });
+      qMark(seen);
+      if(n){save();render();toast('Из чата добавлено: '+n);}
+    })
+    .catch(function(){});
+}
+
 function renderInbox(){
   var all=inboxTasks(),laterAll=laterTasks();
   var inSphere=function(t){var sp=sphereOfTask(t);return sp&&sp.id===inboxFilter;};
@@ -5452,6 +5484,8 @@ if('serviceWorker' in navigator){
   });
 }
 render();
+setTimeout(function(){try{pullQueue();}catch(e){}},700);
+setTimeout(function(){try{pullQueue();}catch(e){}},2500);
 (function(){try{var ex=expiringRepeats();if(ex.length)setTimeout(function(){openExpire(ex[0].id);},800);}catch(e){}})();
 })();
 </script>

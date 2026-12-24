@@ -670,13 +670,14 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .plerow .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
 .plename{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .plpct{flex:0 0 auto;font-weight:800;color:#2b6a72}
+.wrad.addsgn{border:1.5px dashed #3f8c94;color:#1c5b62;font-weight:800}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v253</span></div>
+      <div class="brand">DofaMin <span class="ver">· v254</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3885,6 +3886,9 @@ function renderPidChips(){
       h+='<button type="button" class="wrad'+(editSid===sp.id?' on':'')+'" data-sid2="'+sp.id+'"><span class="rd"></span>'+esc(sp.name)+'</button>';
     });
   }
+  if(editSid){
+    h+='<button type="button" class="wrad addsgn" data-addgrp="1" title="Добавить группу">＋ группа</button>';
+  }
   h+='</div>';
   document.getElementById('tPids').innerHTML=h;
   var box=document.getElementById('tSubs');
@@ -4797,6 +4801,20 @@ document.addEventListener('click',function(ev){
     editPid=pv;
     editSubOpen=false;
     renderPidChips();return;
+  }
+  var agrp=target.closest?target.closest('[data-addgrp]'):null;
+  if(agrp){
+    if(!editSid){toast('Сначала выбери сферу');return;}
+    var _nm='';try{_nm=window.prompt('Название группы в сфере «'+(sphereById(editSid)||{}).name+'»:')||'';}catch(e){}
+    _nm=_nm.trim();
+    if(!_nm)return;
+    if((S.projects||[]).some(function(x){return x.sid===editSid&&(x.name||'').trim().toLowerCase()===_nm.toLowerCase();})){toast('Такая группа уже есть');return;}
+    S.projects=S.projects||[];
+    var nid='p'+Math.random().toString(36).slice(2,8);
+    S.projects.push({id:nid,sid:editSid,name:_nm,open:true,isNew:true});
+    editPid=nid;editSubOpen=true;
+    save();renderPidChips();toast('Группа добавлена: '+_nm);
+    return;
   }
   var schip=target.closest?target.closest('[data-sid2]'):null;
   if(schip){

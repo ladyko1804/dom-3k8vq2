@@ -552,7 +552,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar .sq.icimp{background:#fff6d8;color:#e0a800;border:1.5px solid var(--line);font-size:22px;font-weight:800}
 .icbar .sq.icimp.on{background:#ffe98a;border-color:var(--line)}
 .card.sub.imp{background:#ffe3ee!important;border-color:#f2a6c2!important}
-.card.sub.pause{background:#eef7f6;border-style:dashed}
+.card.sub.pause{background:#b9f56a;border:2px solid #d24a5e;box-shadow:0 0 0 1px #d24a5e inset;border-style:solid}
 .card.sub.pause .cmeta2{color:#3f8c94;font-weight:700}
 .ptime2{color:#3f8c94;font-size:15px;font-weight:700}
 .pmt{font-family:'DofaDigits',Georgia,serif;font-weight:400}
@@ -718,7 +718,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v274</span></div>
+      <div class="brand">DofaMin <span class="ver">· v275</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2089,7 +2089,7 @@ function cardNew(t){
 function cardPause(t){
   var e=el(t);
   var _pz=sphereOfTask(t);var _pzZ=!!(_pz&&(_pz.id==='s5'||/здоров/i.test(_pz.name||'')));
-  return '<div class="card sub pause'+(_pzZ?' spcol':'')+((t.imp)?' imp':'')+'"'+( _pzZ?' style="--spcol:'+sphereColor(_pz.id)+'"':'')+' data-id="'+t.id+'">'+
+  return '<div class="card sub pause" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Продолжить" title="Продолжить">'+
     '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<div class="cbody" data-act="open">'+
@@ -2272,8 +2272,9 @@ function renderToday(){
     }
     return true;
   }).slice().sort(function(a,b){
-    if(a.state==='run'&&b.state!=='run')return -1;
-    if(b.state==='run'&&a.state!=='run')return 1;
+    var ar=(a.state==='run'||a.state==='pause'),br=(b.state==='run'||b.state==='pause');
+    if(ar&&!br)return -1;
+    if(br&&!ar)return 1;
     var ao=(typeof a.ord==='number')?a.ord:1e9,bo=(typeof b.ord==='number')?b.ord:1e9;
     if(ao!==bo)return ao-bo;
     return (a.created||0)-(b.created||0);

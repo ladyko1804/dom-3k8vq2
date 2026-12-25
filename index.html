@@ -548,8 +548,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar .sq.icempty{background:transparent;border:1.5px dashed var(--line);opacity:.65}
 .card.sub .sq.clk{flex:0 0 32px;width:32px;height:32px;font-size:15px;padding:0;border:1.5px solid var(--line);background:#fff;color:#3f8c94;border-radius:10px;margin-left:6px}
 .icbar .sq.icadd{background:var(--acc);color:var(--ink);border:1.5px solid var(--ink);font-size:24px;font-weight:700}
-.icbar .sq.icimp{background:#ffe3ee;color:#b53856;border:1.5px solid #f2a6c2;font-size:22px;font-weight:800}
-.icbar .sq.icimp.on{background:#ffc4dc;border-color:#b53856}
+.icbar .sq.icimp{background:#fff6d8;color:#e0a800;border:1.5px solid #f0d47a;font-size:22px;font-weight:800}
+.icbar .sq.icimp.on{background:#ffe98a;border-color:#c79a00}
 .card.sub.imp{background:#ffe3ee!important;border-color:#f2a6c2!important}
 .card.sub.pause{background:#eef7f6;border-style:dashed}
 .card.sub.pause .cmeta2{color:#3f8c94;font-weight:700}
@@ -683,7 +683,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v256</span></div>
+      <div class="brand">DofaMin <span class="ver">· v257</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2174,7 +2174,7 @@ function renderToday(){
      '<button class="sq rest ic" id="diceBtn" title="Кубик" aria-label="Кубик">🎲</button>'+
      '<button class="sq rest ic" id="sndBtn" title="Звук" aria-label="Звук">'+(S.sound?'🔊':'🔇')+'</button>'+
      '<button class="sq rest ic'+(blkMode?' blkon':'')+'" id="blkBtn" title="Собрать блок дел" aria-label="Собрать блок">🧩</button>'+
-     '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" title="Важное дело" aria-label="Важное">!</button>'+
+     '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" title="Главное сегодня" aria-label="Главное сегодня">⭐</button>'+
      '<button class="sq ic icadd" id="addToday" title="Добавить дело" aria-label="Добавить">+</button></div>';
   h+='<div class="fbar" id="tdFilters">'+
      '<button class="fbtn'+(todayFilter?' on':'')+'" data-fopen="time" title="Время" aria-label="Время">'+FS_TIME+'</button>'+
@@ -2504,7 +2504,7 @@ function renderDayScreen(k){
     '<span class="tdnum"><b style="font-weight:800;font-size:38px">'+pad(dt.getDate())+'.'+pad(dt.getMonth()+1)+'</b>'+
     '<span class="tdwd" style="font-weight:300;font-size:18px;margin-left:4px">'+wds[dt.getDay()]+'</span></span>'+
     (lab?'<span class="daylab">'+lab+'</span>':'')+
-    '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" style="margin-left:auto" title="Важное дело" aria-label="Важное">!</button>'+
+    '<button class="sq rest ic icimp'+(impMode?' on':'')+'" id="impBtn" style="margin-left:auto" title="Главное сегодня" aria-label="Главное сегодня">⭐</button>'+
     '<button class="sq" id="dayAdd" aria-label="Добавить дело">+</button></div>';
   var list=S.tasks.filter(function(t){return t.day===k;}).sort(function(a,b){
     if(a.state==='run'&&b.state!=='run')return -1;
@@ -4759,11 +4759,11 @@ document.addEventListener('click',function(ev){
         if(rr){
           rr.imp=!rr.imp;
           (S.tasks||[]).forEach(function(t){if(t.repeatId===cid&&t.day===dayKeyView)t.imp=rr.imp;});
-          impMode=false;save();render();toast(rr.imp?'Важный повтор':'Не важное');
+          impMode=false;save();render();toast(rr.imp?'Главное сегодня':'Не главное');
           return;
         }
       }
-      if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Важное дело':'Не важное');}
+      if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Главное сегодня':'Не главное');}
       return;
     }
   }
@@ -5018,7 +5018,7 @@ document.addEventListener('click',function(ev){
   if(target.id==='addToday'){openAdd(null,todayKey());return;}
   if(target.id==='impBtn'){
     impMode=!impMode;save();render();
-    toast(impMode?'Выбери дело — сделаю важным':'Режим важного выкл');
+    toast(impMode?'Выбери дело — сделаю главным':'Режим «главное» выкл');
     return;
   }
   if(impMode){
@@ -5033,11 +5033,11 @@ document.addEventListener('click',function(ev){
         if(rr){
           rr.imp=!rr.imp;
           (S.tasks||[]).forEach(function(t){if(t.repeatId===cid&&t.day===dayKeyView)t.imp=rr.imp;});
-          impMode=false;save();render();toast(rr.imp?'Важный повтор':'Не важное');
+          impMode=false;save();render();toast(rr.imp?'Главное сегодня':'Не главное');
           return;
         }
       }
-      if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Важное дело':'Не важное');}
+      if(it){it.imp=!it.imp;impMode=false;save();render();toast(it.imp?'Главное сегодня':'Не главное');}
       return;
     }
   }

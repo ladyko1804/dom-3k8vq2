@@ -552,7 +552,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar .sq.icimp{background:#fff6d8;color:#e0a800;border:1.5px solid var(--line);font-size:22px;font-weight:800}
 .icbar .sq.icimp.on{background:#ffe98a;border-color:var(--line)}
 .card.sub.imp{background:#ffe3ee!important;border-color:#f2a6c2!important}
-.card.sub.pause{background:#b9f56a;border:2px solid #d24a5e;box-shadow:0 0 0 1px #d24a5e inset;border-style:solid}
+.card.sub.pause{background:#ffe98a;border:2px solid #d24a5e;box-shadow:0 0 0 1px #d24a5e inset;border-style:solid}
+.card.sub.pause .ctitle{color:#3a2a00}
+.card.sub.pause .cmeta2{color:#6b5410}
+.card.sub.pause .cplan{color:#3a2a00}
 .card.sub.pause .cmeta2{color:#3f8c94;font-weight:700}
 .ptime2{color:#3f8c94;font-size:15px;font-weight:700}
 .pmt{font-family:'DofaDigits',Georgia,serif;font-weight:400}
@@ -718,7 +721,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v277</span></div>
+      <div class="brand">DofaMin <span class="ver">· v278</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2095,7 +2098,7 @@ function cardPause(t){
   var _pz=sphereOfTask(t);var _pzZ=!!(_pz&&(_pz.id==='s5'||/здоров/i.test(_pz.name||'')));
   return '<div class="card sub pause" data-id="'+t.id+'">'+
     '<button class="rd" data-act="start" aria-label="Продолжить" title="Продолжить">'+
-    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
+    '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="5.5" y="5" width="5" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="5" height="14" rx="1.2" fill="currentColor"/></svg></button>'+
     '<div class="cbody" data-act="open">'+
     '<div class="ctitle">' + esc(t.title)+'</div>'+
     '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.times>1?(' · <span class="tcnt">'+(t.cnt||0)+'/'+t.times+'</span>'):'')+(t.place?(' <span class="placeic">'+placeIcon(t.place)+'</span>'):'')+' · пауза</div>'+

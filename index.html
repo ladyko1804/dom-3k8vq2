@@ -693,7 +693,12 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 .steptxt.done{text-decoration:line-through;color:var(--mut)}
 .stepx{flex:0 0 24px;width:24px;height:24px;background:none;border:0;color:var(--red);font-size:20px;line-height:1;cursor:pointer;padding:0}
 .stepadd{background:none;border:1.5px dashed var(--line);border-radius:9px;color:var(--acc);font-size:14px;padding:7px 12px;cursor:pointer;width:100%;margin-top:2px}
-.cardsteps{margin:6px 0 0 0;padding-left:34px}
+.cardsteps{margin:8px 0 0 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px 8px 4px}
+.cardstepshead{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:6px 2px;font-size:12px;font-weight:700;color:var(--acc);cursor:pointer;text-align:left}
+.cardsteps .cschev{font-size:12px;opacity:.8}
+.cardsteps .cardstepslist{padding:0 0 4px}
+.cardsteps .cardstep{padding:3px 0}
+.cardstepadd{width:100%;background:none;border:1.5px dashed var(--line);border-radius:8px;color:var(--acc);font-size:13px;padding:6px;cursor:pointer;margin-top:3px}
 .cardstep{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);padding:1px 0}
 .cardstep .sc{flex:0 0 16px;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--acc)}
 .cardstep .sc.on{background:var(--acc);color:#fff}
@@ -705,7 +710,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v265</span></div>
+      <div class="brand">DofaMin <span class="ver">· v267</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2049,6 +2054,7 @@ function chkHtml(t){
         '<span class="ckbox">'+(c.on?'✓':'')+'</span><span class="cklab">'+esc(c.label)+'</span></button>';
     });
     h+='</div>';
+    h+='<button type="button" class="cardstepadd" data-cstepadd="'+t.id+'">+ шаг</button>';
   }
   h+='</div>';
   return h;
@@ -3636,6 +3642,7 @@ function swipeGo(dir){
 })();
 
 /* ---------- тик ---------- */
+var __stepsOpen={};
 var SV_AUD=null;
 function playSvalkaSound(){
   try{
@@ -4091,13 +4098,19 @@ function stepsOnCard(t){
   var arr=stepsOf(t);
   if(!arr.length)return '';
   var dn=arr.filter(function(x){return x.done;}).length;
-  var h='<div class="cardsteps" data-steps="'+t.id+'">';
-  if(arr.length>1||dn)h+='<div class="cardstep" style="opacity:.9"><b style="flex:1;font-size:12px">Шаги '+dn+'/'+arr.length+'</b></div>';
-  arr.forEach(function(st,i){
-    h+='<div class="cardstep'+(st.done?' done':'')+'">'+
-       '<button type="button" class="sc'+(st.done?' on':'')+'" data-cstep="'+t.id+'" data-cstepi="'+i+'">'+(st.done?'✓':'')+'</button>'+
-       '<span class="t">'+esc(st.title||'')+'</span></div>';
-  });
+  var open=!!(__stepsOpen['id:'+(t.id||'')]);
+  var h='<div class="cardsteps'+(open?' open':'')+'" data-steps="'+t.id+'">'+
+        '<button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">'+(open?'▾':'▸')+'</span> Шаги '+dn+'/'+arr.length+'</button>';
+  if(open){
+    h+='<div class="cardstepslist">';
+    arr.forEach(function(st,i){
+      h+='<div class="cardstep'+(st.done?' done':'')+'">'+
+         '<button type="button" class="sc'+(st.done?' on':'')+'" data-cstep="'+t.id+'" data-cstepi="'+i+'">'+(st.done?'✓':'')+'</button>'+
+         '<span class="t">'+esc(st.title||'')+'</span></div>';
+    });
+    h+='</div>';
+    h+='<button type="button" class="cardstepadd" data-cstepadd="'+t.id+'">+ шаг</button>';
+  }
   h+='</div>';
   return h;
 }
@@ -5371,6 +5384,20 @@ document.addEventListener('click',function(ev){
       save();render();
     }
     if(ev&&ev.preventDefault)ev.preventDefault();
+    return;
+  }
+  if(target.closest&&target.closest('[data-cstepadd]')){
+    var _sa=byId(target.closest('[data-cstepadd]').getAttribute('data-cstepadd'));
+    if(_sa){
+      var _nm='';
+      try{_nm=(window.prompt('Название шага:')||'').trim();}catch(e){}
+      if(_nm){_sa.steps=_sa.steps||[];_sa.steps.push({title:_nm,done:false});__stepsOpen['id:'+(_sa.id||'')]=true;save();render();}
+    }
+    return;
+  }
+  if(target.closest&&target.closest('[data-stepsopen]')){
+    var _sid2=target.closest('[data-stepsopen]').getAttribute('data-stepsopen');
+    __stepsOpen['id:'+_sid2]=!__stepsOpen['id:'+_sid2];render();
     return;
   }
   if(target.id==='stepAdd'){editStepsAdd();return;}

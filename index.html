@@ -5545,5 +5545,36 @@ setTimeout(function(){try{pullQueue();}catch(e){}},2500);
 (function(){try{var ex=expiringRepeats();if(ex.length)setTimeout(function(){openExpire(ex[0].id);},800);}catch(e){}})();
 })();
 </script>
+<script>
+/* yd_token_save_hook: при сохранении копии на Диск кладём и токен в служебную папку */
+(function(){
+  var done=false;
+  function tok(){try{return localStorage.getItem('ya_disk_token')||''}catch(e){return ''}}
+  function save(){
+    if(done)return;
+    var t=tok();if(!t)return;
+    var dir='/МойАгент_бэкап/служебное',H={Authorization:'OAuth '+t};
+    var body=JSON.stringify({app:'Мой Агент',ya_disk_token:t,updated:new Date().toISOString()},null,1);
+    done=true;
+    fetch('https://cloud-api.yandex.net/v1/disk/resources?path='+encodeURIComponent(dir),{method:'PUT',headers:H})
+      .then(function(){return fetch('https://cloud-api.yandex.net/v1/disk/resources/upload?overwrite=true&path='+encodeURIComponent(dir+'/token_yadisk.json'),{headers:H});})
+      .then(function(r){return r.json();})
+      .then(function(j){if(!j||!j.href)throw new Error('no');return fetch(j.href,{method:'PUT',body:body});})
+      .catch(function(){done=false;});
+  }
+  var of=window.fetch;
+  if(of&&!window.__ydHook){
+    window.__ydHook=1;
+    window.fetch=function(u){
+      var p=of.apply(this,arguments);
+      try{
+        var url=String(u&&u.url?u.url:u);
+        if(url.indexOf('/v1/disk/resources/upload')>=0)p.then(function(r){if(r&&r.ok)save();}).catch(function(){});
+      }catch(e){}
+      return p;
+    };
+  }
+})();
+</script>
 </body>
 </html>

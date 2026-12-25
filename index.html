@@ -695,6 +695,8 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 .stepx{flex:0 0 24px;width:24px;height:24px;background:none;border:0;color:var(--red);font-size:20px;line-height:1;cursor:pointer;padding:0}
 .stepadd{background:none;border:1.5px dashed var(--line);border-radius:9px;color:var(--acc);font-size:14px;padding:7px 12px;cursor:pointer;width:100%;margin-top:2px}
 .cardsteps{margin:0;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:2px 10px 6px}
+.cardsteps.closed{padding:0 10px}
+.cardsteps.closed .cardstepshead{padding:5px 2px;font-size:12px;color:var(--mut);font-weight:600;background:none;border:0;width:100%;text-align:left;cursor:pointer}
 .stepsinputwrap{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:2px 10px 8px}
 .stepsinputwrap .stepinputrow{margin-top:0}
 .cardstepshead{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:6px 2px;font-size:12px;font-weight:700;color:var(--acc);cursor:pointer;text-align:left}
@@ -716,7 +718,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v271</span></div>
+      <div class="brand">DofaMin <span class="ver">· v272</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4104,9 +4106,12 @@ function openTask(id,askFact){
 function stepsOf(t){ return (t&&t.steps&&t.steps.length)?t.steps:[]; }
 function stepsOnCard(t){
   var arr=stepsOf(t);
-  var sm=(stepsMode&&stepsModeId===t.id);
-  if(!sm)return '';
+  var openId=(stepsModeId===t.id);
+  if(!arr.length&&!(stepsMode&&openId))return '';
   var dn=arr.filter(function(x){return x.done;}).length;
+  if(!openId){
+    return '<div class="cardsteps closed" data-steps="'+t.id+'"><button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▸</span> '+dn+'/'+arr.length+'</button></div>';
+  }
   var h='<div class="cardsteps open" data-steps="'+t.id+'">';
   if(open){
     h+='<div class="cardstepslist">';
@@ -5473,7 +5478,7 @@ document.addEventListener('click',function(ev){
   }
   if(target.closest&&target.closest('[data-stepsopen]')){
     var _sid2=target.closest('[data-stepsopen]').getAttribute('data-stepsopen');
-    __stepsOpen['id:'+_sid2]=!__stepsOpen['id:'+_sid2];render();
+    stepsModeId=(stepsModeId===_sid2)?null:_sid2;__stepsOpen={};render();
     return;
   }
   if(target.id==='stepAdd'){editStepsAdd();return;}

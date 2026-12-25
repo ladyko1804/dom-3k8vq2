@@ -718,7 +718,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v275</span></div>
+      <div class="brand">DofaMin <span class="ver">· v277</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2083,8 +2083,12 @@ function cardNew(t){
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
     '</div>'+
     stepsOnCard(t)+
-    ((stepsMode&&stepsModeId===t.id)?'<div class="stepsinputwrap"><div class="stepinputrow"><input type="text" class="stepinput" data-stepinput="'+t.id+'" placeholder="Что сделать?" autocomplete="off"><button type="button" class="stepok" data-cstepok="'+t.id+'">+</button></div></div>':'');
+    stepInputHtml(t);
   return h;
+}
+function stepInputHtml(t){
+  if(!(stepsMode&&stepsModeId===t.id))return '';
+  return '<div class="stepsinputwrap"><div class="stepinputrow"><input type="text" class="stepinput" data-stepinput="'+t.id+'" placeholder="Что сделать?" autocomplete="off"><button type="button" class="stepok" data-cstepok="'+t.id+'">+</button></div></div>';
 }
 function cardPause(t){
   var e=el(t);
@@ -2098,7 +2102,8 @@ function cardPause(t){
     '</div>'+
     '<div class="cplan"><span class="ptime2">'+fmtMinShort(e/60000)+'</span></div>'+
     '</div>'+
-    stepsOnCard(t);
+    stepsOnCard(t)+
+    stepInputHtml(t);
 }
 function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
@@ -2115,7 +2120,8 @@ function cardRun(t){
     '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
     '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
     '</div>'+
-    stepsOnCard(t);
+    stepsOnCard(t)+
+    stepInputHtml(t);
 }
 function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
@@ -4117,16 +4123,14 @@ function stepsOnCard(t){
     return '<div class="cardsteps closed" data-steps="'+t.id+'"><button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▸</span> '+dn+'/'+arr.length+'</button></div>';
   }
   var h='<div class="cardsteps open" data-steps="'+t.id+'">';
-  if(open){
-    h+='<div class="cardstepslist">';
-    arr.forEach(function(st,i){
-      h+='<div class="cardstep'+(st.done?' done':'')+'">'+
-         '<button type="button" class="sc'+(st.done?' on':'')+'" data-cstep="'+t.id+'" data-cstepi="'+i+'">'+(st.done?'✓':'')+'</button>'+
-         '<span class="t">'+esc(st.title||'')+'</span></div>';
-    });
-    h+='</div>';
-    h+='<button type="button" class="cardstepadd" data-cstepadd="'+t.id+'">+ шаг</button>';
-  }
+  h+='<div class="cardstepslist">';
+  arr.forEach(function(st,i){
+    h+='<div class="cardstep'+(st.done?' done':'')+'">'+
+       '<button type="button" class="sc'+(st.done?' on':'')+'" data-cstep="'+t.id+'" data-cstepi="'+i+'">'+(st.done?'✓':'')+'</button>'+
+       '<span class="t">'+esc(st.title||'')+'</span></div>';
+  });
+  h+='</div>';
+  if(t.state!=='pause'&&t.state!=='run')h+='<button type="button" class="cardstepadd" data-cstepadd="'+t.id+'">+ шаг</button>';
   h+='</div>';
   return h;
 }

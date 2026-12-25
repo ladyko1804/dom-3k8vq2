@@ -683,13 +683,29 @@ body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
 .caladdrow{display:flex;justify-content:flex-end;margin:4px 0 8px}
 body[data-tab="cal"] .caladdrow{margin-top:auto}
+.stepsbox{margin:4px 0 10px}
+.steprow{display:flex;align-items:center;gap:8px;padding:4px 0}
+.stepchk{flex:0 0 26px;width:26px;height:26px;border-radius:7px;border:2px solid var(--acc);background:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;color:var(--acc);cursor:pointer;padding:0;position:relative}
+.stepchk.on{background:var(--acc);color:#fff}
+.stepchk:not(.on)::after{content:'✓';position:absolute;font-size:15px;color:#cfe9ea}
+.stepchk.on{background:var(--acc);color:#fff}
+.steptxt{flex:1;min-width:0;font-size:15px}
+.steptxt.done{text-decoration:line-through;color:var(--mut)}
+.stepx{flex:0 0 24px;width:24px;height:24px;background:none;border:0;color:var(--red);font-size:20px;line-height:1;cursor:pointer;padding:0}
+.stepadd{background:none;border:1.5px dashed var(--line);border-radius:9px;color:var(--acc);font-size:14px;padding:7px 12px;cursor:pointer;width:100%;margin-top:2px}
+.cardsteps{margin:6px 0 0 0;padding-left:34px}
+.cardstep{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);padding:1px 0}
+.cardstep .sc{flex:0 0 16px;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--acc)}
+.cardstep .sc.on{background:var(--acc);color:#fff}
+.cardstep.done span.t{text-decoration:line-through;opacity:.7}
+.cardstep .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v264</span></div>
+      <div class="brand">DofaMin <span class="ver">· v265</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -849,6 +865,8 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
     </div>
     <label>Комментарий</label>
     <textarea id="tNote" placeholder="необязательно"></textarea>
+    <label>Шаги дела</label>
+    <div id="tSteps" class="stepsbox"></div>
     <label>Где делать</label>
     <div id="tPlaces"></div>
     <label>Матрица Эйзенхауэра</label>
@@ -2046,6 +2064,7 @@ function cardNew(t){
     '<div class="ctitle" data-act="open">' + esc(t.title)+'</div>'+
     '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.times>1?(' · <span class="tcnt">'+(t.cnt||0)+'/'+t.times+'</span>'):'')+(t.place?(' <span class="placeic" title="'+esc(placeName(t.place))+'">'+placeIcon(t.place)+'</span>'):'')+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     chkHtml(t)+
+    stepsOnCard(t)+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
@@ -4053,7 +4072,7 @@ function openTask(id,askFact){
   editDice=!!t.dice;
   editPlace=t.place||'';
   editEis=t.eis||'';
-  renderEditPlaces();renderEditEis();
+  renderEditPlaces();renderEditEis();renderEditSteps();
   var impEl=document.getElementById('tImp');if(impEl)impEl.className='chip'+(editImp?' on':'');
   var dcEl=document.getElementById('tDice');if(dcEl)dcEl.className='chip'+(editDice?' on':'');
   renderPidChips();
@@ -4066,6 +4085,44 @@ function openTask(id,askFact){
   if(_fr)_fr.style.display=(t.checklist&&t.checklist.length)?'block':'none';
   document.getElementById('sheetT').classList.add('open');
   if(askFact)setTimeout(function(){document.getElementById('tPlan').focus();},150);
+}
+function stepsOf(t){ return (t&&t.steps&&t.steps.length)?t.steps:[]; }
+function stepsOnCard(t){
+  var arr=stepsOf(t);
+  if(!arr.length)return '';
+  var dn=arr.filter(function(x){return x.done;}).length;
+  var h='<div class="cardsteps" data-steps="'+t.id+'">';
+  if(arr.length>1||dn)h+='<div class="cardstep" style="opacity:.9"><b style="flex:1;font-size:12px">Шаги '+dn+'/'+arr.length+'</b></div>';
+  arr.forEach(function(st,i){
+    h+='<div class="cardstep'+(st.done?' done':'')+'">'+
+       '<button type="button" class="sc'+(st.done?' on':'')+'" data-cstep="'+t.id+'" data-cstepi="'+i+'">'+(st.done?'✓':'')+'</button>'+
+       '<span class="t">'+esc(st.title||'')+'</span></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function renderEditSteps(){
+  var box=document.getElementById('tSteps');if(!box)return;
+  var t=byId(editId);var arr=stepsOf(t);
+  var h='';
+  arr.forEach(function(st,i){
+    h+='<div class="steprow" data-step="'+i+'">'+
+       '<button type="button" class="stepchk'+(st.done?' on':'')+'" data-stepchk="'+i+'">'+(st.done?'✓':'')+'</button>'+
+       '<div class="steptxt'+(st.done?' done':'')+'" data-stepedit="'+i+'">'+esc(st.title||'')+'</div>'+
+       '<button type="button" class="stepx" data-stepdel="'+i+'" aria-label="Удалить шаг">✕</button>'+
+       '</div>';
+  });
+  h+='<button type="button" class="stepadd" id="stepAdd">+ шаг</button>';
+  box.innerHTML=h;
+}
+function editStepsAdd(){
+  var t=byId(editId);if(!t)return;
+  var nm='';
+  try{nm=(window.prompt('Название шага:')||'').trim();}catch(e){}
+  if(!nm)return;
+  t.steps=t.steps||[];
+  t.steps.push({title:nm,done:false});
+  save();renderEditSteps();
 }
 function renderEditPlaces(){
   var box=document.getElementById('tPlaces');if(!box)return;
@@ -5304,6 +5361,30 @@ document.addEventListener('click',function(ev){
     if(!ds.length){toast('Нет завершённых дел');return;}
     var a=ds.map(function(g){return g.key;}).sort();
     downloadDoc(repHtml(ds),'DofaMin_отчёт_'+a[0]+'_'+a[a.length-1]+'.doc');return;
+  }
+  if(target.closest&&target.closest('[data-cstep]')){
+    var _el=target.closest('[data-cstep]');
+    var _ti=_el.getAttribute('data-cstep'),_ii=+_el.getAttribute('data-cstepi');
+    var _tt=byId(_ti);
+    if(_tt&&_tt.steps&&_tt.steps[_ii]){
+      _tt.steps[_ii].done=!_tt.steps[_ii].done;
+      save();render();
+    }
+    if(ev&&ev.preventDefault)ev.preventDefault();
+    return;
+  }
+  if(target.id==='stepAdd'){editStepsAdd();return;}
+  if(target.closest&&target.closest('[data-stepchk]')){
+    var _si=+target.closest('[data-stepchk]').getAttribute('data-stepchk');
+    var _t1=byId(editId);
+    if(_t1&&_t1.steps&&_t1.steps[_si]){_t1.steps[_si].done=!_t1.steps[_si].done;save();renderEditSteps();}
+    return;
+  }
+  if(target.closest&&target.closest('[data-stepdel]')){
+    var _di=+target.closest('[data-stepdel]').getAttribute('data-stepdel');
+    var _t2=byId(editId);
+    if(_t2&&_t2.steps&&_t2.steps[_di]!==undefined){_t2.steps.splice(_di,1);save();renderEditSteps();}
+    return;
   }
   if(target.id==='hdrReload'){
     hardReload();

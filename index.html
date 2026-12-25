@@ -689,7 +689,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v262</span></div>
+      <div class="brand">DofaMin <span class="ver">· v263</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -1352,6 +1352,27 @@ function load(){
       }
     });
     o.v=18;
+    try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
+  }
+  if(o.v<32){
+    // группы по умолчанию: Отношения (Друзья, Родственники, Майя), Карьера (Обучение, Поиск работы),
+    // Здоровье (Ресурсное состояние), Порядок (Документы, Информация, Вещи)
+    try{
+      var _defG=[
+        ['s7','Друзья'],['s7','Родственники'],['s7','Майя'],
+        ['s3','Обучение'],['s3','Поиск работы'],
+        ['s5','Ресурсное состояние'],
+        ['s1','Документы'],['s1','Информация'],['s1','Вещи']
+      ];
+      o.projects=o.projects||[];
+      _defG.forEach(function(pair){
+        var sid=pair[0],nm=pair[1];
+        if(!o.projects.some(function(p){return p.sid===sid&&(p.name||'').trim().toLowerCase()===nm.toLowerCase();})){
+          o.projects.push({id:'p'+Math.random().toString(36).slice(2,8),name:nm,sid:sid,open:false,created:Date.now(),pinDay:null,top:false});
+        }
+      });
+    }catch(e){}
+    o.v=32;
     try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}
   }
   if(o.v<31){

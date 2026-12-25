@@ -689,7 +689,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v261</span></div>
+      <div class="brand">DofaMin <span class="ver">· v262</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2371,6 +2371,18 @@ function pullQueue(){
         // защита от дубля по названию в тот же день
         var dup=S.tasks.some(function(t){return t.title===it.title&&(t.created||0)>Date.now()-86400000*2;});
         if(dup){seen[it.qid]=true;return;}
+        if(it.repeat){
+          // повторяющееся дело из чата: создаём запись в регулярных, задача появится сама
+          S.repeats=S.repeats||[];
+          var rp={id:'rp'+Math.random().toString(36).slice(2,8),title:it.title,
+            pid:it.pid||null,sid:it.sid||null,plan:it.plan||0,times:it.repeat.times||1,
+            every:it.repeat.every||'day',since:todayKey(),next:it.repeat.next||todayKey(),
+            until:it.repeat.until||addDaysKey(todayKey(),365),on:true};
+          if(it.repeat.at)rp.at=it.repeat.at;
+          S.repeats.push(rp);
+          seen[it.qid]=true;n++;
+          return;
+        }
         S.tasks.push({
           id:uid(),pid:null,sid:it.sid||null,
           place:it.place||null,eis:it.eis||null,imp:!!it.imp,

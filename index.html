@@ -716,7 +716,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v270</span></div>
+      <div class="brand">DofaMin <span class="ver">· v271</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4105,13 +4105,9 @@ function stepsOf(t){ return (t&&t.steps&&t.steps.length)?t.steps:[]; }
 function stepsOnCard(t){
   var arr=stepsOf(t);
   var sm=(stepsMode&&stepsModeId===t.id);
-  if(!arr.length&&!sm)return '';
+  if(!sm)return '';
   var dn=arr.filter(function(x){return x.done;}).length;
-  var open=sm||!!(__stepsOpen['id:'+(t.id||'')]);
-  var h='<div class="cardsteps'+(open?' open':'')+'" data-steps="'+t.id+'">';
-  if(!open&&arr.length){
-    h+='<button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▸</span> '+dn+'/'+arr.length+'</button>';
-  }
+  var h='<div class="cardsteps open" data-steps="'+t.id+'">';
   if(open){
     h+='<div class="cardstepslist">';
     arr.forEach(function(st,i){
@@ -5459,7 +5455,7 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(target.id==='stepsBtn'){
-    stepsMode=!stepsMode;stepsModeId=null;
+    stepsMode=!stepsMode;stepsModeId=null;__stepsOpen={};
     if(!stepsMode){/* выключили */} 
     render();
     toast(stepsMode?'Выбери дело — добавлю шаги':'Режим шагов выкл');

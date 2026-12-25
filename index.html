@@ -718,7 +718,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v272</span></div>
+      <div class="brand">DofaMin <span class="ver">· v273</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4137,17 +4137,19 @@ function renderEditSteps(){
        '<button type="button" class="stepx" data-stepdel="'+i+'" aria-label="Удалить шаг">✕</button>'+
        '</div>';
   });
-  h+='<button type="button" class="stepadd" id="stepAdd">+ шаг</button>';
+  h+='<div class="stepinputrow"><input type="text" id="stepNewInput" class="stepinput" placeholder="Что сделать?" autocomplete="off"><button type="button" class="stepok" id="stepAdd">+</button></div>';
   box.innerHTML=h;
 }
 function editStepsAdd(){
   var t=byId(editId);if(!t)return;
-  var nm='';
-  try{nm=(window.prompt('Название шага:')||'').trim();}catch(e){}
+  var inp=document.getElementById('stepNewInput');
+  if(!inp)return;
+  var nm=(inp.value||'').trim();
   if(!nm)return;
   t.steps=t.steps||[];
   t.steps.push({title:nm,done:false});
   save();renderEditSteps();
+  try{var q=document.getElementById('stepNewInput');if(q)q.focus();}catch(e){}
 }
 function renderEditPlaces(){
   var box=document.getElementById('tPlaces');if(!box)return;
@@ -4873,6 +4875,11 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('keydown',function(ev){
   if(!ev.target||!ev.target.getAttribute)return;
+  if(ev.target.id==='stepNewInput'&&ev.key==='Enter'){
+    ev.preventDefault();editStepsAdd();
+    setTimeout(function(){var q=document.getElementById('stepNewInput');if(q)q.focus();},100);
+    return;
+  }
   var ti=ev.target.getAttribute('data-stepinput');
   if(ti&&ev.key==='Enter'){
     ev.preventDefault();
@@ -5453,9 +5460,8 @@ document.addEventListener('click',function(ev){
   if(target.closest&&target.closest('[data-cstepadd]')){
     var _sa=byId(target.closest('[data-cstepadd]').getAttribute('data-cstepadd'));
     if(_sa){
-      var _nm='';
-      try{_nm=(window.prompt('Название шага:')||'').trim();}catch(e){}
-      if(_nm){_sa.steps=_sa.steps||[];_sa.steps.push({title:_nm,done:false});__stepsOpen['id:'+(_sa.id||'')]=true;save();render();}
+      stepsModeId=_sa.id;__stepsOpen['id:'+(_sa.id||'')]=true;render();
+      setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},100);
     }
     return;
   }
@@ -5478,7 +5484,8 @@ document.addEventListener('click',function(ev){
   }
   if(target.closest&&target.closest('[data-stepsopen]')){
     var _sid2=target.closest('[data-stepsopen]').getAttribute('data-stepsopen');
-    stepsModeId=(stepsModeId===_sid2)?null:_sid2;__stepsOpen={};render();
+    stepsModeId=(stepsModeId===_sid2)?null:_sid2;stepsMode=!!stepsModeId;__stepsOpen={};render();
+    if(stepsMode)setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},100);
     return;
   }
   if(target.id==='stepAdd'){editStepsAdd();return;}

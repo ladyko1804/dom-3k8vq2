@@ -564,6 +564,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .fbtn.on{background:#9be86b;border-color:#2c6b2f;color:#1d4d20}
 .fbtn.fe{background:#eef4f4;border-color:#c7dbdd;color:#b8cfd2;pointer-events:none}
 .fbtn.freset{background:#fff;border-color:#e0a5a0}
+.fbtn.stepbtn{background:#fff}
 .fbwrap{display:flex;gap:7px;align-items:center}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
 .tcnt{font-weight:700;color:#2b6a72}
@@ -698,6 +699,9 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 .cardsteps .cschev{font-size:12px;opacity:.8}
 .cardsteps .cardstepslist{padding:0 0 4px}
 .cardsteps .cardstep{padding:3px 0}
+.stepinputrow{display:flex;gap:6px;margin-top:4px}
+.stepinput{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px}
+.stepok{flex:0 0 36px;width:36px;border:1.5px solid var(--acc);border-radius:8px;background:#fff;color:var(--acc);font-size:20px;line-height:1;cursor:pointer}
 .cardstepadd{width:100%;background:none;border:1.5px dashed var(--line);border-radius:8px;color:var(--acc);font-size:13px;padding:6px;cursor:pointer;margin-top:3px}
 .cardstep{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);padding:1px 0}
 .cardstep .sc{flex:0 0 16px;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--acc)}
@@ -710,7 +714,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v267</span></div>
+      <div class="brand">DofaMin <span class="ver">· v269</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -1103,6 +1107,7 @@ var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,r
 var inboxFilter='';
 var FS_TIME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V7"/><path d="M12 12l4.6 2.8"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6"/></svg>';
 var FS_SPHERE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 12V3.2a8.8 8.8 0 1 1-7.6 13.2z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.8"/><path d="M12 12V3.2M12 12l-7.6 4.4"/></svg>';
+var FS_STEPS='<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.2l3.2 3.2 6-6.4" stroke="#3ea01f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var FS_PLACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
 var FS_MATRIX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17"/><path d="M5.3 5.3h6.2v6.2H5.3z" fill="currentColor" stroke="none"/></svg>';
 var FS_RESET='<svg viewBox="0 0 24 24" fill="none" stroke="#e0392f" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
@@ -2054,7 +2059,6 @@ function chkHtml(t){
         '<span class="ckbox">'+(c.on?'✓':'')+'</span><span class="cklab">'+esc(c.label)+'</span></button>';
     });
     h+='</div>';
-    h+='<button type="button" class="cardstepadd" data-cstepadd="'+t.id+'">+ шаг</button>';
   }
   h+='</div>';
   return h;
@@ -2071,6 +2075,7 @@ function cardNew(t){
     '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.times>1?(' · <span class="tcnt">'+(t.cnt||0)+'/'+t.times+'</span>'):'')+(t.place?(' <span class="placeic" title="'+esc(placeName(t.place))+'">'+placeIcon(t.place)+'</span>'):'')+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     chkHtml(t)+
     stepsOnCard(t)+
+    ((stepsMode&&stepsModeId===t.id)?'<div class="stepinputrow"><input type="text" class="stepinput" data-stepinput="'+t.id+'" placeholder="Что сделать? Напиши первый шаг" autocomplete="off"><button type="button" class="stepok" data-cstepok="'+t.id+'">+</button></div>':'')+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
@@ -2233,7 +2238,7 @@ function renderToday(){
      '<button class="fbtn'+(todaySphere?' on':'')+'" data-fopen="sphere" title="Сфера" aria-label="Сфера">'+FS_SPHERE+'</button>'+
      '<button class="fbtn'+(todayPlace?' on':'')+'" data-fopen="place" title="Где" aria-label="Где">'+FS_PLACE+'</button>'+
      '<button class="fbtn'+(eisFilter?' on':'')+'" data-fopen="eis" title="Матрица" aria-label="Матрица">'+FS_MATRIX+'</button>'+
-     '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
+     '<button class="fbtn stepbtn'+(stepsMode?' on':'')+'" id="stepsBtn" title="Отметить дело — развернутся шаги" aria-label="Шаги дела">'+FS_STEPS+'</button>'+
      '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
      '<button class="fbtn freset" data-fopen="all" title="Сброс" aria-label="Сброс">'+FS_RESET+'</button></div>';
   h+=blkPanelHtml();
@@ -3643,6 +3648,7 @@ function swipeGo(dir){
 
 /* ---------- тик ---------- */
 var __stepsOpen={};
+var stepsMode=false,stepsModeId=null;
 var SV_AUD=null;
 function playSvalkaSound(){
   try{
@@ -4096,9 +4102,10 @@ function openTask(id,askFact){
 function stepsOf(t){ return (t&&t.steps&&t.steps.length)?t.steps:[]; }
 function stepsOnCard(t){
   var arr=stepsOf(t);
-  if(!arr.length)return '';
+  var sm=(stepsMode&&stepsModeId===t.id);
+  if(!arr.length&&!sm)return '';
   var dn=arr.filter(function(x){return x.done;}).length;
-  var open=!!(__stepsOpen['id:'+(t.id||'')]);
+  var open=sm||!!(__stepsOpen['id:'+(t.id||'')]);
   var h='<div class="cardsteps'+(open?' open':'')+'" data-steps="'+t.id+'">'+
         '<button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">'+(open?'▾':'▸')+'</span> Шаги '+dn+'/'+arr.length+'</button>';
   if(open){
@@ -4824,6 +4831,22 @@ document.addEventListener('touchcancel',function(){
 
 document.addEventListener('click',function(ev){
   var tb=ev.target;
+  if(stepsMode&&tb&&tb.closest){
+    var _sc2=tb.closest('.card.sub[data-id]');
+    if(_sc2&&!tb.closest('#stepsBtn')&&!tb.closest('[data-cstep]')&&!tb.closest('[data-cstepadd]')&&!tb.closest('[data-cstepok]')&&!tb.closest('[data-act="start"]')){
+      var _sid4=_sc2.getAttribute('data-id');
+      if(_sid4&&_sid4.indexOf('rp')!==0){
+        stepsModeId=_sid4;__stepsOpen['id:'+_sid4]=true;render();
+        setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},120);
+        ev.preventDefault();ev.stopPropagation();return;
+      }
+    }
+  }
+  if(tb&&tb.closest&&tb.closest('#stepsBtn')){
+    stepsMode=!stepsMode;stepsModeId=null;render();
+    toast(stepsMode?'Выбери дело — добавлю шаги':'Режим шагов выкл');
+    ev.preventDefault();ev.stopPropagation();return;
+  }
   if(tb&&tb.closest&&tb.closest('#blkBtn')){
     ev.preventDefault();ev.stopPropagation();
     blkMode=!blkMode;if(!blkMode){blkSel={};blkOpen=false;}render();
@@ -4843,6 +4866,17 @@ document.addEventListener('click',function(ev){
     if(bc&&!tb.closest('a')){ev.preventDefault();ev.stopPropagation();blkToggle(bc.getAttribute('data-id'));return;}
   }
 },true);
+document.addEventListener('keydown',function(ev){
+  if(!ev.target||!ev.target.getAttribute)return;
+  var ti=ev.target.getAttribute('data-stepinput');
+  if(ti&&ev.key==='Enter'){
+    ev.preventDefault();
+    var v=(ev.target.value||'').trim();
+    var t=byId(ti);
+    if(v&&t){t.steps=t.steps||[];t.steps.push({title:v,done:false});__stepsOpen['id:'+ti]=true;save();render();
+      setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},80);}
+  }
+});
 document.addEventListener('change',function(ev){
   var inp=ev.target;
   if(inp&&inp.getAttribute&&inp.getAttribute('data-blkmin')){
@@ -4866,6 +4900,21 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('click',function(ev){
   var target=ev.target;
+  if(stepsMode&&target&&target.closest){
+    var _sc=target.closest('.card.sub[data-id]');
+    if(_sc&&!target.closest('[data-cstep]')&&!target.closest('[data-cstepadd]')&&!target.closest('[data-cstepok]')&&!target.closest('[data-act="start"]')){
+      var _sid3=_sc.getAttribute('data-id');
+      if(_sid3&&_sid3.indexOf('rp')!==0){
+        stepsModeId=_sid3;
+        __stepsOpen['id:'+_sid3]=true;
+        render();
+        setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},120);
+        if(ev&&ev.preventDefault)ev.preventDefault();
+        if(ev)ev.stopPropagation();
+        return;
+      }
+    }
+  }
   var _ringBtn=target.closest?target.closest('[data-act="restsilence"],[data-act="restsignal"],[data-act="reststop"]'):null;
   if(alarmInt&&!(_ringBtn&&_ringBtn.getAttribute('data-act')==='restsignal'))stopRing();
   if(impMode){
@@ -5386,6 +5435,16 @@ document.addEventListener('click',function(ev){
     if(ev&&ev.preventDefault)ev.preventDefault();
     return;
   }
+  if(target.closest&&target.closest('[data-cstepok]')){
+    var _oi=target.closest('[data-cstepok]').getAttribute('data-cstepok');
+    var _inp=document.querySelector('[data-stepinput="'+_oi+'"]');
+    if(_inp){
+      var _v=(_inp.value||'').trim();
+      var _ot=byId(_oi);
+      if(_v&&_ot){_ot.steps=_ot.steps||[];_ot.steps.push({title:_v,done:false});__stepsOpen['id:'+_oi]=true;save();render();}
+    }
+    return;
+  }
   if(target.closest&&target.closest('[data-cstepadd]')){
     var _sa=byId(target.closest('[data-cstepadd]').getAttribute('data-cstepadd'));
     if(_sa){
@@ -5394,6 +5453,23 @@ document.addEventListener('click',function(ev){
       if(_nm){_sa.steps=_sa.steps||[];_sa.steps.push({title:_nm,done:false});__stepsOpen['id:'+(_sa.id||'')]=true;save();render();}
     }
     return;
+  }
+  if(target.id==='stepsBtn'){
+    stepsMode=!stepsMode;stepsModeId=null;
+    if(!stepsMode){/* выключили */} 
+    render();
+    toast(stepsMode?'Выбери дело — добавлю шаги':'Режим шагов выкл');
+    return;
+  }
+  if(stepsMode&&target.closest&&target.closest('.card.sub[data-id]')){
+    var _sm=target.closest('.card.sub[data-id]');
+    if(!target.closest('[data-cstep]')&&!target.closest('[data-stepsopen]')&&!target.closest('[data-act="start"]')){
+      stepsModeId=_sm.getAttribute('data-id');
+      __stepsOpen['id:'+stepsModeId]=true;
+      render();
+      setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},120);
+      return;
+    }
   }
   if(target.closest&&target.closest('[data-stepsopen]')){
     var _sid2=target.closest('[data-stepsopen]').getAttribute('data-stepsopen');

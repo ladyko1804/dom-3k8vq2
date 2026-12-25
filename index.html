@@ -718,7 +718,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v273</span></div>
+      <div class="brand">DofaMin <span class="ver">· v274</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2097,7 +2097,8 @@ function cardPause(t){
     '<div class="cmeta2">'+esc(sphereNameOf(t))+(t.times>1?(' · <span class="tcnt">'+(t.cnt||0)+'/'+t.times+'</span>'):'')+(t.place?(' <span class="placeic">'+placeIcon(t.place)+'</span>'):'')+' · пауза</div>'+
     '</div>'+
     '<div class="cplan"><span class="ptime2">'+fmtMinShort(e/60000)+'</span></div>'+
-    '</div>';
+    '</div>'+
+    stepsOnCard(t);
 }
 function cardRun(t){
   var e=el(t),total=t.plan*60000,rem=total-e;
@@ -2113,7 +2114,8 @@ function cardRun(t){
     '</div>'+
     '<div class="cplan"><span id="cd" class="rtime'+(t.plan>0&&rem<0?' over':'')+'">'+fmtClock(t.plan>0?Math.abs(rem):e)+'</span></div>'+
     '<div class="rbar"><i id="cdbar" style="width:'+w.toFixed(1)+'%"></i></div>'+
-    '</div>';
+    '</div>'+
+    stepsOnCard(t);
 }
 function cardDone(t){
   var d=(t.fact||0)-(t.plan||0);
@@ -3735,6 +3737,7 @@ function startTask(id){
   var p=projOf(t);
   if(p)p.open=true;
   t.state='run';t.startAt=Date.now();t.alarmed=false;
+  if(t.steps&&t.steps.length){stepsModeId=t.id;__stepsOpen={};}
   startSound();
   addLog({k:'start',id:t.id,title:t.title});
   save();

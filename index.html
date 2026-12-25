@@ -689,7 +689,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v263</span></div>
+      <div class="brand">DofaMin <span class="ver">· v264</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3601,12 +3601,14 @@ function swipeGo(dir){
     if(!e.touches||e.touches.length!==1){sw=false;return;}
     var tg=e.target;
     if(tg&&tg.closest&&tg.closest('input,textarea,select,.sheet.open,nav,#plScrub')){sw=false;return;}
+    if(tg&&tg.closest&&tg.closest('.card.sub')){sw=false;return;}
     var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();sw=true;
   },{passive:true});
   document.addEventListener('touchend',function(e){
     if(!sw)return;sw=false;
     var ch=e.changedTouches&&e.changedTouches[0];if(!ch)return;
     var dx=ch.clientX-sx,dy=ch.clientY-sy,dt=Date.now()-st;
+    if(window.__cardSwiped&&Date.now()-window.__cardSwiped<900){window.__cardSwiped=0;return;}
     if(dt>700)return;
     if(Math.abs(dx)<70)return;
     if(Math.abs(dy)>Math.abs(dx)*0.7)return;
@@ -4737,6 +4739,7 @@ document.addEventListener('touchend',function(){
   if(s.dx>70){
     var t=byId(s.id);
     if(t){
+      window.__cardSwiped=Date.now();
       t.day=tomorrowKey();t.carried=false;
       save();render();toast('⏩ На завтра, в той же папке');
     }

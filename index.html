@@ -546,7 +546,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .blktime{font-size:30px;font-weight:800;color:#3f8c94;line-height:1.1;margin:2px 0 6px}
 .blkof{font-size:13px;font-weight:600;color:var(--mut)}
 .blkbarwrap{height:8px;background:#e6eef0;border-radius:99px;overflow:hidden}
-.blkbarwrap i{display:block;height:100%;background:#3f8c94;border-radius:99px}
+.blkbarwrap i{display:block;height:100%;background:#8ed13f;border-radius:99px}
+.blkrun.pz .blkbarwrap i{background:#f0d244}
+.blkrun.pz{border-color:#e0b53a}
+.blkpp{width:46px;height:46px;flex:0 0 46px;border-radius:50%;padding:0;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
 .blkacts{display:flex;gap:7px;margin-top:9px}
 .blkacts .chip{flex:0 0 auto;font-size:12px;padding:6px 10px}
 .blkrow.dn .blkt{text-decoration:line-through;color:var(--mut)}
@@ -565,7 +568,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .blkbar2 .blklist{border:0;border-radius:0;margin:0;padding:0;background:transparent}
 .blkbar2 .blkrow{padding:6px 0;gap:8px}
 .blkx{flex:0 0 28px;width:28px;height:28px;border-radius:8px;border:1.5px solid var(--red);background:#fff;color:var(--red);font-size:15px;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
-.blkminrow .blkgo{margin-left:8px}
+.blkplay{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--ink);background:var(--acc);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.blkminrow{align-items:center}
 .blkbar2 .blkl b{font-size:15px}
 .blkminrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 .blkminrow .blkin{width:78px;flex:0 0 78px}
@@ -759,7 +763,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №33</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №34</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4394,7 +4398,11 @@ var blkMode=false, blkSel={}, blkOpen=false, blkStepSel={}, blkOrder=[];
 var blkRun=null;   // {startAt, ids:{id:true}, done:{id:true}} — идёт блок
 var blkPlanMin=0;
 function blkIsOn(){return !!(blkRun&&blkRun.startAt);}
-function blkElapsed(){return blkRun&&blkRun.startAt?(Date.now()-blkRun.startAt):0;}
+function blkElapsed(){
+  if(!blkRun)return 0;
+  var base=blkRun.accMs||0;
+  return base+(blkRun.startAt?(Date.now()-blkRun.startAt):0);
+}
 function blkLeftMin(){
   var on=blkOn();var pl=blkTotal();
   var used=Math.round(blkElapsed()/60000);
@@ -4406,7 +4414,7 @@ function blkStart(){
   var on=blkOn();var stOn=blkStepsOn();
   if(!on.length&&!stOn.length)return;
   if(blkRun&&blkRun.startAt){toast('Блок уже идёт');return;}
-  blkRun={startAt:Date.now(),ids:{},done:{}};
+  blkRun={startAt:Date.now(),accMs:0,ids:{},done:{}};
   on.forEach(function(id){blkRun.ids[id]=true;});
   stOn.forEach(function(k){blkRun.ids[k]=true;});
   blkMode=false;blkOpen=false;
@@ -4414,7 +4422,7 @@ function blkStart(){
 }
 function blkStop(){
   if(!blkRun)return;
-  blkRun.startAt=0;save();render();toast('Блок на паузе');
+  blkRun.accMs=blkElapsed();blkRun.startAt=0;save();render();toast('Блок на паузе');
 }
 function blkCloseAll(){
   if(!blkRun)return;
@@ -4526,7 +4534,7 @@ function blkPanelHtml(){
        '<div class="blktime">'+fmtClock(blkElapsed())+' <span class="blkof">из '+fmtMin(total)+'</span></div>'+
        '<div class="blkbarwrap"><i style="width:'+pc+'%"></i></div>'+
        '<div class="blkacts">'+
-         (running?'<button class="chip" id="blkPause">⏸ пауза</button>':'<button class="chip" id="blkResume">▶ продолжить</button>')+
+         (running?'<button class="chip blkpp" id="blkPause" title="Пауза" aria-label="Пауза">⏸</button>':'<button class="chip blkpp" id="blkResume" title="Продолжить" aria-label="Продолжить">▶</button>')+
          '<button class="chip" id="blkClose">закрыть блок</button>'+
        '</div></div>';
     h+='<div class="blklist">';
@@ -4554,10 +4562,10 @@ function blkPanelHtml(){
   var pick=blkPickOrder();
   if(!pick.length)return '';
   h='<div class="blkbar2" id="blkBar">'+
-    '<div class="blkminrow"><span>Время на блок</span>'+
+    '<div class="blkminrow">'+
+    '<button class="blkplay" id="blkGo" title="Начать блок" aria-label="Начать блок"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
     '<input class="blkin" type="number" inputmode="numeric" min="0" max="600" value="'+(blkPlanMin||mins)+'" id="blkPlanIn" title="минут на блок">'+
-    '<span>мин</span>'+
-    '<button class="chip blkgo" id="blkGo">▶ начать</button></div>'+
+    '<span>мин</span></div>'+
     '<div class="blklist">';
   pick.forEach(function(k){
     if(String(k).indexOf('#')>0){

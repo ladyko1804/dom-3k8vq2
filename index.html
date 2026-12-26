@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №44</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №45</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4472,7 +4472,9 @@ function blkDoneItem(id){
   if(String(id).indexOf('#')>0){
     var _pr=blkStepParts(id);var _t2=byId(_pr.id);
     if(_t2&&_t2.steps&&_t2.steps[_pr.i]){
-      _t2.steps[_pr.i].done=true;blkRun.done[id]=true;save();render();
+      _t2.steps[_pr.i].done=true;blkRun.done[id]=true;save();
+      _blkMaybeFinish();
+      render();
     }
     return;
   }
@@ -4489,9 +4491,21 @@ function blkDoneItem(id){
   var allIds=Object.keys(blkRun.ids||{});
   blkSync();save();
   var doneCnt=allIds.filter(function(k){return blkRun.done[k];}).length;
-  save();render();
-  if(doneCnt>=allIds.length){toast('🎉 Блок выполнен!');coins();}
-  else toast('✓ '+t.title+' · '+fmtMin(t.fact));
+  save();
+  if(doneCnt>=allIds.length){_blkMaybeFinish();render();toast('✓ '+t.title+' · '+fmtMin(t.fact));}
+  else{render();toast('✓ '+t.title+' · '+fmtMin(t.fact));}
+}
+function _blkMaybeFinish(){
+  if(!blkRun)return;
+  var all=Object.keys(blkRun.ids||{});
+  if(!all.length)return;
+  var ok=all.every(function(k){return blkRun.done[k];});
+  if(!ok)return;
+  var spent=Math.round(blkElapsed()/60000);
+  addLog({k:'blkend',title:'Блок выполнен',plan:blkTotal()||0,fact:spent,done:all.length,left:0});
+  blkRun=null;blkSync();save();
+  try{coins();coinSound();}catch(e){}
+  toast('🎉 Блок выполнен!');
 }
 function blkSync(){ if(!S.blk) S.blk={sel:{},stepSel:{},order:[],planMin:0};
   S.blk.sel=blkSel;S.blk.stepSel=blkStepSel;S.blk.order=blkOrder;S.blk.planMin=blkPlanMin;S.blk.run=blkRun; }
@@ -4502,7 +4516,7 @@ function blkStepParts(k){var a=String(k).split('#');return {id:a[0],i:+a[1]};}
 function blkTotal(){
   var m=0;
   var st=blkStepsOn();
-  if(st.length)return blkPlanMin||0;
+  if(st.length){ if(blkPlanMin)return blkPlanMin; var acc=0; st.forEach(function(k){var pr=blkStepParts(k);var t=byId(pr.id);if(t&&t.plan)acc+=t.plan/((t.steps&&t.steps.length)||1);}); return Math.round(acc)||0; }
   blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});
   return blkPlanMin||m;
 }

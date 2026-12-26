@@ -755,7 +755,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №29</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №30</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4534,11 +4534,11 @@ function blkPanelHtml(){
     '<span>мин</span></div><div class="blkbtnrow">';
   if(on.length||stOn.length){
     h+='<button class="chip blkgo" id="blkGo">▶ начать</button>';
-    h+='<button class="chip'+(blkOpen?' on':'')+'" id="blkOpen">'+(blkOpen?'▾':'▸')+'</button>';
+
     h+='<button class="chip" id="blkClear">очистить</button>';
   }
   h+='<button class="chip" id="blkDone">'+(blkMode?'готово':'закрыть')+'</button></div></div>';
-  if(blkOpen&&stOn.length){
+  if(stOn.length){
     h+='<div class="blklist">';
     stOn.forEach(function(k,i){
       var pr=blkStepParts(k);var t=byId(pr.id);if(!t||!t.steps||!t.steps[pr.i])return;
@@ -4550,7 +4550,7 @@ function blkPanelHtml(){
     });
     h+='</div>';
   }
-  if(blkOpen&&on.length){
+  if(on.length){
     h+='<div class="blklist">';
     on.forEach(function(id,i){
       var t=byId(id);if(!t)return;

@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №46</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №47</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4589,6 +4589,12 @@ function eisCheatHtml(){
 function blkPanelHtml(){
   var on=blkOn();
   var running=blkIsOn();
+  if(blkRun){
+    var _all=Object.keys(blkRun.ids||{});
+    if(_all.length&&_all.every(function(k){return blkRun.done[k];})){
+      blkRun=null;blkSync();save();
+    }
+  }
   if(!blkMode&&!on.length&&!blkStepsOn().length&&!blkRun)return '';
   var ids=blkRun?blkRunIds():on;
   var mins=blkRun?blkTotal():blkTotal();
@@ -4631,6 +4637,12 @@ function blkPanelHtml(){
   var stOn=blkStepsOn();
   var pick=blkPickOrder();
   if(!pick.length)return '';
+  /* если все набранные пункты уже выполнены — группа закрыта, панель не держим */
+  var allDone=pick.every(function(k){
+    if(String(k).indexOf('#')>0){var pr=blkStepParts(k);var t=byId(pr.id);return !!(t&&t.steps&&t.steps[pr.i]&&t.steps[pr.i].done);}
+    var td=byId(k);return !!(td&&td.state==='done');
+  });
+  if(allDone&&!blkMode){blkSel={};blkStepSel={};blkOrder=[];blkPlanMin=0;blkSync();save();return '';}
   h='<div class="blkbar2" id="blkBar">'+
     '<div class="blkminrow">'+
     '<button class="blkplay" id="blkGo" title="Начать блок" aria-label="Начать блок"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+

@@ -792,7 +792,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №51</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №52</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3678,17 +3678,19 @@ function kanBind(){
   main.querySelectorAll('.kcard').forEach(function(card){
     card.addEventListener('touchstart',function(ev){
       var t=ev.touches[0];sx=t.clientX;sy=t.clientY;el=card;id=card.getAttribute('data-kid');drag=false;
+      window.__kanSwiped=0;
     },{passive:true});
     card.addEventListener('touchmove',function(ev){
       if(!el)return;
       var t=ev.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag=true;el.style.transform='translateX('+Math.max(-120,Math.min(120,dx))+'px)';}
-    },{passive:true});
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag=true;if(ev.cancelable)ev.preventDefault();el.style.transform='translateX('+Math.max(-120,Math.min(120,dx))+'px)';}
+    },{passive:false});
     card.addEventListener('touchend',function(ev){
       if(!el)return;
+      if(drag)window.__kanSwiped=Date.now();
       var dx=ev.changedTouches[0].clientX-sx;
       el.style.transform='';
-      if(drag&&Math.abs(dx)>60){
+      if(drag&&Math.abs(dx)>45){
         var tx=byId(id);if(!tx)return;
         var cols=['todo','today','run','done'];
         var cur=cols.indexOf(curColOf(tx));
@@ -3712,6 +3714,7 @@ function kanBind(){
   main.querySelectorAll('.kcard').forEach(function(card){
     card.addEventListener('click',function(ev){
       if(ev.target.closest('.kmenu'))return;
+      if(window.__kanSwiped&&Date.now()-window.__kanSwiped<800)return;
       var id=card.getAttribute('data-kid');if(id)openSheet(id);
     });
   });
@@ -3861,6 +3864,7 @@ function swipeGo(dir){
     var tg=e.target;
     if(tg&&tg.closest&&tg.closest('input,textarea,select,.sheet.open,nav,#plScrub')){sw=false;return;}
     if(tg&&tg.closest&&tg.closest('.card.sub')){sw=false;return;}
+    if(tab==='kan'){sw=false;return;}
     var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();sw=true;
   },{passive:true});
   document.addEventListener('touchend',function(e){

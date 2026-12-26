@@ -788,6 +788,14 @@ body[data-tab="kan"] .kcard{touch-action:pan-y}
 .kchip i{width:8px;height:8px;border-radius:99px;display:block}
 .kchip.on{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
 
+
+.dl{font-size:11px;font-weight:650;color:var(--mut)}
+.dl.dlbad{color:#b53856}
+.dl.dlsoon{color:#b9791e}
+.dlrow{display:flex;gap:8px;align-items:center}
+.dlrow input{flex:1}
+.dlclr{flex:0 0 auto;width:46px}
+
 body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
@@ -829,7 +837,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №60</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №63</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -979,6 +987,8 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
       <div class="chips" id="tChips"></div>
       <input type="text" id="tReason" placeholder="своими словами" autocomplete="off">
     </div>
+    <label>Срок (крайний день)</label>
+    <div class="dlrow"><input type="date" id="tDeadline"><button class="btn dlclr" id="tDeadlineClear">✕</button></div>
     <label>Комментарий</label>
     <textarea id="tNote" placeholder="необязательно"></textarea>
     <label>Шаги дела</label>
@@ -1218,7 +1228,7 @@ var addSid='';
 var addDay=null;
 var calY=null,calM=null,calSel=null;
 var finId=null;
-var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',eisFilter='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='';
+var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,repEvery='week',editSid='',todayFilter='',todaySphere='',todayPlace='',eisFilter='',logDay=null,doneOpen=false,dayKeyView=null,filterOpen='',editDeadline='';
 var inboxFilter='';
 var FS_TIME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V7"/><path d="M12 12l4.6 2.8"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6"/></svg>';
 var FS_SPHERE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 12V3.2a8.8 8.8 0 1 1-7.6 13.2z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.8"/><path d="M12 12V3.2M12 12l-7.6 4.4"/></svg>';
@@ -2030,6 +2040,26 @@ function renderPermBar(){
   if(!S.permSeen){S.permSeen=true;try{save();}catch(e){}}
 }
 var wake=null;
+var dlChecked={};
+function checkDeadlines(){
+  var tk=todayKey(),base=new Date(tk.split('-')[0],tk.split('-')[1]-1,tk.split('-')[2]).getTime();
+  var due=[];
+  S.tasks.forEach(function(t){
+    if(!t.deadline||t.state==='done')return;
+    var p=t.deadline.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]).getTime();
+    var dd=Math.round((dt-base)/86400000);
+    if(dd<0||dd>3)return;
+    var key='dl-'+t.id+'-'+t.deadline;
+    if(dlChecked[key])return;
+    dlChecked[key]=1;due.push({t:t,dd:dd});
+  });
+  if(!due.length)return;
+  var parts=due.map(function(x){return x.t.title+(x.dd===0?' — сегодня':(x.dd===1?' — завтра':' — через '+x.dd+' дн'));});
+  notifyNow('dl-'+todayKey(),'Через '+(due.length===1?due[0].dd+' дн':'несколько дней')+' срок',parts.join(' · '));
+  toast('⚠ Срок: '+parts[0], 6000);
+  try{armSW('dl-'+todayKey(),'Срок подходит',parts[0],base+9*3600000);}catch(e){}
+  save();
+}
 function syncWake(){
   try{
     if(runningTask()&&!wake&&'wakeLock' in navigator){
@@ -2216,6 +2246,7 @@ function cardNew(t){
     '<div class="ctitle" data-act="open">' + esc(t.title)+(t.imp?'<span class="impstar" title="Главное сегодня" aria-label="Главное сегодня">⭐</span>':'')+'</div>'+
     '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.times>1?(' · <span class="tcnt">'+(t.cnt||0)+'/'+t.times+'</span>'):'')+(t.place?(' <span class="placeic" title="'+esc(placeName(t.place))+'">'+placeIcon(t.place)+'</span>'):'')+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
     chkHtml(t)+
+    (t.deadline?('<div class="cmeta2" data-act="open">'+dlLabel(t)+'</div>'):'')+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
     '<div class="cplan" data-act="plan">'+(t.plan?('<span class="calm">'+FS_ALARM+'</span><span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
@@ -3924,6 +3955,7 @@ function renderHist(){
   renderStats();
 }
 function render(){
+  try{checkDeadlines();}catch(e){}
   if(typeof rollRepeats==='function')rollRepeats();
   try{
     renderPermBar();
@@ -4439,6 +4471,15 @@ function renderPlanList(){
   var pv=document.getElementById('tPlanView');if(pv)pv.textContent=v?fmtPlan(v):'—';
 }
 function markPlanChips(){renderPlanList();}
+function dlLabel(t){
+  if(!t.deadline)return '';
+  var tk=todayKey(),p=t.deadline.split('-'),dt=new Date(+p[0],+p[1]-1,+p[2]);
+  var dd=Math.round((dt-new Date(tk.split('-')[0],tk.split('-')[1]-1,tk.split('-')[2]))/86400000);
+  var s=p[2]+'.'+p[1];
+  if(t.state!=='done'&&dd<0)return '<span class="dl dlbad">⚠ срок до '+s+'</span>';
+  if(t.state!=='done'&&dd<=3)return '<span class="dl dlsoon">срок '+s+(dd===0?' — сегодня':(dd===1?' — завтра':' — через '+dd+' дн'))+'</span>';
+  return '<span class="dl">срок '+s+'</span>';
+}
 function openTask(id,askFact){
   var t=byId(id);if(!t)return;
   editId=id;
@@ -4475,6 +4516,7 @@ function openTask(id,askFact){
   renderPidChips();
   dateChipsMark();
   document.getElementById('tReason').value=t.reason||'';
+  var _dl=document.getElementById('tDeadline');if(_dl)_dl.value=t.deadline||'';
   document.getElementById('tNote').value=t.note||'';
   buildReasonChips();
   syncWhy();
@@ -4571,6 +4613,7 @@ function saveTask(){
   t.sid=editSid||null;
   t.pid=(editPid&&projById(editPid))?editPid:null;
   t.day=editDay||null;
+  t.deadline=(document.getElementById('tDeadline')&&document.getElementById('tDeadline').value)||null;
   t.imp=!!editImp;
   t.dice=!!editDice;
   t.place=editPlace||null;
@@ -6038,6 +6081,7 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
+  if(target.id==='tDeadlineClear'){var _d=document.getElementById('tDeadline');if(_d)_d.value='';return;}
   if(target.id==='saveOpen'){saveOpenFile();return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
   if(target.id==='repDay'){

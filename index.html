@@ -781,6 +781,13 @@ body[data-tab="kan"] .kcard{touch-action:pan-y}
 .karrow{width:44px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--ink);padding:0}
 .karrowlab{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}
 
+
+.kchips{display:flex;gap:6px;overflow-x:auto;padding:0 4px 8px;scrollbar-width:none}
+.kchips::-webkit-scrollbar{display:none}
+.kchip{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:12px;color:var(--ink);white-space:nowrap}
+.kchip i{width:8px;height:8px;border-radius:99px;display:block}
+.kchip.on{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+
 body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
@@ -822,7 +829,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №57</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №58</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3671,7 +3678,9 @@ function kanCols(){
 function sameDayTs(ts,key){var d=new Date(ts);return dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate())===key;}
 function kanCardHtml(t){
   var sp=sphereOfTask(t);
-  return '<div class="kcard'+(t.state==='run'?' krun':'')+(t.state==='done'?' kdone':'')+'" data-kid="'+t.id+'">'+
+  if(kanSphere&&(!sp||sp.id!==kanSphere))return '';
+  var col=(sp&&SPHERE_COLORS&&SPHERE_COLORS[sp.id])||'transparent';
+  return '<div class="kcard'+(t.state==='run'?' krun':'')+(t.state==='done'?' kdone':'')+'" data-kid="'+t.id+'" style="border-left:5px solid '+col+'">'+
     '<div class="ktitle">'+esc(t.title)+(t.imp?' <span class="impstar">⭐</span>':'')+'</div>'+
     '<div class="kmeta">'+(sp?esc(sp.name):'')+(t.plan?(' · ⏰ '+t.plan+' мин'):'')+
     (t.steps&&t.steps.length?(' · шаги '+t.steps.filter(function(x){return x.done;}).length+'/'+t.steps.length):'')+'</div>'+
@@ -3696,12 +3705,15 @@ function renderKanban(){
        '</section>';
   });
   h+='</div></div>';
+  var chips='<div class="kchips">'+S.spheres.map(function(sp){
+    return '<button class="kchip'+(kanSphere===sp.id?' on':'')+'" data-ksph="'+sp.id+'"><i style="background:'+(SPHERE_COLORS&&SPHERE_COLORS[sp.id]||'#ccc')+'"></i>'+esc(sp.name)+'</button>';
+  }).join('')+'</div>';
   var arrows='<div class="karrows">'+
     '<button class="karrow" data-karrow="-1" aria-label="Назад">‹</button>'+
     '<span class="karrowlab">'+kanCurColName()+'</span>'+
     '<button class="karrow" data-karrow="1" aria-label="Вперёд">›</button>'+
     '</div>';
-  document.getElementById('main').innerHTML=arrows+h;
+  document.getElementById('main').innerHTML=chips+arrows+h;
   kanBind();
 }
 function kanSetDayState(t,to){
@@ -3758,6 +3770,9 @@ function kanBind(){
       }
       el=null;id=null;drag=false;
     });
+  });
+  main.querySelectorAll('.kchip').forEach(function(b){
+    b.addEventListener('click',function(ev){ev.stopPropagation();var id=b.getAttribute('data-ksph');kanSphere=(kanSphere===id?null:id);renderKanban();});
   });
   main.querySelectorAll('.karrow').forEach(function(b){
     b.addEventListener('click',function(ev){ev.stopPropagation();kanArrow(parseInt(b.getAttribute('data-karrow'),10));});
@@ -3839,7 +3854,7 @@ function kMenu(id){
     else if(ev.target===d)d.parentNode.removeChild(d);
   });
 }
-var kanCol=null;
+var kanCol=null,kanSphere=null;
 function kanCurColName(){var ks=['todo','today','run','done'];var n={todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'};if(!kanCol){var b=document.querySelector('.kboard');if(b){var c=document.querySelector('.kcol');kanCol=c?c.getAttribute('data-kcol'):'todo';}else kanCol='todo';}return n[kanCol]||n.todo;}
 function kanArrow(dir){
   var ks=['todo','today','run','done'];

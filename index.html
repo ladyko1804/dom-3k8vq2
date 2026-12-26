@@ -286,6 +286,8 @@ input:focus,textarea:focus{outline:2px solid #cfe1d6;border-color:#b9d3c3}
 .card.sub.done .cplan{color:#6f6a61}
 .card.sub.spcol::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;border-radius:18px 0 0 18px;background:var(--spcol,#d6ff7a);opacity:.7}
 .card.sub.spcol{padding-left:17px}
+.calm{display:inline-flex;width:15px;height:15px;vertical-align:-2px;margin-right:3px;color:#3f8c94}
+.calm svg{width:15px;height:15px;display:block}
 .card.sub.run .cplan .rtime{color:#3f8c94;font-size:20px}
 .card.sub.run .cplan .rtime.over{color:#b53856}
 .rbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.06)}
@@ -567,8 +569,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .fbtn.on{background:#9be86b;border-color:#2c6b2f;color:#1d4d20}
 .fbtn.fe{background:#eef4f4;border-color:#c7dbdd;color:#b8cfd2;pointer-events:none}
 .fbtn.freset{background:#fff;border-color:#e0a5a0}
-.fbtn.stepbtn{background:#fff}
-.fbtn.alarmbtn{background:#fff}
+.fbtn.stepbtn{background:#fff;color:#3f8c94}
+.fbtn.alarmbtn{background:#fff;color:#3f8c94}
 .fbwrap{display:flex;gap:7px;align-items:center}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
 .tcnt{font-weight:700;color:#2b6a72}
@@ -722,7 +724,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v280</span></div>
+      <div class="brand">DofaMin <span class="ver">· v281</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -904,6 +906,21 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
       <button class="btn ghost" id="tForce">Закрыть принудительно (с причиной)</button>
     </div>
     <div class="hint">Всё хранится только в этом телефоне.</div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetAlarm">
+  <div class="sheet-in">
+    <h2 id="alarmHead">Сколько времени?</h2>
+    <div class="sub-title" id="alarmSub"></div>
+    <label>Минут на дело</label>
+    <div class="chips" id="alarmChips"></div>
+    <input type="number" id="alarmMin" placeholder="30" inputmode="numeric">
+    <div class="sheet-actions">
+      <button class="btn ghost" id="alarmCancel">Отмена</button>
+      <button class="btn primary" id="alarmSet">Поставить</button>
+    </div>
+    <div class="hint">Будильник сработает в «Часах» на телефоне ещё и отдельно.</div>
   </div>
 </div>
 
@@ -2085,7 +2102,7 @@ function cardNew(t){
     chkHtml(t)+
     '</div>'+
     (isSvalka(t)?'<a class="sq sval-ic" href="'+SVALKA_URL+'" target="_blank" rel="noopener" aria-label="Открыть Свалку" title="Открыть Свалку"><img src="svalka_icon.png" alt=""></a>':'')+
-    '<div class="cplan" data-act="plan">'+(t.plan?('<span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
+    '<div class="cplan" data-act="plan">'+(t.plan?('<span class="calm">'+FS_ALARM+'</span><span class="pmt">'+t.plan+'</span><span class="pms"> мин</span>'):'')+'</div>'+
     '</div>'+
     stepsOnCard(t)+
     stepInputHtml(t);
@@ -3764,6 +3781,29 @@ function startTask(id){
     }catch(e){}
   },60);
 }
+var alarmAskId=null;
+function openAlarmTimeAsk(id){
+  var t=byId(id);if(!t)return;
+  alarmAskId=id;
+  document.getElementById('alarmHead').textContent='Сколько времени?';
+  document.getElementById('alarmSub').textContent=t.title||'';
+  document.getElementById('alarmMin').value=t.plan||'';
+  document.getElementById('alarmChips').innerHTML=[5,10,15,20,30,45,60,90].map(function(m){
+    return '<button type="button" class="chip'+(t.plan===m?' on':'')+'" data-almin="'+m+'">'+m+' мин</button>';
+  }).join('');
+  document.getElementById('sheetAlarm').classList.add('open');
+  setTimeout(function(){try{document.getElementById('alarmMin').focus();}catch(e){}},150);
+}
+function applyAlarmTime(m){
+  var t=byId(alarmAskId);if(!t)return;
+  m=Math.max(0,Math.round(Number(m)||0));
+  t.plan=m;
+  save();
+  closeAll();
+  render();
+  if(m>0){openClockTimer(t.id);}
+  else{toast('Без времени');}
+}
 function openClockTimer(id){
   var t=byId(id);if(!t)return;
   var m=Math.max(1,Math.round(t.plan||0));
@@ -4863,10 +4903,8 @@ document.addEventListener('click',function(ev){
     }
   }
   if(tb&&tb.closest&&tb.closest('#alarmBtn')){
-    var runT=runningTask();
-    if(runT&&(runT.plan||0)>0){openClockTimer(runT.id);return;}
     alarmMode=!alarmMode;render();
-    toast(alarmMode?'Тапни дело — поставлю будильник на его время':'Выбор отменён');
+    toast(alarmMode?'Тапни дело — спрошу, сколько времени':'Выбор отменён');
     ev.preventDefault();ev.stopPropagation();return;
   }
   if(alarmMode&&tb&&tb.closest){
@@ -4874,7 +4912,8 @@ document.addEventListener('click',function(ev){
     if(_am){
       var _aid=_am.getAttribute('data-id');
       if(_aid&&_aid.indexOf('rp')!==0){
-        alarmMode=false;render();openClockTimer(_aid);
+        alarmMode=false;render();
+        openAlarmTimeAsk(_aid);
         ev.preventDefault();ev.stopPropagation();return;
       }
     }
@@ -5529,6 +5568,13 @@ document.addEventListener('click',function(ev){
     var _di=+target.closest('[data-stepdel]').getAttribute('data-stepdel');
     var _t2=byId(editId);
     if(_t2&&_t2.steps&&_t2.steps[_di]!==undefined){_t2.steps.splice(_di,1);save();renderEditSteps();}
+    return;
+  }
+  if(target.id==='alarmCancel'){closeAll();return;}
+  if(target.id==='alarmSet'){applyAlarmTime(document.getElementById('alarmMin').value);return;}
+  if(target.closest&&target.closest('[data-almin]')){
+    var _am2=+target.closest('[data-almin]').getAttribute('data-almin');
+    document.getElementById('alarmMin').value=_am2;
     return;
   }
   if(target.id==='hdrReload'){

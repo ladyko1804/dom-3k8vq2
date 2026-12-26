@@ -481,6 +481,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .eishd{margin:0 0 8px}
 .chip.eisbtn{display:inline-flex;align-items:center;gap:6px}
 .chip.eisbtn svg{flex:0 0 18px}
+.eisclear{background:#fff;border-color:var(--line);color:var(--muted);font-weight:700;font-size:13px;height:34px;padding:0 12px;border-radius:10px}
+.eisreset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#fff;color:var(--red);font-size:15px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:3}
+.eisreset:after{content:'';position:absolute;inset:-5px;border-radius:50%;background:transparent}
+.eisgrid{position:relative}
 .eiswrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 10px}
 .eisgrid{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:30px 1fr 1fr;gap:3px;min-width:300px;height:200px}
 .eisrow{grid-column:1}
@@ -725,7 +729,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №15</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №16</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4422,6 +4426,7 @@ function eisGridHtml(cur,attr){
     '<div class="eisrow er2">НЕ ВАЖНО</div>'+
     '<button type="button" class="eiscell c3'+(cur==='q3'?' on':'')+'" '+attr+'="q3" title="Срочно, но не важно"><span>ПОМЕХИ</span><b>ДЕЛЕГИРУЙ</b></button>'+
     '<button type="button" class="eiscell c4'+(cur==='q4'?' on':'')+'" '+attr+'="q4" title="Не важно и не срочно"><span>&nbsp;</span><b>ИСКЛЮЧАЙ</b></button>'+
+    '<button type="button" class="eisreset" data-eisreset="1" title="Сбросить выбор" aria-label="Сбросить выбор">✕</button>'+
   '</div></div>';
   return h;
 }
@@ -5700,6 +5705,13 @@ document.addEventListener('click',function(ev){
     if(_av===addEvery&&!addRepOpen){addRepOpen=true;renderAddRep();return;}
     addEvery=_av;addRepOpen=false;renderAddRep();return;}
   if(target.id==='aImp'){addImp=!addImp;target.className='chip'+(addImp?' on':'');return;}
+  if(target.closest&&target.closest('[data-eisreset]')){
+    var _rst=target.closest('[data-eisreset]');
+    var _box=_rst.closest('#tEis');
+    if(_box){editEis='';renderEditEis();}
+    else{var _b2=_rst.closest('#aEis');if(_b2){addEis='';renderAddEis();}}
+    return;
+  }
   var aeis=target.closest?target.closest('[data-aeis]'):null;
   if(aeis){var qv=aeis.getAttribute('data-aeis');addEis=(addEis===qv?'':qv);renderAddEis();return;}
   var teis=target.closest?target.closest('[data-teis]'):null;

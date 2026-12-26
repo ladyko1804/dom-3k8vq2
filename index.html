@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №45</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №46</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4472,7 +4472,9 @@ function blkDoneItem(id){
   if(String(id).indexOf('#')>0){
     var _pr=blkStepParts(id);var _t2=byId(_pr.id);
     if(_t2&&_t2.steps&&_t2.steps[_pr.i]){
-      _t2.steps[_pr.i].done=true;blkRun.done[id]=true;save();
+      _t2.steps[_pr.i].done=true;blkRun.done[id]=true;
+      _syncDoneFromSteps(_t2);
+      blkSync();save();
       _blkMaybeFinish();
       render();
     }
@@ -4494,6 +4496,18 @@ function blkDoneItem(id){
   save();
   if(doneCnt>=allIds.length){_blkMaybeFinish();render();toast('✓ '+t.title+' · '+fmtMin(t.fact));}
   else{render();toast('✓ '+t.title+' · '+fmtMin(t.fact));}
+}
+function _syncDoneFromSteps(t){
+  if(!t||!t.steps||!t.steps.length)return;
+  var all=t.steps.every(function(x){return x.done;});
+  if(all&&t.state!=='done'){
+    t.state='done';
+    if(!t.fact)t.fact=Math.max(1,Math.round(t.plan||1));
+    t.accMs=(t.fact||1)*60000;t.doneAt=Date.now();t.day=todayKey();t.startAt=null;t.alarmed=false;
+    addLog({k:'done',id:t.id,title:t.title,plan:t.plan||0,fact:t.fact,blk:true});
+    try{disarmSW('task-'+t.id);}catch(e){}
+  }
+  if(!all&&t.state==='done'){t.state='new';t.fact=null;t.doneAt=null;t.accMs=0;}
 }
 function _blkMaybeFinish(){
   if(!blkRun)return;
@@ -5119,7 +5133,14 @@ document.addEventListener('click',function(ev){
     ev.preventDefault();ev.stopPropagation();
     var _k=tb.closest('[data-blkstepdone]').getAttribute('data-blkstepdone');
     var _p=blkStepParts(_k);var _t=byId(_p.id);
-    if(_t&&_t.steps&&_t.steps[_p.i]){_t.steps[_p.i].done=!_t.steps[_p.i].done;save();render();}
+    if(_t&&_t.steps&&_t.steps[_p.i]){
+      var _nv=!_t.steps[_p.i].done;
+      _t.steps[_p.i].done=_nv;
+      if(blkRun&&blkRun.ids&&blkRun.ids[_k])blkRun.done[_k]=_nv;
+      _syncDoneFromSteps(_t);
+      blkSync();save();render();
+      if(_nv)_blkMaybeFinish();
+    }
     return;
   }
   if(tb&&tb.closest&&tb.closest('[data-blkdone]')){ev.preventDefault();ev.stopPropagation();blkDoneItem(tb.closest('[data-blkdone]').getAttribute('data-blkdone'));return;}

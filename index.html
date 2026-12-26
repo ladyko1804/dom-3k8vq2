@@ -751,6 +751,13 @@ body[data-tab="cal"] main{display:flex;flex-direction:column;min-height:calc(100
 #kmenu .kmrow{height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px;text-align:left;padding:0 14px;color:var(--ink)}
 #kmenu .kmrow.on{background:var(--acc-soft);border-color:var(--acc);font-weight:700}
 
+
+body[data-tab="kan"] main{display:block;min-height:auto;padding-bottom:80px}
+body[data-tab="kan"] .kboard{width:100%;overflow-x:auto;touch-action:pan-x pan-y}
+body[data-tab="kan"] .kcols{width:max-content;display:flex;gap:10px;padding:0 12px 10px;align-items:flex-start}
+body[data-tab="kan"] .kcol{flex:0 0 calc(100vw - 44px);max-width:340px}
+body[data-tab="kan"] .kcard{touch-action:pan-y}
+
 body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
@@ -792,7 +799,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №53</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №54</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3648,6 +3655,11 @@ function kanCardHtml(t){
     '<button class="kmenu" data-kmenu="'+t.id+'" aria-label="Статус">⋯</button>'+
     '</div>';
 }
+function kanScrollTo(k){
+  var b=document.querySelector('.kboard');var c=document.querySelector('.kcol[data-kcol="'+k+'"]');
+  if(!b||!c)return;
+  b.scrollTo({left:c.offsetLeft-12,behavior:'smooth'});
+}
 function renderKanban(){
   var cols=kanCols();
   var h='<div class="kboard"><div class="kcols">';
@@ -3696,7 +3708,7 @@ function kanBind(){
         var cur=cols.indexOf(curColOf(tx));
         var nx=Math.min(3,Math.max(0,cur+(dx>0?1:-1)));
         try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}
-        kanSetDayState(tx,cols[nx]);
+        kanSetDayState(tx,cols[nx]);kanScrollTo(cols[nx]);
       }
       el=null;id=null;drag=false;
     });

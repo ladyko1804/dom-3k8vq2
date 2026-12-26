@@ -722,7 +722,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №12</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №13</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4850,12 +4850,12 @@ document.addEventListener('touchmove',function(ev){
   var dx=pt.clientX-swp.x,dy=pt.clientY-swp.y;
   if(!swp.lock){
     if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>12){swp=null;return;}
-    if(dx>14){swp.lock=true;swp.el.classList.add('swiping');}
+    if(Math.abs(dx)>14){swp.lock=true;swp.dir=(dx<0?'left':'right');swp.el.classList.add('swiping');}
     else return;
   }
-  if(dx<0)dx=0;
   swp.dx=dx;
-  swp.el.style.transform='translateX('+Math.min(dx,150)+'px)';
+  var _lim=Math.max(-150,Math.min(dx,150));
+  swp.el.style.transform='translateX('+_lim+'px)';
   if(ev.cancelable)ev.preventDefault();
 },{passive:false});
 document.addEventListener('touchend',function(){
@@ -4868,6 +4868,13 @@ document.addEventListener('touchend',function(){
       window.__cardSwiped=Date.now();
       t.day=tomorrowKey();t.carried=false;
       save();render();toast('⏩ На завтра, в той же папке');
+    }
+  }else if(s.dx<-70){
+    var t2=byId(s.id);
+    if(t2){
+      window.__cardSwiped=Date.now();
+      t2.day=null;t2.carried=false;t2.state=(t2.state==='run'?'new':t2.state);
+      save();render();toast('⬅ В Инбокс');
     }
   }else{
     s.el.style.transform='';

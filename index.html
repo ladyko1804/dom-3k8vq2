@@ -707,6 +707,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wsubs{display:flex;flex-wrap:wrap;align-items:center}
 .wsubs .grpadd{margin-left:auto}
 body[data-tab="cal"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
+body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
 .caladdrow{display:flex;justify-content:flex-end;margin:4px 0 8px}
@@ -747,7 +748,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №24</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №25</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2527,7 +2528,6 @@ function renderInbox(){
      '<button id="inAdd" title="Дело">+</button>'+
      '<button id="inSearch" title="Поиск" aria-label="Поиск" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
      '<button id="inVoice" title="Говорить голосом" aria-label="Говорить голосом" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2"/><path d="M8 8v8"/><path d="M12 5v14"/><path d="M16 8v8"/><path d="M20 11v2"/></svg></button></div>';
-  h+='<div style="margin:-2px 0 8px"><button class="chip" id="repBtn">🔁 Регулярные дела</button></div>';
   var deals=inbox.filter(function(t){return t.kind!=='idea';});
   var ideas=inbox.filter(function(t){return t.kind==='idea';});
   if(!inbox.length&&!laterAll.length){
@@ -2562,6 +2562,7 @@ function renderInbox(){
         '</div>';
     });
   }
+  h+='<div style="margin-top:auto;padding:18px 0 8px"><button class="chip" id="repBtn">🔁 Регулярные дела</button></div>';
   document.getElementById('main').innerHTML=h;
   renderStats();
 }

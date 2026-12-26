@@ -676,9 +676,10 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .plename{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .plpct{flex:0 0 auto;font-weight:800;color:#2b6a72}
 .wrad.addsgn{border:1.5px dashed #3f8c94;color:#1c5b62;font-weight:800}
-.wrads.grprow{flex-direction:row;align-items:center;gap:8px}
-.grprow .wrad{flex:0 1 auto;max-width:calc(100% - 56px)}
-.grprow .grpadd{margin-left:auto;flex:0 0 44px}
+.wrads.grprow{flex-direction:column;gap:0}
+.grprow .wrad{flex:0 1 auto}
+.grprow .grpadd{position:absolute;right:0;top:2px;margin-left:0;flex:0 0 40px;width:40px;height:40px}
+.grprow{position:relative}
 .grpadd{width:44px;height:44px;flex:0 0 44px;border-radius:13px;border:1.5px solid #2b6a72;background:#3f8c94;color:#fff;font-size:26px;font-weight:800;line-height:1;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:6px}
 .wsubs{display:flex;flex-wrap:wrap;align-items:center}
 .wsubs .grpadd{margin-left:auto}
@@ -721,7 +722,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №4</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №5</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>

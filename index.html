@@ -712,6 +712,8 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 .stepx{flex:0 0 24px;width:24px;height:24px;background:none;border:0;color:var(--red);font-size:20px;line-height:1;cursor:pointer;padding:0}
 .stepadd{background:none;border:1.5px dashed var(--line);border-radius:9px;color:var(--acc);font-size:14px;padding:7px 12px;cursor:pointer;width:100%;margin-top:2px}
 .cardsteps{margin:0;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:2px 10px 6px}
+.cardsteps.closed{background:linear-gradient(to right,#cdf07a 0,var(--p,0%) ,#fff var(--p,0%),#fff 100%);position:relative}
+.cardsteps.closed .cardstepshead{position:relative;z-index:1}
 .cardsteps.closed{padding:0 10px}
 .cardsteps.closed .cardstepshead{padding:5px 2px;font-size:12px;color:var(--mut);font-weight:600;background:none;border:0;width:100%;text-align:left;cursor:pointer}
 .stepsinputwrap{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:2px 10px 8px}
@@ -735,7 +737,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №21</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №22</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4177,7 +4179,8 @@ function stepsOnCard(t){
   if(!arr.length&&!(stepsMode&&openId))return '';
   var dn=arr.filter(function(x){return x.done;}).length;
   if(!openId){
-    return '<div class="cardsteps closed" data-steps="'+t.id+'"><button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▸</span> '+dn+'/'+arr.length+'</button></div>';
+    var pc=Math.round(dn/arr.length*100);
+    return '<div class="cardsteps closed" data-steps="'+t.id+'" style="--p:'+pc+'%"><button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▸</span> '+dn+'/'+arr.length+'</button></div>';
   }
   var h='<div class="cardsteps open" data-steps="'+t.id+'">';
   h+='<button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▾</span> '+dn+'/'+arr.length+'</button>';

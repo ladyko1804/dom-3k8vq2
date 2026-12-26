@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №40</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №41</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4435,7 +4435,16 @@ function blkStop(){
 }
 function blkCloseAll(){
   if(!blkRun)return;
-  blkRun=null;blkSync();save();render();
+  var ids=Object.keys(blkRun.ids||{});
+  var done=ids.filter(function(k){return blkRun.done[k];}).length;
+  var left=ids.length-done;
+  var spent=Math.round(blkElapsed()/60000);
+  addLog({k:'blkend',title:'Блок',plan:blkTotal()||0,fact:spent,done:done,left:left});
+  blkRun=null;
+  /* набранное в блоке остаётся — его можно продолжить; отмечать нечего */
+  blkSync();save();render();
+  if(left>0)toast('Блок завершён: '+done+' из '+ids.length+' сделано, '+left+' осталось');
+  else toast('🎉 Блок выполнен!');
 }
 function blkDoneItem(id){
   if(!blkRun||!blkRun.ids[id])return;

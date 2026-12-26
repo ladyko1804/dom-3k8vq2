@@ -729,7 +729,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №18</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №19</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4167,7 +4167,7 @@ function openTask(id,askFact){
 function stepsOf(t){ return (t&&t.steps&&t.steps.length)?t.steps:[]; }
 function stepsOnCard(t){
   var arr=stepsOf(t);
-  var openId=(stepsMode&&stepsModeId===t.id)||!!__stepsOpen['id:'+t.id];
+  var openId=!!__stepsOpen['id:'+t.id]||(stepsMode&&(stepsModeId===t.id||stepsModeId===null));
   if(!arr.length&&!(stepsMode&&openId))return '';
   var dn=arr.filter(function(x){return x.done;}).length;
   if(!openId){
@@ -4996,21 +4996,6 @@ document.addEventListener('click',function(ev){
 },true);
 document.addEventListener('click',function(ev){
   var target=ev.target;
-  if(stepsMode&&target&&target.closest){
-    var _sc=target.closest('.card.sub[data-id]');
-    if(_sc&&!target.closest('[data-cstep]')&&!target.closest('[data-cstepadd]')&&!target.closest('[data-cstepok]')&&!target.closest('[data-act="start"]')){
-      var _sid3=_sc.getAttribute('data-id');
-      if(_sid3&&_sid3.indexOf('rp')!==0){
-        stepsModeId=_sid3;
-        __stepsOpen['id:'+_sid3]=true;
-        render();
-        setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},120);
-        if(ev&&ev.preventDefault)ev.preventDefault();
-        if(ev)ev.stopPropagation();
-        return;
-      }
-    }
-  }
   var _ringBtn=target.closest?target.closest('[data-act="restsilence"],[data-act="restsignal"],[data-act="reststop"]'):null;
   if(alarmInt&&!(_ringBtn&&_ringBtn.getAttribute('data-act')==='restsignal'))stopRing();
   if(impMode){
@@ -5551,20 +5536,16 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='stepsBtn'){
     stepsMode=!stepsMode;stepsModeId=null;__stepsOpen={};
-    if(!stepsMode){/* выключили */} 
-    render();
-    toast(stepsMode?'Выбери дело — добавлю шаги':'Режим шагов выкл');
-    return;
-  }
-  if(stepsMode&&target.closest&&target.closest('.card.sub[data-id]')){
-    var _sm=target.closest('.card.sub[data-id]');
-    if(!target.closest('[data-cstep]')&&!target.closest('[data-stepsopen]')&&!target.closest('[data-act="start"]')){
-      stepsModeId=_sm.getAttribute('data-id');
-      __stepsOpen['id:'+stepsModeId]=true;
+    if(stepsMode){
+      /* раскрыть списки шагов у всех дел */
+      (todayTasks()||[]).forEach(function(t){ if(t.steps&&t.steps.length) __stepsOpen['id:'+t.id]=true; });
       render();
-      setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},120);
+      toast('Шаги всех дел раскрыты — отмечай');
       return;
     }
+    render();
+    toast('Режим шагов выкл');
+    return;
   }
   if(target.closest&&target.closest('[data-stepsopen]')){
     var _sid2=target.closest('[data-stepsopen]').getAttribute('data-stepsopen');

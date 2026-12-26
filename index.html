@@ -549,7 +549,13 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .blkbarwrap i{display:block;height:100%;background:#8ed13f;border-radius:99px}
 .blkrun.pz .blkbarwrap i{background:#f0d244}
 .blkrun.pz{border-color:#e0b53a}
-.blkpp{width:46px;height:46px;flex:0 0 46px;border-radius:50%;padding:0;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.blkrun2{display:flex;flex-direction:column;gap:8px}
+.blkr2top{display:flex;align-items:center;gap:10px}
+.blkrd{width:46px;height:46px;flex:0 0 46px;border-radius:14px;border:1.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.blkrun .blkrd{background:var(--ink);color:var(--acc)}
+.blkrun.pz .blkrd{background:#e0a33a;color:#fff}
+.blkrun .blktime{margin:0}
+.blkacts{display:flex;gap:6px}
 .blkacts{display:flex;gap:7px;margin-top:9px}
 .blkacts .chip{flex:0 0 auto;font-size:12px;padding:6px 10px}
 .blkrow.dn .blkt{text-decoration:line-through;color:var(--mut)}
@@ -763,7 +769,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №35</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №36</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4529,12 +4535,15 @@ function blkPanelHtml(){
     var total=blkTotal()||1;
     var pc=Math.max(0,Math.min(100,(1-left/total)*100));
     var doneIds=blkRunDone();
-    h+='<div class="blkrun'+(running?'':' pz')+'" id="blkRun">'+
-       '<div class="blkrt">'+(running?'🧩 Идёт блок':'🧩 Блок на паузе')+'</div>'+
-       '<div class="blktime">'+fmtClock(blkElapsed())+' <span class="blkof">из '+fmtMin(total)+'</span></div>'+
+    h+='<div class="blkrun blkrun2'+(running?'':' pz')+'" id="blkRun">'+
+       '<div class="blkr2top">'+
+         (running
+           ? '<button class="rd blkrd" id="blkPause" aria-label="Пауза" title="Пауза"><span style="font-size:14px;line-height:1;letter-spacing:-1px">❚❚</span></button>'
+           : '<button class="rd blkrd" id="blkResume" aria-label="Продолжить" title="Продолжить"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>')+
+         '<div class="blktime">'+fmtClock(blkElapsed())+' <span class="blkof">из '+fmtMin(total)+'</span></div>'+
+       '</div>'+
        '<div class="blkbarwrap"><i style="width:'+pc+'%"></i></div>'+
        '<div class="blkacts">'+
-         (running?'<button class="chip blkpp" id="blkPause" title="Пауза" aria-label="Пауза">⏸</button>':'<button class="chip blkpp" id="blkResume" title="Продолжить" aria-label="Продолжить">▶</button>')+
          '<button class="chip" id="blkClose">закрыть блок</button>'+
        '</div></div>';
     h+='<div class="blklist">';

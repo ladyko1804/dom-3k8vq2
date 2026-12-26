@@ -829,7 +829,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №58</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №59</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3911,6 +3911,7 @@ function renderHist(){
     '<button class="btn" id="copyDay">Скопировать итоги дня</button>'+
     '<button class="btn" id="repDay">📄 Отчёт за сегодня (.docx)</button>'+
     '<button class="btn" id="repPeriod">📊 Отчёт за период (.docx)</button>'+
+    '<button class="btn" id="saveOpen">Сохранить всё несделанное (файл)</button>'+
     '<button class="btn" id="copyAll">Копия данных</button>'+
     '<button class="btn" id="saveFile">Скачать копию (файл)</button>'+
     '<button class="btn" id="pasteAll">Вставить: копию или список</button>'+
@@ -5156,6 +5157,21 @@ function downloadDoc(html,name){
   }catch(e){toast('Не удалось сохранить отчёт');}
 }
 
+function saveOpenFile(){
+  var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
+  var name='DofaMin_несделанное_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
+  var open=S.tasks.filter(function(t){return t.state!=='done';});
+  var data={kind:'dofamin-open-tasks',exported:d.toISOString(),extra:open.filter(function(t){return t.day&&t.day!==todayKey();}).length,tasks:open};
+  var txt=JSON.stringify(data,null,1);
+  try{
+    var b=new Blob([txt],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+    toast('Сохранено: '+open.length+' несделанных дел в «Загрузки»');
+  }catch(e){toast('Не удалось сохранить файл');}
+}
 function saveBackupFile(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n;};
   var name='DofaMin_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'.json';
@@ -5998,6 +6014,7 @@ document.addEventListener('click',function(ev){
   }
   if(target.id==='copyDay'){copyText(dayText(),'Итоги дня скопированы');return;}
   if(target.id==='copyAll'){copyText(JSON.stringify(S),'Копия данных скопирована');return;}
+  if(target.id==='saveOpen'){saveOpenFile();return;}
   if(target.id==='saveFile'){saveBackupFile();return;}
   if(target.id==='repDay'){
     var g1=dayGroups().filter(function(g){return g.key===todayKey();});

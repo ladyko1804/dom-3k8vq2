@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №39</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №40</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -1151,7 +1151,7 @@ window.addEventListener('unhandledrejection',function(e){showErr((e.reason&&e.re
 
 var KEY='dom_v1';
 var S=load();
-var tab='inbox';
+var tab=(function(){try{var t=localStorage.getItem('dom_tab');return (t==='today'||t==='cal'||t==='hist'||t==='inbox')?t:'inbox';}catch(e){return 'inbox';}})();
 var whenId=null;
 var editId=null;
 var projEditId=null,projMode='new';
@@ -3658,6 +3658,7 @@ function render(){
   try{
     renderPermBar();
     try{document.body.setAttribute('data-tab',tab);}catch(e){}
+    try{localStorage.setItem('dom_tab',tab);}catch(e){}
     if(dayKeyView){renderDayScreen(dayKeyView);}
     else if(tab==='today')renderToday();
     else if(tab==='inbox')renderInbox();

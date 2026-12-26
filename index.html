@@ -769,7 +769,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №36</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №37</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4424,7 +4424,7 @@ function blkStart(){
   on.forEach(function(id){blkRun.ids[id]=true;});
   stOn.forEach(function(k){blkRun.ids[k]=true;});
   blkMode=false;blkOpen=false;
-  save();render();toast('Блок пошёл: '+fmtMin(blkTotal()));
+  blkSync();save();render();toast('Блок пошёл: '+fmtMin(blkTotal()));
 }
 function blkStop(){
   if(!blkRun)return;
@@ -4460,6 +4460,9 @@ function blkDoneItem(id){
   if(doneCnt>=allIds.length){toast('🎉 Блок выполнен!');coins();}
   else toast('✓ '+t.title+' · '+fmtMin(t.fact));
 }
+function blkSync(){ if(!S.blk) S.blk={sel:{},stepSel:{},order:[],planMin:0};
+  S.blk.sel=blkSel;S.blk.stepSel=blkStepSel;S.blk.order=blkOrder;S.blk.planMin=blkPlanMin; }
+function blkLoad(){ if(S.blk){blkSel=S.blk.sel||{};blkStepSel=S.blk.stepSel||{};blkOrder=S.blk.order||[];blkPlanMin=S.blk.planMin||0;} }
 function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];});}
 function blkStepsOn(){return Object.keys(blkStepSel||{}).filter(function(k){return blkStepSel[k];});}
 function blkStepParts(k){var a=String(k).split('#');return {id:a[0],i:+a[1]};}
@@ -4473,13 +4476,13 @@ function blkTotal(){
 function blkToggle(id){
   if(!blkSel[id]){blkSel[id]=true;if(!blkOrder)blkOrder=[];if(blkOrder.indexOf(id)<0)blkOrder.push(id);}
   else{delete blkSel[id];if(blkOrder)blkOrder=blkOrder.filter(function(x){return x!==id;});}
-  render();
+  blkSync();save();render();
 }
 function blkToggleStep(id,i){
   var k=id+'#'+i;
   if(!blkStepSel[k]){blkStepSel[k]=true;if(!blkOrder)blkOrder=[];if(blkOrder.indexOf(k)<0)blkOrder.push(k);}
   else{delete blkStepSel[k];if(blkOrder)blkOrder=blkOrder.filter(function(x){return x!==k;});}
-  render();
+  blkSync();save();render();
 }
 function blkPickOrder(){
   var out=[];
@@ -4491,7 +4494,6 @@ function blkPickOrder(){
   blkStepsOn().forEach(function(k){if(out.indexOf(k)<0)out.push(k);});
   return out;
 }
-function blkToggleStep(id,i){var k=id+'#'+i;blkStepSel[k]=!blkStepSel[k];render();}
 function blkStepKeys(){return Object.keys(blkStepSel||{}).filter(function(k){return blkStepSel[k];});}
 function blkClear(){blkSel={};blkOpen=true;render();}
 var eisOpen=false;
@@ -5075,7 +5077,7 @@ document.addEventListener('click',function(ev){
     return;
   }
   if(tb&&tb.closest&&tb.closest('[data-blkdone]')){ev.preventDefault();ev.stopPropagation();blkDoneItem(tb.closest('[data-blkdone]').getAttribute('data-blkdone'));return;}
-  if(tb&&tb.closest&&tb.closest('#blkClear')){ev.preventDefault();ev.stopPropagation();blkSel={};blkStepSel={};blkOrder=[];blkPlanMin=0;blkOpen=false;render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkClear')){ev.preventDefault();ev.stopPropagation();blkSel={};blkStepSel={};blkOrder=[];blkPlanMin=0;blkOpen=false;blkSync();save();render();return;}
   if(tb&&tb.closest&&tb.closest('#blkOpen')){ev.preventDefault();ev.stopPropagation();blkOpen=!blkOpen;render();return;}
   if(blkMode&&tb&&tb.closest){
     var stepEl=tb.closest('[data-blkstep]');
@@ -5119,7 +5121,7 @@ document.addEventListener('keydown',function(ev){
 document.addEventListener('change',function(ev){
   var inp=ev.target;
   if(inp&&inp.id==='blkPlanIn'){
-    blkPlanMin=Math.max(0,parseInt(inp.value,10)||0);save();render();return;
+    blkPlanMin=Math.max(0,parseInt(inp.value,10)||0);blkSync();save();render();return;
   }
   if(inp&&inp.getAttribute&&inp.getAttribute('data-blkmin')){
     var t=byId(inp.getAttribute('data-blkmin'));
@@ -6020,6 +6022,7 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(function(){});
   });
 }
+try{blkLoad();}catch(e){}
 render();
 setTimeout(function(){try{pullQueue();}catch(e){}},700);
 setTimeout(function(){try{pullQueue();}catch(e){}},2500);

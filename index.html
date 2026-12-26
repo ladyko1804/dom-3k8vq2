@@ -729,7 +729,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №16</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №17</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2123,6 +2123,7 @@ function cardNew(t){
 }
 function stepInputHtml(t){
   if(!(stepsMode&&stepsModeId===t.id))return '';
+  /* поле ввода — только по кнопке режима шагов */
   return '<div class="stepsinputwrap"><div class="stepinputrow"><input type="text" class="stepinput" data-stepinput="'+t.id+'" placeholder="Что сделать?" autocomplete="off"><button type="button" class="stepok" data-cstepok="'+t.id+'">+</button></div></div>';
 }
 function cardPause(t){
@@ -4173,13 +4174,14 @@ function openTask(id,askFact){
 function stepsOf(t){ return (t&&t.steps&&t.steps.length)?t.steps:[]; }
 function stepsOnCard(t){
   var arr=stepsOf(t);
-  var openId=(stepsModeId===t.id);
+  var openId=(stepsMode&&stepsModeId===t.id)||!!__stepsOpen['id:'+t.id];
   if(!arr.length&&!(stepsMode&&openId))return '';
   var dn=arr.filter(function(x){return x.done;}).length;
   if(!openId){
     return '<div class="cardsteps closed" data-steps="'+t.id+'"><button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▸</span> '+dn+'/'+arr.length+'</button></div>';
   }
   var h='<div class="cardsteps open" data-steps="'+t.id+'">';
+  h+='<button type="button" class="cardstepshead" data-stepsopen="'+t.id+'"><span class="cschev">▾</span> '+dn+'/'+arr.length+'</button>';
   h+='<div class="cardstepslist">';
   arr.forEach(function(st,i){
     h+='<div class="cardstep'+(st.done?' done':'')+'">'+
@@ -5573,8 +5575,9 @@ document.addEventListener('click',function(ev){
   }
   if(target.closest&&target.closest('[data-stepsopen]')){
     var _sid2=target.closest('[data-stepsopen]').getAttribute('data-stepsopen');
-    stepsModeId=(stepsModeId===_sid2)?null:_sid2;stepsMode=!!stepsModeId;__stepsOpen={};render();
-    if(stepsMode)setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},100);
+    if(stepsMode){stepsMode=false;stepsModeId=null;__stepsOpen={};render();return;}
+    __stepsOpen['id:'+_sid2]=!__stepsOpen['id:'+_sid2];
+    render();
     return;
   }
   if(target.id==='stepAdd'){editStepsAdd();return;}

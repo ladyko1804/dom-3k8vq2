@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №38</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №39</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4430,11 +4430,11 @@ function blkStart(){
 }
 function blkStop(){
   if(!blkRun)return;
-  blkRun.accMs=blkElapsed();blkRun.startAt=0;save();render();toast('Блок на паузе');
+  blkRun.accMs=blkElapsed();blkRun.startAt=0;blkSync();save();render();toast('Блок на паузе');
 }
 function blkCloseAll(){
   if(!blkRun)return;
-  blkRun=null;render();
+  blkRun=null;blkSync();save();render();
 }
 function blkDoneItem(id){
   if(!blkRun||!blkRun.ids[id])return;
@@ -4457,14 +4457,15 @@ function blkDoneItem(id){
   coinSound();
   // если всё в блоке отмечено — блок завершён
   var allIds=Object.keys(blkRun.ids||{});
+  blkSync();save();
   var doneCnt=allIds.filter(function(k){return blkRun.done[k];}).length;
   save();render();
   if(doneCnt>=allIds.length){toast('🎉 Блок выполнен!');coins();}
   else toast('✓ '+t.title+' · '+fmtMin(t.fact));
 }
 function blkSync(){ if(!S.blk) S.blk={sel:{},stepSel:{},order:[],planMin:0};
-  S.blk.sel=blkSel;S.blk.stepSel=blkStepSel;S.blk.order=blkOrder;S.blk.planMin=blkPlanMin; }
-function blkLoad(){ if(S.blk){blkSel=S.blk.sel||{};blkStepSel=S.blk.stepSel||{};blkOrder=S.blk.order||[];blkPlanMin=S.blk.planMin||0;} }
+  S.blk.sel=blkSel;S.blk.stepSel=blkStepSel;S.blk.order=blkOrder;S.blk.planMin=blkPlanMin;S.blk.run=blkRun; }
+function blkLoad(){ if(S.blk){blkSel=S.blk.sel||{};blkStepSel=S.blk.stepSel||{};blkOrder=S.blk.order||[];blkPlanMin=S.blk.planMin||0;if(S.blk.run)blkRun=S.blk.run;} }
 function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];});}
 function blkStepsOn(){return Object.keys(blkStepSel||{}).filter(function(k){return blkStepSel[k];});}
 function blkStepParts(k){var a=String(k).split('#');return {id:a[0],i:+a[1]};}
@@ -5057,7 +5058,7 @@ document.addEventListener('click',function(ev){
   if(tb&&tb.closest&&tb.closest('#blkDone')){ev.preventDefault();ev.stopPropagation();blkMode=false;blkOpen=false;render();return;}
   if(tb&&tb.closest&&tb.closest('#blkGo')){ev.preventDefault();ev.stopPropagation();blkStart();return;}
   if(tb&&tb.closest&&tb.closest('#blkPause')){ev.preventDefault();ev.stopPropagation();blkStop();return;}
-  if(tb&&tb.closest&&tb.closest('#blkResume')){ev.preventDefault();ev.stopPropagation();blkRun.startAt=Date.now();save();render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkResume')){ev.preventDefault();ev.stopPropagation();blkRun.startAt=Date.now();blkSync();save();render();return;}
   if(tb&&tb.closest&&tb.closest('#blkClose')){ev.preventDefault();ev.stopPropagation();blkCloseAll();return;}
   if(tb&&tb.closest&&tb.closest('#blkFinish')){ev.preventDefault();ev.stopPropagation();blkCloseAll();return;}
   if(tb&&tb.closest&&tb.closest('[data-blkstepdel]')){

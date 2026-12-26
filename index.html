@@ -771,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №41</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №42</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2531,9 +2531,11 @@ function pullQueue(){
           id:uid(),pid:null,sid:it.sid||null,
           place:it.place||null,eis:it.eis||null,imp:!!it.imp,
           title:it.title,plan:it.plan||0,day:it.day||null,
-          created:Date.now(),state:'new',startAt:null,accMs:0,fact:null,
+          created:Date.now(),state:it.done?'done':'new',startAt:null,accMs:0,fact:it.fact||null,
+          doneAt:it.done?Date.now():null,
           reason:'',note:it.note||'',alarmed:false,ord:0,kind:'',at:it.at||''
         });
+        if(it.done&&it.fact)addLog({k:'done',id:S.tasks[S.tasks.length-1].id,title:it.title,plan:it.plan||0,fact:it.fact,import:true});
         seen[it.qid]=true;n++;
       });
       qMark(seen);
@@ -4436,15 +4438,33 @@ function blkStop(){
 function blkCloseAll(){
   if(!blkRun)return;
   var ids=Object.keys(blkRun.ids||{});
-  var done=ids.filter(function(k){return blkRun.done[k];}).length;
-  var left=ids.length-done;
   var spent=Math.round(blkElapsed()/60000);
-  addLog({k:'blkend',title:'Блок',plan:blkTotal()||0,fact:spent,done:done,left:left});
+  /* всё, что ты отмечала в блоке, при завершении становится выполненным */
+  var marked=0;
+  ids.forEach(function(k){
+    if(!blkRun.done[k])return;
+    marked++;
+    if(String(k).indexOf('#')>0){
+      var pr=blkStepParts(k);var t2=byId(pr.id);
+      if(t2&&t2.steps&&t2.steps[pr.i])t2.steps[pr.i].done=true;
+    }else{
+      var td=byId(k);
+      if(td&&td.state!=='done'){
+        td.state='done';td.fact=Math.max(1,Math.round(td.plan||1));td.accMs=td.fact*60000;
+        td.startAt=null;td.doneAt=Date.now();td.day=todayKey();td.alarmed=false;td.carried=false;
+        if(td.steps&&td.steps.length)td.steps.forEach(function(x){x.done=true;});
+        addLog({k:'done',id:td.id,title:td.title,plan:td.plan||0,fact:td.fact,blk:true});
+        disarmSW('task-'+td.id);
+      }
+    }
+  });
+  var left=ids.length-marked;
+  addLog({k:'blkend',title:'Блок',plan:blkTotal()||0,fact:spent,done:marked,left:left});
   blkRun=null;
-  /* набранное в блоке остаётся — его можно продолжить; отмечать нечего */
   blkSync();save();render();
-  if(left>0)toast('Блок завершён: '+done+' из '+ids.length+' сделано, '+left+' осталось');
-  else toast('🎉 Блок выполнен!');
+  if(marked)coinSound();
+  if(left>0)toast('Блок закрыт: '+marked+' сделано, '+left+' не отмечено');
+  else toast(marked?'🎉 Блок выполнен!':'Блок закрыт');
 }
 function blkDoneItem(id){
   if(!blkRun||!blkRun.ids[id])return;

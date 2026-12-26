@@ -337,6 +337,8 @@ nav button.on{color:var(--ink);background:var(--acc)}
 .card{background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:none}
 .card.sub{padding:9px 10px}
 .rd{background:var(--ink);color:var(--acc);border-radius:50%;width:44px;height:44px;flex:0 0 44px}
+.card.sub .rd.dchk{border-radius:12px;background:#fff;border:2px solid #3f8c94;color:#3f8c94;width:44px;height:44px;flex:0 0 44px}
+.card.sub .rd.dchk.on{background:#7bbf2e;border-color:#5f9a1e;color:#fff}
 .cplan{color:var(--ink);font-size:17px}
 .card.sub.done .cplan{color:var(--mut)}
 .cmeta2{text-transform:uppercase;font-size:11px;letter-spacing:.04em;color:var(--mut)}
@@ -753,7 +755,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №27</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №28</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2131,8 +2133,10 @@ function cardNew(t){
   var isZ=!!spz;
   var isB=!!blkSel[t.id];
   var h='<div class="card sub new'+(isZ?' spcol':'')+(isB?' blksel':'')+(isSvalka(t)?' sval':'')+(t.pay?' pay':'')+(t.imp?' imp':'')+(t.eis?' eis'+t.eis.slice(1):'')+'"'+(isZ?' style="--spcol:'+sphereColor(spz.id)+'"':'')+' data-id="'+t.id+'"'+(blkMode?' data-blk="'+t.id+'"':'')+'>'+
-    '<button class="rd" data-act="start" aria-label="Начать" title="Начать">'+
-    '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>'+
+    '<button class="rd dchk'+(t.steps&&t.steps.length&&t.steps.every(function(x){return x.done;})?' on':'')+'" data-act="dtoggle" aria-label="Сделано" title="Сделано">'+
+    (((t.steps&&t.steps.length&&t.steps.every(function(x){return x.done;})))?
+      '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12.5 L10 17.5 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+
+    '</button>'+
     '<div class="cbody">'+
     '<div class="ctitle" data-act="open">' + esc(t.title)+(t.imp?'<span class="impstar" title="Главное сегодня" aria-label="Главное сегодня">⭐</span>':'')+'</div>'+
     '<div class="cmeta2" data-act="open">'+sphereDotHtml(t)+esc(sphereNameOf(t))+(t.times>1?(' · <span class="tcnt">'+(t.cnt||0)+'/'+t.times+'</span>'):'')+(t.place?(' <span class="placeic" title="'+esc(placeName(t.place))+'">'+placeIcon(t.place)+'</span>'):'')+(t.at?(' · <span class="attime">'+esc(t.at)+'</span>'):'')+(t.note?' <button class="noteic" data-act="note" data-id="'+t.id+'" title="Комментарий" aria-label="Комментарий"><img src="note_ic.png" alt=""></button>':'')+'</div>'+
@@ -5158,6 +5162,14 @@ document.addEventListener('click',function(ev){
     var id=card?(card.getAttribute('data-id')||card.getAttribute('data-restid')):null;
     if(!id)return;
     ev.stopPropagation();
+    if(act==='dtoggle'){
+      var dt=byId(id);if(!dt)return;
+      if(dt.state==='done'){dt.state='new';dt.fact=null;dt.doneAt=null;dt.accMs=0;dt.startAt=null;}
+      else{dt.state='done';dt.doneAt=Date.now();dt.day=todayKey();dt.startAt=null;
+        if(!dt.fact)dt.fact=Math.max(1,Math.round(dt.plan||((dt.accMs||0)/60000)||1));
+        if(dt.steps&&dt.steps.length)dt.steps.forEach(function(x){x.done=true;});}
+      save();render();return;
+    }
     if(act==='start')startTask(id);
     else if(act==='pause')pauseTask(id);
     else if(act==='clk'){openClockTimer(id);}

@@ -162,8 +162,10 @@ nav{
   position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;
   background:rgba(244,241,234,.96);backdrop-filter:blur(8px);
   border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom));
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
 }
-nav button{flex:1;border:0;background:transparent;color:var(--mut);font-size:11px;font-weight:650;padding:4px 0;border-radius:12px;cursor:pointer}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;min-width:64px;border:0;background:transparent;color:var(--mut);font-size:11px;font-weight:650;padding:4px 6px;border-radius:12px;cursor:pointer}
 nav button.on{color:var(--acc);background:var(--acc-soft)}
 nav button span{display:block;font-size:17px;line-height:1.15}
 .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;background:rgba(28,25,20,.35)}
@@ -774,6 +776,11 @@ body[data-tab="kan"] .kcard{touch-action:pan-y}
 
 .kcard.kpick{z-index:5;box-shadow:0 10px 22px rgba(0,0,0,.22);transition:none}
 
+
+.karrows{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 4px}
+.karrow{width:44px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--ink);padding:0}
+.karrowlab{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}
+
 body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
@@ -815,7 +822,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №56</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №57</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3689,7 +3696,12 @@ function renderKanban(){
        '</section>';
   });
   h+='</div></div>';
-  document.getElementById('main').innerHTML=h;
+  var arrows='<div class="karrows">'+
+    '<button class="karrow" data-karrow="-1" aria-label="Назад">‹</button>'+
+    '<span class="karrowlab">'+kanCurColName()+'</span>'+
+    '<button class="karrow" data-karrow="1" aria-label="Вперёд">›</button>'+
+    '</div>';
+  document.getElementById('main').innerHTML=arrows+h;
   kanBind();
 }
 function kanSetDayState(t,to){
@@ -3747,6 +3759,17 @@ function kanBind(){
       el=null;id=null;drag=false;
     });
   });
+  main.querySelectorAll('.karrow').forEach(function(b){
+    b.addEventListener('click',function(ev){ev.stopPropagation();kanArrow(parseInt(b.getAttribute('data-karrow'),10));});
+  });
+  var kb=main.querySelector('.kboard');
+  if(kb){kb.addEventListener('scroll',function(){
+    var cs=[].slice.call(kb.querySelectorAll('.kcol'));
+    var mid=kb.scrollLeft+kb.clientWidth/2;
+    var best=null,bd=1e9;
+    cs.forEach(function(c){var cc=c.offsetLeft+c.offsetWidth/2;var d2=Math.abs(cc-mid);if(d2<bd){bd=d2;best=c;}});
+    if(best){var k=best.getAttribute('data-kcol');if(k&&k!==kanCol){kanCol=k;var lab=document.querySelector('.karrowlab');if(lab)lab.textContent=({todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'})[k];}}
+  },{passive:true});}
   main.querySelectorAll('.kadd').forEach(function(b){
     b.addEventListener('click',function(ev){
       ev.stopPropagation();
@@ -3815,6 +3838,16 @@ function kMenu(id){
     if(b){kanSetDayState(t,b.getAttribute('data-kto'));d.parentNode.removeChild(d);}
     else if(ev.target===d)d.parentNode.removeChild(d);
   });
+}
+var kanCol=null;
+function kanCurColName(){var ks=['todo','today','run','done'];var n={todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'};if(!kanCol){var b=document.querySelector('.kboard');if(b){var c=document.querySelector('.kcol');kanCol=c?c.getAttribute('data-kcol'):'todo';}else kanCol='todo';}return n[kanCol]||n.todo;}
+function kanArrow(dir){
+  var ks=['todo','today','run','done'];
+  var i=ks.indexOf(kanCol||'todo');
+  var ni=Math.max(0,Math.min(ks.length-1,i+dir));
+  kanCol=ks[ni];kanScrollTo(kanCol);
+  var lab=document.querySelector('.karrowlab');if(lab)lab.textContent=({todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'})[kanCol];
+  try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}
 }
 function curColOf(t){
   if(t.state==='done')return 'done';

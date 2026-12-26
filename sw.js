@@ -1,5 +1,5 @@
 /* Дом — кэш приложения и уведомления по таймеру. Имя кэша меняем при каждой правке. */
-var CACHE='dom-2.0-n49';
+var CACHE='dom-2.0-n50';
 var TCACHE='dom-timers-v1';
 var ASSETS=['./','./index.html','./manifest.json','./icon.svg','./DofaDigits.ttf','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./coin.mp3','./bark.mp3','./rest.mp3','./start.mp3','./dice.mp3','./svalka_icon.png','./note_ic.png','./svalka_sound.mp3'];
 
@@ -130,7 +130,25 @@ self.addEventListener('fetch',function(e){
         caches.open(CACHE).then(function(c){c.put('./index.html',copy);}).catch(function(){});
         return r;
       }).catch(function(){
-        return caches.match('./index.html').then(function(r){return r||caches.match('./');});
+        return caches.match('./index.html').then(function(r){
+          if(r)return r;
+          return caches.match('./').then(function(r2){
+            if(r2)return r2;
+            return caches.keys().then(function(ks){
+              var picks=ks.filter(function(k){return k.indexOf('dom-')===0;});
+              var i=0;
+              function tryNext(){
+                if(i>=picks.length)return new Response('<!doctype html><meta charset="utf-8"><title>DofaMin</title><div style="font-family:sans-serif;padding:24px;line-height:1.5"><h2>Нет связи, а сохранённой копии пока нет</h2><p>Включи интернет и потяни экран вниз — приложение загрузится заново. Твои дела в телефоне целы.</p></div>',{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
+                var k=picks[i++];
+                return caches.open(k).then(function(c){return c.match('./index.html')||c.match('./');}).then(function(r2){
+                  if(r2)return r2;
+                  return tryNext();
+                });
+              }
+              return tryNext();
+            });
+          });
+        });
       })
     );
     return;

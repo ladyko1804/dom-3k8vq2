@@ -758,6 +758,22 @@ body[data-tab="kan"] .kcols{width:max-content;display:flex;gap:10px;padding:0 12
 body[data-tab="kan"] .kcol{flex:0 0 calc(100vw - 44px);max-width:340px}
 body[data-tab="kan"] .kcard{touch-action:pan-y}
 
+
+#kundo{position:fixed;left:12px;right:12px;bottom:78px;z-index:85;display:flex;align-items:center;justify-content:space-between;
+  background:#23303a;color:#fff;border-radius:14px;padding:10px 12px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#kundo button{background:transparent;border:0;color:#7ff2cf;font-size:14px;font-weight:700;padding:6px 8px;cursor:pointer}
+
+
+#knew{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:86;display:flex;align-items:center;justify-content:center;padding:16px}
+#knew .kncard{background:#fff;border-radius:16px;width:100%;max-width:340px;padding:12px}
+#knew textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-size:15px;font-family:inherit}
+#knew .knrow{display:flex;gap:8px;margin-top:10px}
+#knew button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:650}
+#knew .knadd{background:var(--acc);border-color:var(--acc);color:#fff}
+
+
+.kcard.kpick{z-index:5;box-shadow:0 10px 22px rgba(0,0,0,.22);transition:none}
+
 body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
@@ -799,7 +815,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №54</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №56</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3677,11 +3693,29 @@ function renderKanban(){
   kanBind();
 }
 function kanSetDayState(t,to){
+  var prev={day:t.day,state:t.state,startAt:t.startAt,doneAt:t.doneAt,fact:t.fact,accMs:t.accMs};
   if(to==='todo'){t.day=null;t.state=t.state==='done'?'new':t.state;}
   else if(to==='today'){t.day=todayKey();t.state='new';}
   else if(to==='run'){t.day=todayKey();t.state='run';if(!t.startAt)t.startAt=Date.now();}
   else if(to==='done'){t.day=todayKey();t.state='done';t.startAt=null;t.doneAt=Date.now();if(!t.fact)t.fact=Math.max(1,Math.round(t.plan||1));}
-  save();renderKanban();toast('→ '+({todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'})[to]);
+  save();renderKanban();
+  kanUndo(t.id,prev,({todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'})[to]);
+}
+/* «Отменить» внизу на 6 секунд */
+var kanUndoTimer=null;
+function kanUndo(id,prev,label){
+  var old=document.getElementById('kundo');if(old)old.parentNode.removeChild(old);
+  if(kanUndoTimer)clearTimeout(kanUndoTimer);
+  var d=document.createElement('div');d.id='kundo';
+  d.innerHTML='<span>→ '+esc(label)+'</span><button data-kundo="1">Отменить</button>';
+  document.body.appendChild(d);
+  kanUndoTimer=setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},6000);
+  d.addEventListener('click',function(ev){
+    if(!ev.target.closest('[data-kundo]'))return;
+    var t=byId(id);if(t){Object.keys(prev).forEach(function(k){t[k]=prev[k];});save();render();
+      try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}}
+    if(d.parentNode)d.parentNode.removeChild(d);
+  });
 }
 function kanBind(){
   var main=document.getElementById('main');
@@ -3695,13 +3729,13 @@ function kanBind(){
     card.addEventListener('touchmove',function(ev){
       if(!el)return;
       var t=ev.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag=true;if(ev.cancelable)ev.preventDefault();el.style.transform='translateX('+Math.max(-120,Math.min(120,dx))+'px)';}
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag=true;if(ev.cancelable)ev.preventDefault();el.classList.add('kpick');el.style.transform='translateX('+Math.max(-120,Math.min(120,dx))+'px) scale(1.03)';}
     },{passive:false});
     card.addEventListener('touchend',function(ev){
       if(!el)return;
       if(drag)window.__kanSwiped=Date.now();
       var dx=ev.changedTouches[0].clientX-sx;
-      el.style.transform='';
+      el.style.transform='';el.classList.remove('kpick');
       if(drag&&Math.abs(dx)>45){
         var tx=byId(id);if(!tx)return;
         var cols=['todo','today','run','done'];
@@ -3714,7 +3748,11 @@ function kanBind(){
     });
   });
   main.querySelectorAll('.kadd').forEach(function(b){
-    b.addEventListener('click',function(){openAdd(null,null);});
+    b.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      var col=b.getAttribute('data-kadd');
+      addInKanban(col);
+    });
   });
   main.querySelectorAll('.kmenu').forEach(function(b){
     b.addEventListener('click',function(ev){
@@ -3730,6 +3768,35 @@ function kanBind(){
       var id=card.getAttribute('data-kid');if(id)openTask(id);
     });
   });
+}
+
+/* добавление дела прямо в колонке */
+function addInKanban(col){
+  if(document.getElementById('knew'))return;
+  var d=document.createElement('div');d.id='knew';
+  d.innerHTML='<div class="kncard">'+
+    '<textarea id="knewIn" rows="2" placeholder="Новое дело"></textarea>'+
+    '<div class="knrow"><button class="knadd" data-knadd="1">Добавить</button>'+
+    '<button class="kncancel" data-kncancel="1">Отмена</button></div></div>';
+  document.body.appendChild(d);
+  var ta=d.querySelector('#knewIn');ta.focus();
+  d.addEventListener('click',function(ev){
+    if(ev.target.closest('[data-kncancel]')||ev.target===d){d.parentNode.removeChild(d);return;}
+    if(ev.target.closest('[data-knadd]')){
+      var v=(ta.value||'').trim();if(!v)return;
+      var t={id:uid(),pid:null,sid:null,place:null,eis:null,imp:false,title:v,plan:0,
+             day:(col==='todo'?null:todayKey()),
+             created:Date.now(),state:(col==='run'?'run':col==='done'?'done':'new'),
+             startAt:(col==='run'?Date.now():null),accMs:0,fact:(col==='done'?1:null),
+             doneAt:(col==='done'?Date.now():null),reason:'',note:'',alarmed:false,ord:0,kind:'',at:''};
+      if(col==='run')t.day=todayKey();
+      S.tasks.push(t);save();
+      d.parentNode.removeChild(d);
+      renderKanban();toast('✓ '+v);
+      try{navigator.vibrate&&navigator.vibrate(10);}catch(e){}
+    }
+  });
+  ta.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();d.querySelector('[data-knadd]').click();}});
 }
 
 /* меню статуса: четыре колонки */

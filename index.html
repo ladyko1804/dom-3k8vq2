@@ -504,11 +504,9 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .ech:last-child{margin-bottom:0}
 .eiscell{border:2px solid #bcdcdf;background:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:4px 5px;font:inherit;cursor:pointer}
 .eiscell.on{box-shadow:0 0 0 3px #1c5b62 inset;border-color:#1c5b62}
-.card.sub.eis1{background:#ffe3ee!important;border-color:#f2a6c2!important}
-.card.sub.eis1 .ctitle{color:#8a2a4a}
-.card.sub.eis2{background:#fffbe0!important;border-color:#f0e08a!important}
-.card.sub.eis3{background:#eef6fd!important;border-color:#b6d6ef!important}
-.card.sub.eis4{background:#f1f1f1!important;border-color:#d4d4d4!important}
+.card.sub.eis1,.card.sub.eis2,.card.sub.eis3,.card.sub.eis4{background:#fff!important;border-color:var(--line)!important}
+.card.sub.eis1::before,.card.sub.eis2::before,.card.sub.eis3::before,.card.sub.eis4::before,.card.sub.imp::before{background:#e9e6dd!important;opacity:.9}
+.card.sub.eis1 .ctitle,.card.sub.eis2 .ctitle,.card.sub.eis3 .ctitle,.card.sub.eis4 .ctitle{color:var(--ink)}
 .eiscell span{font-size:11px;font-weight:800;color:#0b3b40;line-height:1.1}
 .eiscell b{font-size:12px;font-weight:900;color:#1c5b62;letter-spacing:.2px}
 .eiscell.c1{background:#fff0f4;border-color:#f2b8cc}
@@ -553,7 +551,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .icbar .sq.icadd{background:var(--acc);color:var(--ink);border:1.5px solid var(--ink);font-size:24px;font-weight:700}
 .icbar .sq.icimp{background:#fff6d8;color:#e0a800;border:1.5px solid var(--line);font-size:22px;font-weight:800}
 .icbar .sq.icimp.on{background:#ffe98a;border-color:var(--line)}
-.card.sub.imp{background:#ffe3ee!important;border-color:#f2a6c2!important}
+.card.sub.imp{background:#fff!important;border-color:var(--line)!important}
 .card.sub.pause{background:#f2f04a;border:1.5px solid #c9c33f;box-shadow:none}
 .card.sub.pause .ctitle{color:#3a2a00}
 .card.sub.pause .cmeta2{color:#6b5410}
@@ -562,7 +560,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .ptime2{color:#3f8c94;font-size:15px;font-weight:700}
 .pmt{font-family:'DofaDigits',Georgia,serif;font-weight:400}
 .pms{font-weight:300;font-size:12px;opacity:.8}
-.card.sub.imp .ctitle{color:#8a2a4a}
+.card.sub.imp .ctitle{color:var(--ink)}
 .fbar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 12px}
 .fbtn{width:100%;height:44px;min-width:0;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #2b6a72;background:#3f8c94;color:#fff;border-radius:13px;padding:0;font:inherit;cursor:pointer;box-shadow:none}
 .fbtn svg{width:24px;height:24px;display:block}
@@ -724,7 +722,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №1</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №3</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>

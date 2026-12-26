@@ -837,7 +837,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №63</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №64</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2679,7 +2679,7 @@ function renderInbox(){
         '</div>';
     });
   }
-  h+='<div style="margin-top:auto;padding:18px 0 8px"><button class="chip" id="repBtn">🔁 Регулярные дела</button></div>';
+  /* Регулярные дела отключены (по просьбе 26.12.2026) — данные в S.repeats остаются, экран не открывается */
   document.getElementById('main').innerHTML=h;
   renderStats();
 }
@@ -5889,7 +5889,7 @@ document.addEventListener('click',function(ev){
     try{var ni=document.getElementById('tdTitle');if(ni)ni.focus();}catch(e){}
     return;
   }
-  if(target.id==='repBtn'){openRep();return;}
+
   if(target.id==='repClose'){closeAll();return;}
   if(target.id==='appListHead'){appListToggle();return;}
   var apg=target.closest?target.closest('[data-apgrp]'):null;

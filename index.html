@@ -730,6 +730,27 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .wsubs{display:flex;flex-wrap:wrap;align-items:center}
 .wsubs .grpadd{margin-left:auto}
 body[data-tab="cal"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
+
+.kboard{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.kcols{display:flex;gap:10px;align-items:flex-start;min-height:60vh}
+.kcol{flex:0 0 88vw;max-width:340px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px}
+.khead{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink);margin-bottom:6px}
+.kcnt{background:var(--acc-soft);border-radius:99px;padding:1px 8px;font-size:11px;color:var(--ink)}
+.klist{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.kcard{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 34px 9px 10px;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .12s}
+.kcard.krun{border-color:#3f8c94;background:#eef8f9}
+.kcard.kdone{opacity:.65}
+.ktitle{font-size:14px;font-weight:650;color:var(--ink);line-height:1.25}
+.kmeta{font-size:11px;color:var(--mut);margin-top:3px}
+.kmenu{position:absolute;right:6px;top:8px;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--mut);padding:0;font-size:16px;line-height:1}
+.kadd{width:100%;margin-top:8px;height:38px;border-radius:10px;border:1.5px dashed var(--line);background:#fff;color:var(--mut);font-size:20px;line-height:1}
+
+
+#kmenu{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+#kmenu .kmcard{background:#fff;border-radius:16px 16px 0 0;width:100%;padding:10px 12px 16px;display:flex;flex-direction:column;gap:8px}
+#kmenu .kmrow{height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px;text-align:left;padding:0 14px;color:var(--ink)}
+#kmenu .kmrow.on{background:var(--acc-soft);border-color:var(--acc);font-weight:700}
+
 body[data-tab="inbox"] main{display:flex;flex-direction:column;min-height:calc(100dvh - 190px)}
 body[data-tab="cal"] .calhead{align-items:center}
 body[data-tab="cal"] .monthbox{margin-top:auto}
@@ -771,7 +792,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №47</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №49</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -790,6 +811,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
   <button id="tabToday"><span>☀️</span>Сегодня</button>
   <button id="tabCal"><span>🗓️</span>Календарь</button>
   <button id="tabHist"><span>📊</span>Итоги</button>
+  <button id="tabKan"><span>🗂️</span>Канбан</button>
 </nav>
 
 <div class="sheet" id="sheetAdd">
@@ -3604,6 +3626,121 @@ function renderLog(){
   h+='</table>';
   return h;
 }
+
+/* ---------- Канбан ---------- */
+var kanSig='';
+function kanCols(){
+  var t=todayKey();
+  var all=S.tasks.filter(function(x){return x.kind!=='idea';});
+  var надо=all.filter(function(x){return !x.day&&x.state!=='done';});
+  var today=all.filter(function(x){return x.day===t&&x.state!=='run'&&x.state!=='done';});
+  var run=all.filter(function(x){return x.state==='run';});
+  var done=all.filter(function(x){return x.state==='done'&&(x.doneAt?sameDayTs(x.doneAt,t):x.day===t);});
+  return [{k:'todo',name:'Надо',items:надо},{k:'today',name:'Сегодня',items:today},{k:'run',name:'В работе',items:run},{k:'done',name:'Сделано',items:done}];
+}
+function sameDayTs(ts,key){var d=new Date(ts);return dayKeyOf(d.getFullYear(),d.getMonth(),d.getDate())===key;}
+function kanCardHtml(t){
+  var sp=sphereOfTask(t);
+  return '<div class="kcard'+(t.state==='run'?' krun':'')+(t.state==='done'?' kdone':'')+'" data-kid="'+t.id+'">'+
+    '<div class="ktitle">'+esc(t.title)+(t.imp?' <span class="impstar">⭐</span>':'')+'</div>'+
+    '<div class="kmeta">'+(sp?esc(sp.name):'')+(t.plan?(' · ⏰ '+t.plan+' мин'):'')+
+    (t.steps&&t.steps.length?(' · шаги '+t.steps.filter(function(x){return x.done;}).length+'/'+t.steps.length):'')+'</div>'+
+    '<button class="kmenu" data-kmenu="'+t.id+'" aria-label="Статус">⋯</button>'+
+    '</div>';
+}
+function renderKanban(){
+  var cols=kanCols();
+  var h='<div class="kboard"><div class="kcols">';
+  cols.forEach(function(c){
+    h+='<section class="kcol" data-kcol="'+c.k+'">'+
+       '<div class="khead"><b>'+c.name+'</b><span class="kcnt">'+c.items.length+'</span></div>'+
+       '<div class="klist" data-klist="'+c.k+'">';
+    c.items.forEach(function(t){h+=kanCardHtml(t);});
+    h+='</div>'+
+       '<button class="kadd" data-kadd="'+c.k+'">+</button>'+
+       '</section>';
+  });
+  h+='</div></div>';
+  document.getElementById('main').innerHTML=h;
+  kanBind();
+}
+function kanSetDayState(t,to){
+  if(to==='todo'){t.day=null;t.state=t.state==='done'?'new':t.state;}
+  else if(to==='today'){t.day=todayKey();t.state='new';}
+  else if(to==='run'){t.day=todayKey();t.state='run';if(!t.startAt)t.startAt=Date.now();}
+  else if(to==='done'){t.day=todayKey();t.state='done';t.startAt=null;t.doneAt=Date.now();if(!t.fact)t.fact=Math.max(1,Math.round(t.plan||1));}
+  save();renderKanban();toast('→ '+({todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'})[to]);
+}
+function kanBind(){
+  var main=document.getElementById('main');
+  if(!main)return;
+  var sx=0,sy=0,el=null,id=null,drag=false;
+  main.querySelectorAll('.kcard').forEach(function(card){
+    card.addEventListener('touchstart',function(ev){
+      var t=ev.touches[0];sx=t.clientX;sy=t.clientY;el=card;id=card.getAttribute('data-kid');drag=false;
+    },{passive:true});
+    card.addEventListener('touchmove',function(ev){
+      if(!el)return;
+      var t=ev.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){drag=true;el.style.transform='translateX('+Math.max(-120,Math.min(120,dx))+'px)';}
+    },{passive:true});
+    card.addEventListener('touchend',function(ev){
+      if(!el)return;
+      var dx=ev.changedTouches[0].clientX-sx;
+      el.style.transform='';
+      if(drag&&Math.abs(dx)>60){
+        var tx=byId(id);if(!tx)return;
+        var cols=['todo','today','run','done'];
+        var cur=cols.indexOf(curColOf(tx));
+        var nx=Math.min(3,Math.max(0,cur+(dx>0?1:-1)));
+        try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}
+        kanSetDayState(tx,cols[nx]);
+      }
+      el=null;id=null;drag=false;
+    });
+  });
+  main.querySelectorAll('.kadd').forEach(function(b){
+    b.addEventListener('click',function(){openAdd(null,null);});
+  });
+  main.querySelectorAll('.kmenu').forEach(function(b){
+    b.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      var id=b.getAttribute('data-kmenu');var t=byId(id);if(!t)return;
+      kMenu(id);
+    });
+  });
+  main.querySelectorAll('.kcard').forEach(function(card){
+    card.addEventListener('click',function(ev){
+      if(ev.target.closest('.kmenu'))return;
+      var id=card.getAttribute('data-kid');if(id)openSheet(id);
+    });
+  });
+}
+
+/* меню статуса: четыре колонки */
+function kMenu(id){
+  var t=byId(id);if(!t)return;
+  var cur=curColOf(t);
+  var names={todo:'Надо',today:'Сегодня',run:'В работе',done:'Сделано'};
+  var old=document.getElementById('kmenu');if(old)old.parentNode.removeChild(old);
+  var d=document.createElement('div');d.id='kmenu';
+  d.innerHTML='<div class="kmcard">'+Object.keys(names).map(function(k){
+    return '<button class="kmrow'+(k===cur?' on':'')+'" data-kto="'+k+'">'+(k===cur?'● ':'○ ')+names[k]+'</button>';
+  }).join('')+'</div>';
+  document.body.appendChild(d);
+  d.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-kto]');
+    if(b){kanSetDayState(t,b.getAttribute('data-kto'));d.parentNode.removeChild(d);}
+    else if(ev.target===d)d.parentNode.removeChild(d);
+  });
+}
+function curColOf(t){
+  if(t.state==='done')return 'done';
+  if(t.state==='run')return 'run';
+  if(t.day===todayKey())return 'today';
+  return 'todo';
+}
+
 function renderHist(){
   var gs=dayGroups(),h='';
   h+=todayPlanHtml();
@@ -3665,12 +3802,14 @@ function render(){
     else if(tab==='today')renderToday();
     else if(tab==='inbox')renderInbox();
     else if(tab==='cal')renderCalendar();
+    else if(tab==='kan')renderKanban();
     else renderHist();
   }catch(err){showErr((err&&err.message)||String(err));if(window.console)console.error(err);}
   document.getElementById('tabToday').className=tab==='today'?'on':'';
   document.getElementById('tabInbox').className=tab==='inbox'?'on':'';
   document.getElementById('tabCal').className=tab==='cal'?'on':'';
   document.getElementById('tabHist').className=tab==='hist'?'on':'';
+  document.getElementById('tabKan').className=tab==='kan'?'on':'';
   var b=document.getElementById('sndBtn');
   if(b)b.textContent=S.sound?'🔊':'🔇';
 }
@@ -5885,9 +6024,9 @@ document.addEventListener('click',function(ev){
     toast(S.sound?'Звук включён':'Звук выключен');
     return;
   }
-  var tb=target.closest?target.closest('#tabToday,#tabInbox,#tabHist,#tabCal'):null;
+  var tb=target.closest?target.closest('#tabToday,#tabInbox,#tabHist,#tabCal,#tabKan'):null;
   if(tb){
-    tab=(tb.id==='tabToday')?'today':(tb.id==='tabInbox'?'inbox':(tb.id==='tabCal'?'cal':'hist'));
+    tab=(tb.id==='tabToday')?'today':(tb.id==='tabInbox'?'inbox':(tb.id==='tabCal'?'cal':(tb.id==='tabKan'?'kan':'hist')));
     dayKeyView=null;
     render();window.scrollTo(0,0);return;
   }

@@ -837,7 +837,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №64</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №65</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3736,15 +3736,12 @@ function renderKanban(){
        '</section>';
   });
   h+='</div></div>';
-  var chips='<div class="kchips">'+S.spheres.map(function(sp){
-    return '<button class="kchip'+(kanSphere===sp.id?' on':'')+'" data-ksph="'+sp.id+'"><i style="background:'+(SPHERE_COLORS&&SPHERE_COLORS[sp.id]||'#ccc')+'"></i>'+esc(sp.name)+'</button>';
-  }).join('')+'</div>';
   var arrows='<div class="karrows">'+
     '<button class="karrow" data-karrow="-1" aria-label="Назад">‹</button>'+
     '<span class="karrowlab">'+kanCurColName()+'</span>'+
     '<button class="karrow" data-karrow="1" aria-label="Вперёд">›</button>'+
     '</div>';
-  document.getElementById('main').innerHTML=chips+arrows+h;
+  document.getElementById('main').innerHTML=arrows+h;
   kanBind();
 }
 function kanSetDayState(t,to){

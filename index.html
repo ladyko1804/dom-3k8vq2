@@ -725,7 +725,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №14</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №15</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4088,6 +4088,8 @@ function renderPidChips(){
     var h2='<div class="wrads wsubs">';
     if(curP&&!editSubOpen){
       h2+='<button type="button" class="wrad on" data-pid2="'+curP.id+'"><span class="rd"></span>'+esc(curP.name)+'<span class="chev">▾</span></button>';
+    }else if(editPid&&!editSubOpen){
+      h2+='<button type="button" class="wrad on" data-pid2=""><span class="rd"></span>Без подгруппы<span class="chev">▾</span></button>';
     }else{
       h2+='<button type="button" class="wrad'+(editPid?'':' on')+'" data-pid2=""><span class="rd"></span>Без подгруппы</button>';
       subs.forEach(function(p){
@@ -4142,7 +4144,7 @@ function openTask(id,askFact){
   var _sp0=sphereOfTask(t);
   editSid=_sp0?_sp0.id:'';
   editSidOpen=!editSid;
-  editSubOpen=true;
+  editSubOpen=!t.pid;
   editDayOpen=false;
   editPickMode=false;
   var _di0=document.getElementById('tDate');if(_di0)_di0.style.display='none';
@@ -4320,6 +4322,8 @@ function renderAddPids(){
     var h2='<div class="wrads wsubs">';
     if(cur&&!addSubOpen){
       h2+='<button type="button" class="wrad on" data-asub="'+cur.id+'"><span class="rd"></span>'+esc(cur.name)+'<span class="chev">▾</span></button>';
+    }else if(!addSubOpen&&!cur){
+      h2+='<button type="button" class="wrad on" data-asub=""><span class="rd"></span>Без подгруппы<span class="chev">▾</span></button>';
     }else{
       h2+='<button type="button" class="wrad'+(addPid?'':' on')+'" data-asub=""><span class="rd"></span>Без подгруппы</button>';
       subs.forEach(function(p){

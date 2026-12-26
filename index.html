@@ -447,7 +447,12 @@ body:not([data-tab="inbox"]){padding-top:10px}
 #coins{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}
 #coins i{position:absolute;font-size:28px;font-style:normal;line-height:1;will-change:transform}
 .quick{display:flex;gap:6px;margin-bottom:12px;align-items:center}
-.quick input{flex:1;min-width:0}
+.quick input{flex:1;min-width:0;transition:height .12s}
+.quick textarea#inTitle{flex:1;min-width:0;width:100%;resize:none;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);font-size:16px;font-family:inherit;line-height:1.35;min-height:46px;box-sizing:border-box}
+.quick.open{flex-wrap:wrap}
+.quick.open textarea#inTitle{flex:0 0 100%;order:-1;margin-bottom:6px}
+.quick.open{align-items:flex-start}
+.quick.open textarea#inTitle{min-height:190px}
 .quick button{min-width:44px;width:44px;height:44px;flex:0 0 44px;border-radius:14px;border:1.5px solid var(--ink);background:var(--acc);color:var(--ink);font-size:24px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;padding:0}
 .quick #inIdea{background:#fff;border:1.5px solid var(--line);box-shadow:none;font-size:18px}
 .donehd{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 10px;padding:10px 12px;border:1.5px solid var(--line);background:#fff;color:var(--mut);border-radius:14px;font-size:14px;font-weight:650;text-align:left;cursor:pointer}
@@ -730,7 +735,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №20</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №21</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -2505,7 +2510,7 @@ function renderInbox(){
   var inbox=inboxFilter?all.filter(function(t){return t.kind!=='idea'&&inSphere(t);}):all;
   var later=inboxFilter?[]:laterAll;
   var h='<div class="today"></div>';
-  h+='<div class="quick"><input type="text" id="inTitle" placeholder="Новое дело — строкой или голосом" autocomplete="off">'+
+  h+='<div class="quick"><textarea id="inTitle" rows="1" placeholder="Новое дело — строкой или голосом" autocomplete="off"></textarea>'+
      '<button id="inAdd" title="Дело">+</button>'+
      '<button id="inSearch" title="Поиск" aria-label="Поиск" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>'+
      '<button id="inVoice" title="Говорить голосом" aria-label="Говорить голосом" style="background:#fff;border:1.5px solid var(--line);box-shadow:none;padding:0;font-size:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v2"/><path d="M8 8v8"/><path d="M12 5v14"/><path d="M16 8v8"/><path d="M20 11v2"/></svg></button></div>';
@@ -4958,6 +4963,20 @@ document.addEventListener('click',function(ev){
     if(bc&&!tb.closest('a')){ev.preventDefault();ev.stopPropagation();blkToggle(bc.getAttribute('data-id'));return;}
   }
 },true);
+document.addEventListener('focusin',function(ev){
+  var t=ev.target;
+  if(t&&t.id==='inTitle'){
+    var q=t.closest('.quick');if(q)q.classList.add('open');
+    setTimeout(function(){t.scrollIntoView({block:'center',behavior:'smooth'});},120);
+  }
+});
+document.addEventListener('focusout',function(ev){
+  var t=ev.target;
+  if(t&&t.id==='inTitle'){
+    var q=t.closest('.quick');
+    setTimeout(function(){if(q&&(!t.value||!t.value.trim()))q.classList.remove('open');},200);
+  }
+});
 document.addEventListener('keydown',function(ev){
   if(!ev.target||!ev.target.getAttribute)return;
   if(ev.target.id==='stepNewInput'&&ev.key==='Enter'){
@@ -5736,7 +5755,7 @@ document.addEventListener('input',function(ev){
 });
 document.addEventListener('keydown',function(ev){
   if(ev.key==='Escape')closeAll();
-  if(ev.key==='Enter'&&ev.target&&ev.target.id==='inTitle'){ev.preventDefault();addQuick();}
+  if(ev.key==='Enter'&&ev.target&&ev.target.id==='inTitle'&&!ev.shiftKey){ev.preventDefault();addQuick();}
 });
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible'){

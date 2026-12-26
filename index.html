@@ -548,7 +548,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .blkacts{display:flex;gap:7px;margin-top:9px}
 .blkacts .chip{flex:0 0 auto;font-size:12px;padding:6px 10px}
 .blkrow.dn .blkt{text-decoration:line-through;color:var(--mut)}
-.blkck{flex:0 0 34px;width:34px;height:34px;border-radius:10px;border:2px solid #3f8c94;background:#fff;font-size:18px;line-height:1;padding:0;color:#1c5b62;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.blkck{flex:0 0 30px;width:30px;height:30px;border-radius:10px;border:2px solid #3f8c94;background:#fff;font-size:18px;line-height:1;padding:0;color:#1c5b62;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .blkck.on{background:#9be86b;border-color:#2c6b2f}
 .chip.blkgo{background:#3f8c94;color:#fff;border-color:#1c5b62}
 .blkbar{display:flex;align-items:center;gap:6px;margin:8px 0 6px;padding:8px 10px;background:#fff;border:1.5px solid #3f8c94;border-radius:14px;flex-wrap:nowrap}
@@ -559,6 +559,11 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .blksq{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:2px solid var(--acc);background:#fff;display:inline-block}
 .blksq.on{background:var(--acc)}
 .cardstep.blkstepsel{background:#eaf7d8;border-radius:8px}
+.blkbar2{display:flex;flex-direction:column;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.blkbar2 .blkl b{font-size:15px}
+.blkminrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.blkminrow .blkin{width:78px;flex:0 0 78px}
+.blkbtnrow{display:flex;flex-wrap:wrap;gap:6px}
 .blkrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .blkrow:last-child{border-bottom:0}
 .blkid{flex:0 0 22px;height:22px;border-radius:50%;background:#3f8c94;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -748,7 +753,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №25</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №27</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4201,7 +4206,6 @@ function stepsOnCard(t){
   arr.forEach(function(st,i){
     var _bk=(t.id+'#'+i);var _bsel=blkMode&&!!blkStepSel[_bk];
     h+='<div class="cardstep'+(st.done?' done':'')+(_bsel?' blkstepsel':'')+'"'+(blkMode?(' data-blkstep="'+_bk+'"'):'')+'>'+
-       (blkMode?'<span class="blksq'+(blkStepSel[_bk]?' on':'')+'"></span>':'')+
        '<button type="button" class="sc'+(st.done?' on':'')+'" data-cstep="'+t.id+'" data-cstepi="'+i+'">'+(st.done?'✓':'')+'</button>'+
        '<span class="t">'+esc(st.title||'')+'</span></div>';
   });
@@ -4380,6 +4384,7 @@ var addEvery='',addRepOpen=true;
 var addPlace='',addImp=false,addEis='';
 var blkMode=false, blkSel={}, blkOpen=false, blkStepSel={};
 var blkRun=null;   // {startAt, ids:{id:true}, done:{id:true}} — идёт блок
+var blkPlanMin=0;
 function blkIsOn(){return !!(blkRun&&blkRun.startAt);}
 function blkElapsed(){return blkRun&&blkRun.startAt?(Date.now()-blkRun.startAt):0;}
 function blkLeftMin(){
@@ -4436,7 +4441,13 @@ function blkDoneItem(id){
 function blkOn(){return Object.keys(blkSel).filter(function(k){return blkSel[k];});}
 function blkStepsOn(){return Object.keys(blkStepSel||{}).filter(function(k){return blkStepSel[k];});}
 function blkStepParts(k){var a=String(k).split('#');return {id:a[0],i:+a[1]};}
-function blkTotal(){var m=0;blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});return m;}
+function blkTotal(){
+  var m=0;
+  var st=blkStepsOn();
+  if(st.length)return blkPlanMin||0;
+  blkOn().forEach(function(id){var t=byId(id);if(t)m+=(t.plan||0);});
+  return blkPlanMin||m;
+}
 function blkToggle(id){blkSel[id]=!blkSel[id];render();}
 function blkToggleStep(id,i){var k=id+'#'+i;blkStepSel[k]=!blkStepSel[k];render();}
 function blkStepKeys(){return Object.keys(blkStepSel||{}).filter(function(k){return blkStepSel[k];});}
@@ -4512,20 +4523,24 @@ function blkPanelHtml(){
     return h;
   }
   var stOn=blkStepsOn();
-  h='<div class="blkbar" id="blkBar">'+
-    '<div class="blkl"><b>'+(stOn.length?(stOn.length+' '+plural(stOn.length,'шаг','шага','шагов')):(on.length+' '+plural(on.length,'дело','дела','дел')))+'</b> · '+fmtMin(mins)+'</div>';
-  if(on.length){
+  h='<div class="blkbar2" id="blkBar">'+
+    '<div class="blkl"><b>'+(stOn.length?(stOn.length+' '+plural(stOn.length,'шаг','шага','шагов')):(on.length+' '+plural(on.length,'дело','дела','дел')))+'</b></div>'+
+    '<div class="blkminrow"><span>Время на блок</span>'+
+    '<input class="blkin" type="number" inputmode="numeric" min="0" max="600" value="'+(blkPlanMin||mins)+'" id="blkPlanIn" title="минут на блок">'+
+    '<span>мин</span></div><div class="blkbtnrow">';
+  if(on.length||stOn.length){
     h+='<button class="chip blkgo" id="blkGo">▶ начать</button>';
     h+='<button class="chip'+(blkOpen?' on':'')+'" id="blkOpen">'+(blkOpen?'▾':'▸')+'</button>';
     h+='<button class="chip" id="blkClear">очистить</button>';
   }
-  h+='<button class="chip" id="blkDone">'+(blkMode?'готово':'закрыть')+'</button></div>';
+  h+='<button class="chip" id="blkDone">'+(blkMode?'готово':'закрыть')+'</button></div></div>';
   if(blkOpen&&stOn.length){
     h+='<div class="blklist">';
     stOn.forEach(function(k,i){
       var pr=blkStepParts(k);var t=byId(pr.id);if(!t||!t.steps||!t.steps[pr.i])return;
       var stp=t.steps[pr.i];
-      h+='<div class="blkrow"><span class="blkid">'+(i+1)+'</span>'+
+      h+='<div class="blkrow'+(stp.done?' dn':'')+'"><button class="blkck'+(stp.done?' on':'')+'" data-blkstepdone="'+k+'" aria-label="Сделано">'+(stp.done?'✓':'')+'</button>'+
+         '<span class="blkid">'+(i+1)+'</span>'+
          '<span class="blkt">'+esc(stp.title||'')+' <span style="color:var(--mut);font-size:11px">· '+esc(t.title||'')+'</span></span>'+
          '<span class="blkm">шаг</span></div>';
     });
@@ -5007,8 +5022,15 @@ document.addEventListener('click',function(ev){
   if(tb&&tb.closest&&tb.closest('#blkPause')){ev.preventDefault();ev.stopPropagation();blkStop();return;}
   if(tb&&tb.closest&&tb.closest('#blkResume')){ev.preventDefault();ev.stopPropagation();blkRun.startAt=Date.now();save();render();return;}
   if(tb&&tb.closest&&tb.closest('#blkClose')){ev.preventDefault();ev.stopPropagation();blkCloseAll();return;}
+  if(tb&&tb.closest&&tb.closest('[data-blkstepdone]')){
+    ev.preventDefault();ev.stopPropagation();
+    var _k=tb.closest('[data-blkstepdone]').getAttribute('data-blkstepdone');
+    var _p=blkStepParts(_k);var _t=byId(_p.id);
+    if(_t&&_t.steps&&_t.steps[_p.i]){_t.steps[_p.i].done=!_t.steps[_p.i].done;save();render();}
+    return;
+  }
   if(tb&&tb.closest&&tb.closest('[data-blkdone]')){ev.preventDefault();ev.stopPropagation();blkDoneItem(tb.closest('[data-blkdone]').getAttribute('data-blkdone'));return;}
-  if(tb&&tb.closest&&tb.closest('#blkClear')){ev.preventDefault();ev.stopPropagation();blkSel={};blkStepSel={};blkOpen=false;render();return;}
+  if(tb&&tb.closest&&tb.closest('#blkClear')){ev.preventDefault();ev.stopPropagation();blkSel={};blkStepSel={};blkPlanMin=0;blkOpen=false;render();return;}
   if(tb&&tb.closest&&tb.closest('#blkOpen')){ev.preventDefault();ev.stopPropagation();blkOpen=!blkOpen;render();return;}
   if(blkMode&&tb&&tb.closest){
     var stepEl=tb.closest('[data-blkstep]');
@@ -5051,6 +5073,9 @@ document.addEventListener('keydown',function(ev){
 });
 document.addEventListener('change',function(ev){
   var inp=ev.target;
+  if(inp&&inp.id==='blkPlanIn'){
+    blkPlanMin=Math.max(0,parseInt(inp.value,10)||0);save();render();return;
+  }
   if(inp&&inp.getAttribute&&inp.getAttribute('data-blkmin')){
     var t=byId(inp.getAttribute('data-blkmin'));
     if(t){t.plan=Math.max(0,parseInt(inp.value,10)||0);save();render();}

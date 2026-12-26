@@ -568,6 +568,7 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .fbtn.fe{background:#eef4f4;border-color:#c7dbdd;color:#b8cfd2;pointer-events:none}
 .fbtn.freset{background:#fff;border-color:#e0a5a0}
 .fbtn.stepbtn{background:#fff}
+.fbtn.alarmbtn{background:#fff}
 .fbwrap{display:flex;gap:7px;align-items:center}
 .fbtn .fic{color:#fff;flex:0 0 16px;width:16px;height:16px;stroke-width:1.8}
 .tcnt{font-weight:700;color:#2b6a72}
@@ -721,7 +722,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· v279</span></div>
+      <div class="brand">DofaMin <span class="ver">· v280</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -1114,6 +1115,7 @@ var editEis='',editPlace='',editPid='',editDay='',editImp=false,editDice=false,r
 var inboxFilter='';
 var FS_TIME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12V7"/><path d="M12 12l4.6 2.8"/><path d="M12 3.4v1.6M12 19v1.6M3.4 12H5M19 12h1.6"/></svg>';
 var FS_SPHERE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 12V3.2a8.8 8.8 0 1 1-7.6 13.2z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="8.8"/><path d="M12 12V3.2M12 12l-7.6 4.4"/></svg>';
+var FS_ALARM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.2"/><path d="M12 9.6V13l2.4 1.6"/><path d="M5 4.6 3 6.4M19 4.6 21 6.4"/><path d="M4.2 19.2l1.6-1.6M19.8 19.2l-1.6-1.6"/></svg>';
 var FS_STEPS='<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.2l3.2 3.2 6-6.4" stroke="#3ea01f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var FS_PLACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
 var FS_MATRIX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17"/><path d="M5.3 5.3h6.2v6.2H5.3z" fill="currentColor" stroke="none"/></svg>';
@@ -2254,7 +2256,7 @@ function renderToday(){
      '<button class="fbtn'+(todayPlace?' on':'')+'" data-fopen="place" title="Где" aria-label="Где">'+FS_PLACE+'</button>'+
      '<button class="fbtn'+(eisFilter?' on':'')+'" data-fopen="eis" title="Матрица" aria-label="Матрица">'+FS_MATRIX+'</button>'+
      '<button class="fbtn stepbtn'+(stepsMode?' on':'')+'" id="stepsBtn" title="Отметить дело — развернутся шаги" aria-label="Шаги дела">'+FS_STEPS+'</button>'+
-     '<button class="fbtn fe" tabindex="-1" aria-hidden="true">'+FS_EMPTY+'</button>'+
+     '<button class="fbtn alarmbtn'+(alarmMode?' on':'')+'" id="alarmBtn" title="Будильник в «Часах» на время дела" aria-label="Будильник">'+FS_ALARM+'</button>'+
      '<button class="fbtn freset" data-fopen="all" title="Сброс" aria-label="Сброс">'+FS_RESET+'</button></div>';
   h+=blkPanelHtml();
   var allDay=todayTasks();
@@ -3664,7 +3666,7 @@ function swipeGo(dir){
 
 /* ---------- тик ---------- */
 var __stepsOpen={};
-var stepsMode=false,stepsModeId=null;
+var stepsMode=false,stepsModeId=null,alarmMode=false;
 var SV_AUD=null;
 function playSvalkaSound(){
   try{
@@ -4856,6 +4858,23 @@ document.addEventListener('click',function(ev){
       if(_sid4&&_sid4.indexOf('rp')!==0){
         stepsModeId=_sid4;__stepsOpen['id:'+_sid4]=true;render();
         setTimeout(function(){var q=document.querySelector('[data-stepinput]');if(q)q.focus();},120);
+        ev.preventDefault();ev.stopPropagation();return;
+      }
+    }
+  }
+  if(tb&&tb.closest&&tb.closest('#alarmBtn')){
+    var runT=runningTask();
+    if(runT&&(runT.plan||0)>0){openClockTimer(runT.id);return;}
+    alarmMode=!alarmMode;render();
+    toast(alarmMode?'Тапни дело — поставлю будильник на его время':'Выбор отменён');
+    ev.preventDefault();ev.stopPropagation();return;
+  }
+  if(alarmMode&&tb&&tb.closest){
+    var _am=tb.closest('.card.sub[data-id]');
+    if(_am){
+      var _aid=_am.getAttribute('data-id');
+      if(_aid&&_aid.indexOf('rp')!==0){
+        alarmMode=false;render();openClockTimer(_aid);
         ev.preventDefault();ev.stopPropagation();return;
       }
     }

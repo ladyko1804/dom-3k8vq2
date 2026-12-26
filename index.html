@@ -792,7 +792,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №50</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №51</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3632,7 +3632,7 @@ var kanSig='';
 function kanCols(){
   var t=todayKey();
   var all=S.tasks.filter(function(x){return x.kind!=='idea';});
-  var надо=all.filter(function(x){return !x.day&&x.state!=='done';});
+  var надо=all.filter(function(x){return x.state!=='done'&&x.state!=='run'&&x.day!==t;});
   var today=all.filter(function(x){return x.day===t&&x.state!=='run'&&x.state!=='done';});
   var run=all.filter(function(x){return x.state==='run';});
   var done=all.filter(function(x){return x.state==='done'&&(x.doneAt?sameDayTs(x.doneAt,t):x.day===t);});

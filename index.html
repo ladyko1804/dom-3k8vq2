@@ -556,6 +556,8 @@ body:not([data-tab="inbox"]){padding-top:10px}
 .blkrun.pz .blkrd{background:#e0a33a;color:#fff}
 .blkrun .blktime{margin:0}
 .blkacts{display:flex;gap:6px}
+.blkrun .blkrd.blkstop{background:#b53856;border-color:#8e2a41;color:#fff}
+.blkrun.pz .blkrd.blkstop{background:#b53856;border-color:#8e2a41;color:#fff}
 .blkacts{display:flex;gap:7px;margin-top:9px}
 .blkacts .chip{flex:0 0 auto;font-size:12px;padding:6px 10px}
 .blkrow.dn .blkt{text-decoration:line-through;color:var(--mut)}
@@ -769,7 +771,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №37</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №38</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4540,14 +4542,12 @@ function blkPanelHtml(){
     h+='<div class="blkrun blkrun2'+(running?'':' pz')+'" id="blkRun">'+
        '<div class="blkr2top">'+
          (running
-           ? '<button class="rd blkrd" id="blkPause" aria-label="Пауза" title="Пауза"><span style="font-size:14px;line-height:1;letter-spacing:-1px">❚❚</span></button>'
-           : '<button class="rd blkrd" id="blkResume" aria-label="Продолжить" title="Продолжить"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button>')+
+           ? '<button class="rd blkrd" id="blkPause" aria-label="Пауза" title="Пауза"><span style="font-size:14px;line-height:1;letter-spacing:-1px">❚❚</span></button><button class="rd blkrd blkstop" id="blkFinish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>'
+           : '<button class="rd blkrd" id="blkResume" aria-label="Продолжить" title="Продолжить"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg></button><button class="rd blkrd blkstop" id="blkFinish" aria-label="Закончить" title="Закончить"><span style="font-size:15px;line-height:1">■</span></button>')+
          '<div class="blktime">'+fmtClock(blkElapsed())+' <span class="blkof">из '+fmtMin(total)+'</span></div>'+
        '</div>'+
        '<div class="blkbarwrap"><i style="width:'+pc+'%"></i></div>'+
-       '<div class="blkacts">'+
-         '<button class="chip" id="blkClose">закрыть блок</button>'+
-       '</div></div>';
+       '</div>';
     h+='<div class="blklist">';
     ids.forEach(function(id,i){
       var isSt=String(id).indexOf('#')>0;
@@ -5059,6 +5059,7 @@ document.addEventListener('click',function(ev){
   if(tb&&tb.closest&&tb.closest('#blkPause')){ev.preventDefault();ev.stopPropagation();blkStop();return;}
   if(tb&&tb.closest&&tb.closest('#blkResume')){ev.preventDefault();ev.stopPropagation();blkRun.startAt=Date.now();save();render();return;}
   if(tb&&tb.closest&&tb.closest('#blkClose')){ev.preventDefault();ev.stopPropagation();blkCloseAll();return;}
+  if(tb&&tb.closest&&tb.closest('#blkFinish')){ev.preventDefault();ev.stopPropagation();blkCloseAll();return;}
   if(tb&&tb.closest&&tb.closest('[data-blkstepdel]')){
     ev.preventDefault();ev.stopPropagation();
     var _sk2=tb.closest('[data-blkstepdel]').getAttribute('data-blkstepdel');

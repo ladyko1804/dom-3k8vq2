@@ -763,7 +763,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 2.0 №34</span></div>
+      <div class="brand">DofaMin <span class="ver">· 2.0 №35</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -4572,6 +4572,7 @@ function blkPanelHtml(){
       var pr=blkStepParts(k);var t=byId(pr.id);if(!t||!t.steps||!t.steps[pr.i])return;
       var stp=t.steps[pr.i];
       h+='<div class="blkrow'+(stp.done?' dn':'')+'">'+
+         '<button class="blkck'+(stp.done?' on':'')+'" data-blkstepdone="'+k+'" aria-label="Сделано">'+(stp.done?'✓':'')+'</button>'+
          '<span class="blkt">'+esc(stp.title||'')+' <span style="color:var(--mut);font-size:11px">· '+esc(t.title||'')+'</span></span>'+
          '<button class="blkx" data-blkstepdel="'+k+'" aria-label="Убрать">✕</button></div>';
     }else{

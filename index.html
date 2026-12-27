@@ -782,11 +782,6 @@ body[data-tab="kan"] .kcard{touch-action:pan-y}
 .karrowlab{flex:1;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}
 
 
-.kchips{display:flex;gap:6px;overflow-x:auto;padding:0 4px 8px;scrollbar-width:none}
-.kchips::-webkit-scrollbar{display:none}
-.kchip{flex:0 0 auto;display:flex;align-items:center;gap:5px;height:32px;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:12px;color:var(--ink);white-space:nowrap}
-.kchip i{width:8px;height:8px;border-radius:99px;display:block}
-.kchip.on{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
 
 
 .dl{font-size:11px;font-weight:650;color:var(--mut)}
@@ -837,7 +832,7 @@ body[data-tab="cal"] .caladdrow{margin-top:auto}
 <header>
   <div class="hero">
     <div class="hrow">
-      <div class="brand">DofaMin <span class="ver">· 3.0 №65</span></div>
+      <div class="brand">DofaMin <span class="ver">· 3.0 №66</span></div>
       <span class="hbtns">
         <button class="hbtn hbtn-ref" id="hdrReload" aria-label="Обновить приложение" title="Обновить приложение"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg></button>
         <button class="hbtn" id="hdrBackup" aria-label="Скачать копию" title="Скачать копию файлом">💾</button>
@@ -3798,9 +3793,6 @@ function kanBind(){
       }
       el=null;id=null;drag=false;
     });
-  });
-  main.querySelectorAll('.kchip').forEach(function(b){
-    b.addEventListener('click',function(ev){ev.stopPropagation();var id=b.getAttribute('data-ksph');kanSphere=(kanSphere===id?null:id);renderKanban();});
   });
   main.querySelectorAll('.karrow').forEach(function(b){
     b.addEventListener('click',function(ev){ev.stopPropagation();kanArrow(parseInt(b.getAttribute('data-karrow'),10));});
